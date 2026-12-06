@@ -55,7 +55,9 @@ the reference if something fails.
 
 ## Features
 
-- **Full-screen live view** with a HUD (fps, frame age, dropped frames).
+- **Full-screen live view** with a HUD (fps, frame age, dropped frames). On
+  Android a second line shows the camera Wi-Fi signal, channel and how many
+  nearby networks overlap it.
 - **Optional wired HDMI monitor** on Android USB-OTG and USB-C iPads: connect
   the camera's Micro-HDMI Type-D output through a UVC HDMI capture device and
   select `App > Video: HDMI`. Wi-Fi can remain connected for camera controls.

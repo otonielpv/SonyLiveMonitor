@@ -1,5 +1,29 @@
 # Release notes
 
+## v0.13
+
+**New**
+
+- Android HUD: the Wi-Fi line now shows the camera's channel and how many nearby
+  networks overlap it, e.g. `wifi -52 dBm (good) | ch 6 (3 nearby) | link 65 Mbps`.
+  The a6000 picks channel 1, 6 or 11 at random every time its hotspot starts, so
+  if you land on a crowded one, reopen SonyLiveMonitor on the camera to get
+  another (#5). The nearby count uses the phone's last Wi-Fi scan and needs the
+  location permission (the same one used for geotagging); without it only the
+  channel is shown. iOS does not expose this information.
+- The project is listed on the PMCA-RE RELOADED Projects page (#4).
+
+**Downloads**
+
+- `SonyLiveMonitor-Installer-v0.13-windows.exe` — desktop installer (Windows).
+- `SonyLiveMonitor-Installer-v0.13-macos.dmg` — desktop installer (macOS).
+- `SonyLiveMonitor-Installer-v0.13-linux` — desktop installer (Linux).
+- `SonyLiveMonitor-v0.13.apk` — Android phone app.
+- `SonyLiveMonitor-v0.13-unsigned.ipa` — iOS/iPadOS, sideload with AltStore.
+- `SonyLiveMonitor-a6000-avcontent-ONLY-FOR-CAMERA.apk` — unchanged patched
+  camera app (do **not** install it on the phone).
+- `SmartRemote-a6000-original-v4.30.apk` — Sony's original camera app.
+
 ## v0.12
 
 **Fixed**
