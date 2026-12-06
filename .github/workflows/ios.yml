@@ -69,7 +69,7 @@ jobs:
           echo "App compilada: $APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          VER="${GITHUB_REF_NAME}"
+          VER="${GITHUB_REF_NAME//\//-}"  # en PRs vale "N/merge"
           OUT="SonyLiveMonitor-${VER}-unsigned.ipa"
           zip -qr "$OUT" Payload
           rm -rf Payload
