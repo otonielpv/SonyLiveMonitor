@@ -1,0 +1,7 @@
+format: 1
+name: SonyLiveMonitor
+summary: Low-latency wireless monitor for the Sony a6000 with live view during recording and SD card access from the phone
+category: tool
+cameras: ILCE-6000
+platforms: windows, macos, linux, android, camera
+author: otonielpv
