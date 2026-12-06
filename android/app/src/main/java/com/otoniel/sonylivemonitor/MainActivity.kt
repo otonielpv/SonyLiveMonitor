@@ -190,6 +190,11 @@ class MainActivity : Activity() {
     // bucle del monitor y se pinta como segunda linea del HUD.
     @Volatile private var wifiRssi = 0          // dBm; 0 = desconocido
     @Volatile private var wifiLinkMbps = 0      // Mbps; 0 = desconocido
+    // Canal de la camara (la a6000 sortea 1/6/11 en cada arranque) y redes
+    // vecinas que lo pisan: permite saber si conviene reabrir la app en la
+    // camara para que elija otro canal. -1 = desconocido.
+    @Volatile private var wifiChannel = -1
+    @Volatile private var wifiOverlapping = -1
     private var lastWifiSampleAt = 0L
     private lateinit var valueStrip: HorizontalScrollView
     private lateinit var valueRow: LinearLayout
@@ -2076,7 +2081,44 @@ class MainActivity : Activity() {
             // rssi -127 es el valor "invalido" de Android; lo tratamos como desconocido
             wifiRssi = if (info.rssi > -127) info.rssi else 0
             wifiLinkMbps = if (info.linkSpeed > 0) info.linkSpeed else 0
+            val channel = wifiChannelOf(info.frequency)
+            wifiChannel = channel
+            wifiOverlapping = if (channel > 0) countOverlappingNetworks(wifi, info.frequency, info.bssid) else -1
         }
+    }
+
+    /** Canal WiFi a partir de la frecuencia en MHz (2.4 y 5 GHz); -1 si no se sabe. */
+    private fun wifiChannelOf(freqMhz: Int): Int = when {
+        freqMhz == 2484 -> 14
+        freqMhz in 2412..2472 -> (freqMhz - 2407) / 5
+        freqMhz in 5170..5895 -> (freqMhz - 5000) / 5
+        else -> -1
+    }
+
+    /**
+     * Redes vecinas que se solapan con el canal de la camara, segun el ultimo
+     * escaneo que el sistema tenga en cache (no se lanza ninguno). En 2.4 GHz
+     * dos canales interfieren si estan a menos de 5 canales (20 MHz) de
+     * distancia. Las mas debiles de -85 dBm apenas molestan y no cuentan.
+     * Necesita permiso de ubicacion; sin el devuelve -1 y el HUD no lo muestra.
+     */
+    private fun countOverlappingNetworks(wifi: WifiManager, freqMhz: Int, ownBssid: String?): Int {
+        // Desde Android 10 getScanResults() exige ubicacion precisa
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return -1
+        val results = runCatching { wifi.scanResults }.getOrNull() ?: return -1
+        if (results.isEmpty()) return -1
+        val nowUs = SystemClock.elapsedRealtime() * 1000
+        return results.count { r ->
+            r.BSSID != null && !r.BSSID.equals(ownBssid, ignoreCase = true) &&
+                r.level >= -85 &&
+                nowUs - r.timestamp < 120_000_000L &&  // escaneos de los ultimos 2 min
+                overlaps(freqMhz, r.frequency)
+        }
+    }
+
+    private fun overlaps(a: Int, b: Int): Boolean {
+        val bothIn24 = a in 2400..2500 && b in 2400..2500
+        return if (bothIn24) kotlin.math.abs(a - b) < 25 else a == b
     }
 
     // -- dibujo -------------------------------------------------------------------
@@ -2174,7 +2216,12 @@ class MainActivity : Activity() {
                         else -> "weak"
                     }
                     val link = if (wifiLinkMbps > 0) " | link %d Mbps".format(wifiLinkMbps) else ""
-                    val wifiLine = "wifi %d dBm (%s)%s".format(wifiRssi, quality, link)
+                    val ch = when {
+                        wifiChannel <= 0 -> ""
+                        wifiOverlapping < 0 -> " | ch %d".format(wifiChannel)
+                        else -> " | ch %d (%d nearby)".format(wifiChannel, wifiOverlapping)
+                    }
+                    val wifiLine = "wifi %d dBm (%s)%s%s".format(wifiRssi, quality, ch, link)
                     wifiPaint.color = when {
                         wifiRssi >= -60 -> Color.rgb(0, 255, 128)   // verde
                         wifiRssi >= -70 -> Color.rgb(255, 200, 0)   // ambar

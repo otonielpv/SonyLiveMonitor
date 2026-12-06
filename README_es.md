@@ -35,7 +35,9 @@ Componentes:
 
 ## App Android ("Sony Live Monitor")
 
-- Liveview a pantalla completa con HUD (fps, edad del frame, drops).
+- Liveview a pantalla completa con HUD (fps, edad del frame, drops). En Android
+  una segunda linea muestra la senal y el canal del WiFi de la camara y cuantas
+  redes vecinas lo pisan.
 - Monitor HDMI por cable opcional en Android USB-OTG y iPad con USB-C: conecta
   la salida Micro-HDMI tipo D mediante una capturadora HDMI-UVC y selecciona
   `App > Video: HDMI`. La WiFi puede mantenerse para controlar la camara.
