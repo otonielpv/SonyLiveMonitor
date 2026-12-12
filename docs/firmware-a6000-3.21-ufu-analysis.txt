@@ -1,0 +1,101 @@
+Sony ILCE-6000 (a6000) firmware UFU analysis — working notes
+============================================================
+Target (read-only, unchanged): D:\Project\SonyCamera\firmware\FirmwareData_ILCE6000V321.dat
+  size 212,988,056 bytes
+  sha256 (before AND after analysis, verified identical):
+    29aef21ab9b5c2e98388974ac9749c2cbfb1815273b444e62f2e41398aa8892f
+No camera was connected or flashed. Only local file reads / new output files were produced.
+
+1) UFU/.dat container format (8-byte magic \x89UFU\r\n\x1a\n)
+   Chunks (big-endian size, 4-byte type): DATV, PROV, UDID, FDAT, DEND.
+   FDAT payload is the encrypted firmware image. CRC-32 verified in DEND by the parser.
+
+2) Tools used (public, MIT) — cloned through local Clash proxy 127.0.0.1:7890
+   - Sony-PMCA-RE  https://github.com/ma1co/Sony-PMCA-RE @ a82f5baa  (pmca/firmware/__init__.py = .dat/FDAT locator)
+   - fwtool.py      https://github.com/ma1co/fwtool.py      @ cdba742b  (actual decryptor/unpacker, referenced by PMCA-RE)
+   Command:
+     git -c http.proxy=http://127.0.0.1:7890 clone --depth 1 <repo> ufu_analysis/<name>
+   Unpack command:
+     python ufu_analysis/fwtool.py/fwtool.py unpack \
+       -f firmware/FirmwareData_ILCE6000V321.dat -o ufu_analysis/unpacked
+
+3) Decryption result (ufu_analysis/unpacked/config.yaml)
+   dat.crypterName = CXD90014          <- 2nd-gen = Double AES-ECB (constants.key_aes + key_cxd90014)
+   dat.isLens      = false
+   dat.normalUsbDescriptors / updaterUsbDescriptors -> Sony VID 0x054C
+   fdat.model      = 0x41030035         <- ILCE-6000 (matches fwtool devices.yml)
+   fdat.region     = 0
+   fdat.version    = '3.21'
+   Decrypted FDAT header at offset 0: "UDTRFIRM" + checksum + "0100" (magic/version correct => key correct).
+
+4) Extracted layout (ufu_analysis/unpacked, 1.2 GB, 1388 files)
+   firmware.fdat / firmware.tar / updater.img(cramfs)
+   firmware.tar_unpacked/
+     0100_config, 0110_backup, 0300_partconf, 0600_gps, 0630_ca, 0640_darwin,
+     0650_prfile, 0700_part_image, 0800_appli ...
+     0700_part_image/dev/
+        nflasha3  -> kernel (vmlinux.bin, av-cam.bin, initrd)
+        nflasha7  -> initrd/tools (busybox, dnsmasq, iptables)
+        nflasha15 -> main Linux/RTOS rootfs (cramfs+squashfs): wpa_supplicant, wpa_cli,
+                     orb-server, libNetService.so, libWlanAdjust.so, lib/netconf/*.conf
+        nflasha16 -> Android 2.3.7 system (ScalarA, board "diadem"):
+                     app/SmartRemote.apk(.odex)   package com.sony.imaging.app.srctrl, versionName 2.11
+                     app/ScalarAHotspot.apk       package com.sony.scalar.app.hotspot (hotspot status/UI)
+                     app/WifiSettings.apk
+                     app/ScalarWebAPIDdService.apk  (SSDP/UPnP device description responder)
+                     etc/wifi/wpa_supplicant.conf, wpa_supplicant_p2p.conf
+        nflasha5  -> raw partition (no container)
+
+5) "Third-party hotspot" Smart Remote — how the camera Wi-Fi actually works
+   The firmware's Smart Remote Control is a state machine with BOTH an AP mode and a
+   join-existing-AP (infrastructure) mode:
+
+   A. Wi-Fi Direct / P2P Group Owner (camera = its own AP, the "DIRECT-xxxx" hotspot)
+      - wlan_tool 'loadp2p' insmods ar6000.ko targetconf=mobile, starts:
+          wpa_supplicant -Dnl80211 -i ath1 -c wpa_supplicant_p2p.conf
+                          -N -Dnl80211 -i ath0 -c wpa_supplicant.conf
+      - lib/netconf/p2p.conf: p2p_go_intent=10 (always Group Owner), max_num_sta=1,
+          p2p_ssid_postfix=-WCM, dynamic channel.
+      - DHCP served by dnsmasq on ath1: server 192.168.122.1, pool 192.168.122.100-200,
+          86400s lease (wlan_tool start_dnsmasq / getprop dhcp.com.sony.wifi.*).
+      - SSID/PSK generated natively: libWlanAdjust.so symbols
+          wlanGenerateFixedPsk32BHex / NsMiscGenerateFixedPsk32BHex / m_fixed_ssid /
+          m_fixed_psk / WLAN_SET_FIXED_SSID/PSK, SSID prefix literal "DIRECT-",
+          UUID from MAC via makeUUID_MAC_48. => DIRECT-<postfix>:ILCE-6000 + fixed 32-hex PSK.
+      - SmartRemote.odex uses com.sony.wifi.direct.DirectManager: startGroupOwner,
+          removeGroup, getMySsid/setSsidPostfix, getStationList, handleStationConnected.
+      - Camera-side JSON-RPC/web stack: orb-server (WebApiLauncher.sh, -p 10000) and the
+          Android orb HTTP server on http://192.168.122.1:8080 (/sony/camera, /sony/avContent).
+
+   B. Third-party hotspot / external AP (camera = STATION/CLIENT of an existing AP)
+      - wlan_tool 'load' (MODE_WLAN='insmod', devmode=sta) + 'wpa_supplicant' starts
+          wpa_supplicant -Dnl80211 -i ath0 -c /data/misc/wifi/wpa_supplicant.conf  (STA/STA-side).
+      - wlan_tool 'dhcpcd': for the station interface (ath0) "start dhcpcd in BSS mode" ->
+          /system/bin/dhcpcd -B ath0  => camera acquires an IP from the third-party router.
+      - Android etc/wifi/wpa_supplicant.conf is the WPS enrollee profile
+          (ap_scan=1, update_config=1, wps_cred_processing=2, model_name=SonyImagingDevice,
+          device_name=Olympos, config_methods=physical_display virtual_push_button).
+      - SmartRemote.odex network state-machine proves the app drives this directly:
+          classes NwWpsPbcState / NwWpsPinInputState / NwWpsPinPrintState /
+          NwWpsRegisteringState / NwWpsErrorState; methods startWpsPbc, startWpsPin,
+          generatePinCode/createWpsPin/getWpsPin, handleProvisioningRequest,
+          handleWpsRegisteringSuccess/Failure; broadcasts PROVISIONING_REQUEST_ACTION,
+          WPS_REG_SUCCESS_ACTION, WPS_REG_FAILURE_ACTION; UI layouts nw_layout_pbc,
+          nw_layout_pin (WPS Push-Button and WPS PIN).
+      => Smart Remote can join any existing Wi-Fi access point / phone hotspot via WPS
+         (PBC or PIN) as a normal station, instead of creating its own DIRECT AP.
+      - Once on a third-party AP the camera's address is the router-assigned DHCP lease
+         (NOT 192.168.122.1). Discovery then relies on SSDP:
+          ScalarWebAPIDdService implements urn:schemas-sony-com:service:ScalarWebAPI:1 with
+          <av:X_ScalarWebAPI_ActionList_URL> in its device description
+          (share/network/dlna/ScalarWebApiDesc.xml). This is exactly what SonyLiveMonitor
+          (sony_camera.py / SonyCamera.kt) SSDP-discovers, with 192.168.122.1 as fallback.
+
+   Note on versions: the on-disk v3.21 firmware ships Smart Remote 2.11
+   (com.sony.imaging.app.srctrl). The SonyLiveMonitor repo bundles stock v4.30 and a patched
+   mod.sony.imaging.app.srctrl v4.30 (avContent enabled). Mechanism above is identical.
+
+6) Secondary observation (ScalarAHotspot.apk / com.sony.scalar.app.hotspot)
+   This is the on-camera hotspot status/UI app (shows SSID + password, WebView status,
+   WIFI_STATE_CHANGED / STATE_CHANGE receivers). It is display/control UI; the actual P2P
+   group + DHCP is created by wlan_tool + wpa_supplicant + dnsmasq as described above.

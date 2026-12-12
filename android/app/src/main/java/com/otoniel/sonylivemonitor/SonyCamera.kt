@@ -26,6 +26,12 @@ object SonyCamera {
     @Volatile var avContentEndpoint: String = CONTENT_ENDPOINT
         private set
 
+    /** IP real de la camara aprendida del source IP del UDP de SSDP. Puede ser
+     *  null si solo funciono el ping directo; entonces se usa el host del
+     *  endpoint. Solo se reescriben hosts legacy (192.168.122.1). */
+    @Volatile var cameraHost: String? = null
+        private set
+
     /** Nombre del modelo segun el XML de descripcion SSDP (null sin SSDP). */
     @Volatile var modelName: String? = null
         private set
@@ -106,6 +112,9 @@ object SonyCamera {
      * IP tipica de la a6000). Bloqueante: llamar fuera del hilo de UI.
      */
     fun locate(): Boolean {
+        // Una sesion anterior pudo dejar un host DHCP; no lo reutilicemos como
+        // "real" si esta vez la camara responde por su IP P2P fija.
+        cameraHost = null
         val directFound = ping()
         // La IP fija de la a6000 suele responder antes de necesitar SSDP. Aun
         // asi hacemos un descubrimiento corto una vez para conocer el modelo.
@@ -156,7 +165,10 @@ object SonyCamera {
                     val resp = String(pkt.data, 0, pkt.length, Charsets.US_ASCII)
                     val location = Regex("(?i)LOCATION:\\s*(\\S+)")
                         .find(resp)?.groupValues?.get(1) ?: continue
-                    if (parseDescription(location)) return true
+                    // El source IP del datagrama es la IP real de la camara
+                    // aunque el XML traiga la IP fija del modo P2P.
+                    val sourceIp = pkt.address?.hostAddress
+                    if (parseDescription(location, sourceIp)) return true
                 }
             }
         } catch (_: Exception) {
@@ -164,10 +176,11 @@ object SonyCamera {
         return false
     }
 
-    /** Descarga el XML de descripcion UPnP; extrae endpoints y modelo. */
-    private fun parseDescription(locationUrl: String): Boolean {
+    /** Descarga el XML de descripcion UPnP; extrae endpoints y modelo.
+     *  [sourceIp] es la IP de origen del datagrama SSDP (prioritaria). */
+    private fun parseDescription(locationUrl: String, sourceIp: String? = null): Boolean {
         val xml = try {
-            val conn = URL(locationUrl).openConnection() as HttpURLConnection
+            val conn = URL(CameraHostRewriter.rewriteHost(locationUrl, sourceIp)).openConnection() as HttpURLConnection
             try {
                 conn.connectTimeout = 3000
                 conn.readTimeout = 3000
@@ -178,11 +191,17 @@ object SonyCamera {
         } catch (_: Exception) {
             return false
         }
-        val base = Regex("<av:X_ScalarWebAPI_ActionList_URL>(.*?)</av:X_ScalarWebAPI_ActionList_URL>")
-            .find(xml)?.groupValues?.get(1)?.trimEnd('/') ?: return false
+        val declared = Regex("<av:X_ScalarWebAPI_ActionList_URL>(.*?)</av:X_ScalarWebAPI_ActionList_URL>")
+            .find(xml)?.groupValues?.get(1)?.trim()?.trimEnd('/') ?: return false
         modelName = Regex("<friendlyName>(.*?)</friendlyName>").find(xml)?.groupValues?.get(1)
+        // La camara puede anunciar todavia 192.168.122.1 en el XML; usar la IP
+        // del UDP (o, en su defecto, el endpoint ya conocido) sin tocar puerto
+        // ni ruta. Si la IP es correcta, rewriteHost no hace nada.
+        val actualHost = CameraHostRewriter.preferredHost(sourceIp, cameraEndpoint)
+        val base = CameraHostRewriter.rewriteHost(declared, actualHost).trimEnd('/')
         cameraEndpoint = "$base/camera"
         avContentEndpoint = "$base/avContent"
+        cameraHost = CameraHostRewriter.hostOf(base) ?: actualHost
         return true
     }
 
@@ -201,6 +220,7 @@ object SonyCamera {
             appendLine("SonyLiveMonitor diagnostics")
             appendLine("Model: ${modelName ?: "unknown (SSDP not used)"}")
             appendLine("Camera endpoint: $cameraEndpoint")
+            appendLine("Camera host: ${cameraHost ?: "unknown (SSDP not used)"}")
             appendLine("getVersions: ${probe(cameraEndpoint, "getVersions")}")
             appendLine("getApplicationInfo: ${probe(cameraEndpoint, "getApplicationInfo")}")
             appendLine("avContent getSchemeList: ${probe(avContentEndpoint, "getSchemeList")}")
@@ -220,6 +240,12 @@ object SonyCamera {
         // La lista de metodos disponibles crece tras startRecMode: refrescar
         // aqui para que el gating de la UI vea la lista completa.
         refreshCapabilities()
-        return call(endpoint, "startLiveview").getString(0)
+        val raw = call(endpoint, "startLiveview").getString(0)
+        // Algunos modelos devuelven el stream con la IP P2P fija incluso en
+        // modo infraestructura: usar la IP aprendida por SSDP sin cambiar
+        // puerto/path/query. Si la URL ya es correcta, queda intacta.
+        return CameraHostRewriter.rewriteHost(
+            raw, cameraHost ?: CameraHostRewriter.hostOf(endpoint)
+        )
     }
 }

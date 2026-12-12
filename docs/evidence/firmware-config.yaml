@@ -1,0 +1,32 @@
+dat:
+  crypterName: CXD90014
+  isLens: false
+  normalUsbDescriptors:
+  - - 0x54C
+    - 0x448
+  - - 0x54C
+    - 0x47D
+  - - 0x54C
+    - 0x7BF
+  - - 0x54C
+    - 0x7C0
+  - - 0x54C
+    - 0x7C1
+  - - 0x54C
+    - 0x7C2
+  - - 0x54C
+    - 0x7C3
+  - - 0x54C
+    - 0x7C4
+  - - 0x54C
+    - 0x7C5
+  - - 0x54C
+    - 0x7C6
+  updaterUsbDescriptors:
+  - - 0x54C
+    - 0x3E2
+fdat:
+  isAccessory: false
+  model: 0x41030035
+  region: 0
+  version: '3.21'
