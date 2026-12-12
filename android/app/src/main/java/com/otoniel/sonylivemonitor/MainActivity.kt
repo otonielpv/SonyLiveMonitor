@@ -174,7 +174,7 @@ class MainActivity : Activity() {
     private lateinit var btnPeaking: Button
     private lateinit var btnPeakingSensitivity: Button
     private lateinit var btnHud: Button
-    private lateinit var btnShutter: Button
+    private lateinit var btnShutter: CameraShutterButton
     private val chips = mutableMapOf<Setting, Button>()
     private lateinit var chipEv: Button
     private lateinit var chipWb: Button
@@ -549,28 +549,14 @@ class MainActivity : Activity() {
      */
     private fun buildShutterButton(): View {
         val frame = FrameLayout(this)
-        val shutterSize = (68 * resources.displayMetrics.density).toInt()
+        val shutterSize = (78 * resources.displayMetrics.density).toInt()
         val lp = FrameLayout.LayoutParams(
             shutterSize, shutterSize,
             Gravity.TOP or Gravity.START,
         )
-        val b = Button(this).apply {
-            text = "●"
-            textSize = 27f
-            minWidth = 0; minimumWidth = 0
-            minHeight = 0; minimumHeight = 0
-            setPadding(0, 0, 0, 2)
-            elevation = 6 * resources.displayMetrics.density
-            setTextColor(Color.rgb(255, 76, 86))
-            background = RippleDrawable(
-                ColorStateList.valueOf(Color.argb(90, 255, 255, 255)),
-                GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(Color.argb(225, 24, 28, 34))
-                    setStroke((2 * resources.displayMetrics.density).toInt(), Color.argb(150, 255, 255, 255))
-                },
-                null,
-            )
+        val b = CameraShutterButton(this).apply {
+            elevation = 10 * resources.displayMetrics.density
+            update(shootMode, movieRecording)
             setOnClickListener { takePicture() }
         }
         frame.addView(b, lp)
@@ -583,10 +569,11 @@ class MainActivity : Activity() {
             val prefs = getPreferences(MODE_PRIVATE)
             val minX = safeInsetLeft
             val minY = safeInsetTop
-            val maxX = maxOf(minX, frame.width - safeInsetRight - b.width)
-            val maxY = maxOf(minY, frame.height - safeInsetBottom - b.height)
-            val defX = maxOf(minX, frame.width - maxOf(videoRightInset, safeInsetRight) - b.width - 16)
-            val defY = (minY + maxOf(minY, frame.height - maxOf(videoBottomInset, safeInsetBottom) - b.height)) / 2
+            val maxX = maxOf(minX, frame.width - maxOf(videoRightInset, safeInsetRight) - b.width)
+            val maxY = maxOf(minY, frame.height - maxOf(videoBottomInset, safeInsetBottom) - b.height)
+            val margin = (12 * resources.displayMetrics.density).toInt()
+            val defX = maxOf(minX, (minX + maxX) / 2)
+            val defY = maxOf(minY, maxY - margin)
             lp.leftMargin = prefs.getInt("shutter_${orientKey()}_x", defX)
                 .coerceIn(minX, maxX)
             lp.topMargin = prefs.getInt("shutter_${orientKey()}_y", defY)
@@ -620,8 +607,8 @@ class MainActivity : Activity() {
                         dragged = true
                         val minX = safeInsetLeft
                         val minY = safeInsetTop
-                        val maxX = maxOf(minX, frame.width - safeInsetRight - v.width)
-                        val maxY = maxOf(minY, frame.height - safeInsetBottom - v.height)
+                        val maxX = maxOf(minX, frame.width - maxOf(videoRightInset, safeInsetRight) - v.width)
+                        val maxY = maxOf(minY, frame.height - maxOf(videoBottomInset, safeInsetBottom) - v.height)
                         lp.leftMargin = (startLeft + dx).toInt().coerceIn(minX, maxX)
                         lp.topMargin = (startTop + dy).toInt().coerceIn(minY, maxY)
                         v.layoutParams = lp
@@ -680,7 +667,9 @@ class MainActivity : Activity() {
         settings.forEach { s -> chips[s] = chip(cameraChips, s.title) { toggleValueStrip(s) } }
         chipEv = chip(cameraChips, "EV") { toggleEvStrip() }
         chipWb = chip(cameraChips, "WB") { toggleWbStrip() }
-        chipShootMode = chip(cameraChips, "Mode: Photo") { toggleModeStrip() }
+        chipShootMode = chip(cameraChips, "Photo") { toggleModeStrip() }.apply {
+            setFaIcon(FontAwesomeIcons.CAMERA)
+        }
 
         // Zoom motorizado: mantener pulsado
         fun zoomChip(label: String, direction: String) = chip(cameraChips, label) {}.apply {
@@ -696,18 +685,18 @@ class MainActivity : Activity() {
                 true
             }
         }
-        zoomChips += zoomChip("Z− (W)", "out")
-        zoomChips += zoomChip("Z+ (T)", "in")
+        zoomChips += zoomChip("W", "out").apply { setFaIcon(FontAwesomeIcons.CHEVRON_LEFT, 14f) }
+        zoomChips += zoomChip("T", "in").apply { setFaIcon(FontAwesomeIcons.CHEVRON_RIGHT, 14f) }
 
         // Botones de la app, en el mismo panel para que nada flote sobre
         // el monitor. Conectar: un toque conecta con lo guardado; mantener
         // pulsado edita las credenciales.
         btnVideoSource = chip(
-            appChips, if (videoSource == VideoSource.HDMI) "Video: HDMI" else "Video: WiFi"
+            appChips, if (videoSource == VideoSource.HDMI) "HDMI" else "WiFi"
         ) {
             videoSource = if (videoSource == VideoSource.WIFI) VideoSource.HDMI else VideoSource.WIFI
             getPreferences(MODE_PRIVATE).edit().putInt("video_source", videoSource.ordinal).apply()
-            btnVideoSource.text = if (videoSource == VideoSource.HDMI) "Video: HDMI" else "Video: WiFi"
+            syncVideoSourceChip()
             highlightValue(btnVideoSource, videoSource == VideoSource.HDMI)
             if (videoSource == VideoSource.HDMI &&
                 checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
@@ -715,7 +704,7 @@ class MainActivity : Activity() {
                 requestPermissions(arrayOf(Manifest.permission.CAMERA), CAMERA_PERMISSION_REQUEST)
             }
             restartMonitor()
-        }
+        }.apply { setFaIcon(FontAwesomeIcons.VIDEO) }
         highlightValue(btnVideoSource, videoSource == VideoSource.HDMI)
         btnConnect = chip(appChips, "Connect") {
             when {
@@ -726,7 +715,7 @@ class MainActivity : Activity() {
                     getPreferences(MODE_PRIVATE).getString("pass", "") ?: "",
                 )
             }
-        }
+        }.apply { setFaIcon(FontAwesomeIcons.WIFI) }
         btnConnect.setOnLongClickListener {
             showConnectDialog()
             true
@@ -777,10 +766,10 @@ class MainActivity : Activity() {
             highlightValue(btnHud, hudOn)
         }
         highlightValue(btnHud, hudOn)
-        btnGallery = chip(appChips, "Camera card") {
+        btnGallery = chip(appChips, "Gallery") {
             openingGallery = true
             startActivity(Intent(this, CameraGalleryActivity::class.java))
-        }
+        }.apply { setFaIcon(FontAwesomeIcons.IMAGES) }
         btnGeotag = chip(appChips, if (GeotagManager.isEnabled(this)) "Location: on" else "Location: off") {
             val enable = !GeotagManager.isEnabled(this)
             GeotagManager.setEnabled(this, enable)
@@ -788,12 +777,15 @@ class MainActivity : Activity() {
             toast(if (enable) "Geotagging enabled for future photos" else "Geotagging disabled")
         }
         highlightValue(btnGeotag, GeotagManager.isEnabled(this))
-        chip(appChips, "Diag") { showDiagnostics() }
+        chip(appChips, "Diag") { showDiagnostics() }.apply {
+            setFaIcon(FontAwesomeIcons.SLIDERS)
+        }
 
         controlGrid = GridLayout(this)
 
         // Pestanas del panel: cambian que grupo de chips se muestra en la rejilla
         val tabRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val tabIcons = listOf(FontAwesomeIcons.CAMERA, FontAwesomeIcons.SLIDERS, FontAwesomeIcons.GEAR)
         listOf("Camera", "View", "App").forEachIndexed { i, name ->
             val b = Button(this).apply {
                 text = name
@@ -814,6 +806,7 @@ class MainActivity : Activity() {
                     }
                 }
             }
+            b.setFaIcon(tabIcons[i], 14f)
             tabButtons.add(b)
             tabRow.addView(b, LinearLayout.LayoutParams(
                 0, (40 * resources.displayMetrics.density).toInt(), 1f,
@@ -823,8 +816,12 @@ class MainActivity : Activity() {
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = GradientDrawable().apply {
-                cornerRadius = 14 * resources.displayMetrics.density
-                setColor(Color.argb(242, 16, 19, 24))
+                cornerRadius = 24 * resources.displayMetrics.density
+                setColor(Color.argb(238, 8, 10, 13))
+                setStroke(
+                    maxOf(1, resources.displayMetrics.density.toInt()),
+                    Color.argb(48, 255, 255, 255),
+                )
             }
             addView(valueStrip, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -848,6 +845,24 @@ class MainActivity : Activity() {
 
         panelContainer.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateVideoInsets() }
         return panelFrame
+    }
+
+    private fun Button.setFaIcon(glyph: String, sizeDp: Float = 13f) {
+        val icon = FontAwesomeIcons.drawable(this@MainActivity, glyph, sizeDp, currentTextColor)
+        setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
+        compoundDrawablePadding = (5 * resources.displayMetrics.density).toInt()
+    }
+
+    private fun syncShootModeUi() {
+        val movie = shootMode == "movie"
+        chipShootMode.text = if (movie) "Video" else "Photo"
+        chipShootMode.setFaIcon(if (movie) FontAwesomeIcons.VIDEO else FontAwesomeIcons.CAMERA)
+        btnShutter.update(shootMode, movieRecording)
+    }
+
+    private fun syncVideoSourceChip() {
+        btnVideoSource.text = if (videoSource == VideoSource.HDMI) "HDMI" else "WiFi"
+        btnVideoSource.setFaIcon(FontAwesomeIcons.VIDEO)
     }
 
     /** Recoloca el panel segun la orientacion actual. */
@@ -907,6 +922,7 @@ class MainActivity : Activity() {
                 safeInsetRight
             }
         }
+        placeShutterButton?.invoke()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -1050,29 +1066,37 @@ class MainActivity : Activity() {
     private fun highlightValue(button: Button, selected: Boolean) {
         val density = resources.displayMetrics.density
         val kind = button.tag as? String
+        val accent = Color.rgb(255, 213, 74)
         val fill = when {
-            kind == "tab" && selected -> Color.rgb(25, 66, 51)
+            kind == "tab" && selected -> accent
             kind == "tab" -> Color.TRANSPARENT
-            selected -> Color.rgb(20, 59, 46)
-            else -> Color.rgb(31, 35, 42)
+            selected -> Color.argb(235, 38, 41, 47)
+            else -> Color.argb(214, 18, 20, 24)
         }
         val stroke = when {
-            selected -> Color.argb(220, 0, 255, 128)
+            kind == "tab" && selected -> Color.TRANSPARENT
             kind == "tab" -> Color.TRANSPARENT
-            else -> Color.rgb(56, 62, 72)
+            selected -> accent
+            else -> Color.argb(42, 255, 255, 255)
         }
-        val radius = if (kind == "value") 20f else 10f
+        val radius = if (kind == "value") 20f else 18f
         val content = GradientDrawable().apply {
             cornerRadius = radius * density
             setColor(fill)
             setStroke(maxOf(1, density.toInt()), stroke)
         }
         button.background = RippleDrawable(
-            ColorStateList.valueOf(Color.argb(75, 0, 255, 128)),
+            ColorStateList.valueOf(Color.argb(70, 255, 213, 74)),
             content,
             null,
         )
-        button.setTextColor(if (selected) Color.rgb(75, 255, 163) else Color.rgb(224, 228, 234))
+        val textColor = when {
+            kind == "tab" && selected -> Color.rgb(10, 11, 14)
+            selected -> accent
+            else -> Color.rgb(232, 234, 239)
+        }
+        button.setTextColor(textColor)
+        button.compoundDrawableTintList = ColorStateList.valueOf(textColor)
         button.typeface = Typeface.create("sans-serif-medium", if (selected) Typeface.BOLD else Typeface.NORMAL)
         button.alpha = 1f
     }
@@ -1183,8 +1207,7 @@ class MainActivity : Activity() {
                         applySetting("setShootMode", mode) {
                             shootMode = mode
                             movieRecording = false
-                            chipShootMode.text = if (mode == "movie") "Mode: Video" else "Mode: Photo"
-                            btnShutter.text = "●"
+                            syncShootModeUi()
                             markSelected(view)
                         }
                     }
@@ -1295,7 +1318,7 @@ class MainActivity : Activity() {
             runCatching {
                 val mode = SonyCamera.call(SonyCamera.cameraEndpoint, "getAvailableShootMode").getString(0)
                 shootMode = mode
-                runOnUiThread { chipShootMode.text = if (mode == "movie") "Mode: Video" else "Mode: Photo" }
+                runOnUiThread { syncShootModeUi() }
             }
             applyCapabilities()
         }
@@ -1380,7 +1403,7 @@ class MainActivity : Activity() {
             val mode = event.optString("currentShootMode")
             if (mode.isNotBlank()) {
                 shootMode = mode
-                modeLabel = if (mode == "movie") "Mode: Video" else "Mode: Photo"
+                modeLabel = mode
             }
             if (event.has("zoomPosition")) zoomPosition = event.optInt("zoomPosition")
         }
@@ -1395,7 +1418,7 @@ class MainActivity : Activity() {
                 labels.forEach { (setting, label) -> chips[setting]?.text = label }
                 evLabel?.let { chipEv.text = it }
                 wbLabel?.let { chipWb.text = it }
-                modeLabel?.let { chipShootMode.text = it }
+                modeLabel?.let { syncShootModeUi() }
             }
         }
     }
@@ -1478,7 +1501,7 @@ class MainActivity : Activity() {
                         movieRecording = true
                         toast("Recording...")
                     }
-                    runOnUiThread { btnShutter.text = if (movieRecording) "■" else "●" }
+                    runOnUiThread { syncShootModeUi() }
                 } catch (e: Exception) {
                     toast("Video: ${e.message}")
                 }
@@ -1600,7 +1623,7 @@ class MainActivity : Activity() {
                 videoSource = VideoSource.WIFI
                 getPreferences(MODE_PRIVATE).edit().putInt("video_source", videoSource.ordinal).apply()
                 if (::btnVideoSource.isInitialized) {
-                    btnVideoSource.text = "Video: WiFi"
+                    syncVideoSourceChip()
                     highlightValue(btnVideoSource, false)
                 }
                 toast("Camera permission is required for the HDMI capture device")
