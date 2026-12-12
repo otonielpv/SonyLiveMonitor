@@ -54,16 +54,6 @@ class CameraShutterButton(context: Context) : View(context) {
 
         disc.color = if (movieMode) Color.rgb(255, 76, 86) else Color.rgb(246, 247, 249)
         canvas.drawCircle(cx, cy, radius * 0.64f, disc)
-
-        val glyph = when {
-            recording -> FontAwesomeIcons.PAUSE
-            movieMode -> FontAwesomeIcons.VIDEO
-            else -> FontAwesomeIcons.CAMERA
-        }
-        FontAwesomeIcons.draw(
-            canvas, context, glyph, cx, cy, radius * 0.78f,
-            if (movieMode) Color.WHITE else Color.rgb(12, 14, 18),
-        )
     }
 
     override fun performClick(): Boolean {

@@ -31,16 +31,16 @@ Glyphs used by `FontAwesomeIcons.kt`: camera (`f030`), video (`f03d`), images (`
   - `drawable(...)` for compound drawables on existing `Button` controls, with tint support so selected/unselected states keep icons readable.
 - `CameraShutterButton.kt` is a camera-style shutter control:
   - White outer ring over a dark translucent body.
-  - White inner disc in photo mode with a Font Awesome camera glyph.
-  - Red inner disc in movie mode with a video glyph; while recording it shows a pause glyph.
+  - Plain white inner disc in photo mode, with no glyph or camera icon.
+  - Red inner disc in movie mode; no icon is drawn inside the shutter.
   - It is fixed in the bottom dock and keeps the existing `takePicture()` click path.
 - `MainActivity.kt` presentation changes:
-  - A new bottom camera dock with `Photo` / `Video` mode strip, gallery button at left, centered shutter, and view-rotation button at right.
-  - The right dock control is view rotation, not a front/rear camera switch, because the connected Sony camera has a fixed lens. Using a fake switch would be misleading; the rotation action is real and persists.
+  - A new bottom camera dock with `Photo` / `Video` mode strip, gallery button at left, centered shutter, view-rotation button at right, and a gear button at the mode strip's right edge to show/hide the control panel.
+  - The control panel is visible by default; the gear entry keeps it reachable if the user hides it.
   - The control panel is moved above the dock and uses a near-black rounded surface, thin white borders, and an amber selected accent.
   - Camera/View/App tabs show Font Awesome camera, sliders, and gear icons.
   - Gallery, Connect, Video source, Diag, and zoom controls use Font Awesome glyphs.
-  - The shutter is no longer a Unicode `●`/`■` button; it is the custom camera-style control above.
+  - The shutter is no longer a Unicode `●`/`■` button; it is the plain ring/disc camera control above.
 - Camera API calls, capture logic, connection logic, gallery activity, and liveview rendering are unchanged.
 
 ## Layout direction
@@ -70,6 +70,6 @@ Results:
 - `testDebugUnitTest`: success.
 - `assembleDebug`: success.
 - Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk`
-- APK SHA-256: `2178bfd2042f7d3058eeffe66df1ac1331d69d57547a75480b1e3bb5a835b354`
+- APK SHA-256: `2710848aa2b0e93578dbff272bee613d2b5f319f7eda732f37e742b9cd88a23d`
 - The APK contains `assets/fonts/fa-solid-900.ttf` (426,112 bytes) and `assets/fonts/FONT_AWESOME_LICENSE.txt`.
 - No Android device or emulator is available in this environment (`adb devices` is empty), so the final visual layout, touch ergonomics on a real screen, and camera-connected behavior are **not** hardware-verified.

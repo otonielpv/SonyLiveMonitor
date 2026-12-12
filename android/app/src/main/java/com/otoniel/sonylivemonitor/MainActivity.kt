@@ -152,6 +152,7 @@ class MainActivity : Activity() {
     private lateinit var panelFrame: FrameLayout
     private lateinit var cameraDock: LinearLayout
     private var dockHeight = 0
+    private var panelVisible = true
     private lateinit var dockPhoto: Button
     private lateinit var dockVideo: Button
     private lateinit var controlGrid: GridLayout
@@ -352,7 +353,14 @@ class MainActivity : Activity() {
         surface.setOnTouchListener { v, ev -> onSurfaceTouch(v, ev) }
         root.addView(surface)
         root.addView(buildBottomBar())
-        root.addView(buildCameraDock())
+        root.addView(
+            buildCameraDock(),
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM,
+            ),
+        )
         applyWindowInsets(root)
         setContentView(root)
         hideSystemBars()
@@ -578,6 +586,7 @@ class MainActivity : Activity() {
         }
         cameraDock = dock
 
+        val modeBar = FrameLayout(this)
         val modeRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -594,6 +603,17 @@ class MainActivity : Activity() {
         modeRow.addView(dockVideo, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, dp(34),
         ).apply { setMargins(dp(4), 0, dp(4), dp(4)) })
+        modeBar.addView(modeRow, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            Gravity.CENTER,
+        ))
+        val menu = dockIconButton(FontAwesomeIcons.GEAR, "Show or hide controls", 16f) {
+            togglePanelVisibility()
+        }
+        modeBar.addView(menu, FrameLayout.LayoutParams(dp(34), dp(34), Gravity.END or Gravity.CENTER_VERTICAL).apply {
+            rightMargin = dp(4)
+        })
 
         val row = FrameLayout(this)
         val gallery = dockIconButton(FontAwesomeIcons.IMAGES, "Gallery", 20f) {
@@ -618,8 +638,8 @@ class MainActivity : Activity() {
             rightMargin = dp(8)
         })
 
-        dock.addView(modeRow, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+        dock.addView(modeBar, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(38),
         ))
         dock.addView(row, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(96),
@@ -931,6 +951,13 @@ class MainActivity : Activity() {
         toast("View rotation: ${rotation}°")
     }
 
+    private fun togglePanelVisibility() {
+        panelVisible = !panelVisible
+        panelContainer.visibility = if (panelVisible) View.VISIBLE else View.GONE
+        updateVideoInsets()
+        panelContainer.post { updateVideoInsets() }
+    }
+
     private fun syncVideoSourceChip() {
         btnVideoSource.text = if (videoSource == VideoSource.HDMI) "HDMI" else "WiFi"
         btnVideoSource.setFaIcon(FontAwesomeIcons.VIDEO)
@@ -982,7 +1009,7 @@ class MainActivity : Activity() {
         val density = resources.displayMetrics.density
         val dockInset = if (dockHeight > 0) dockHeight else (148 * density).toInt()
         if (portrait) {
-            videoBottomInset = if (panelContainer.height > 0) {
+            videoBottomInset = if (panelVisible && panelContainer.height > 0) {
                 maxOf(dockInset, panelFrame.height - panelContainer.top)
             } else {
                 dockInset
@@ -990,7 +1017,7 @@ class MainActivity : Activity() {
             videoRightInset = safeInsetRight
         } else {
             videoBottomInset = dockInset
-            videoRightInset = if (panelContainer.width > 0) {
+            videoRightInset = if (panelVisible && panelContainer.width > 0) {
                 maxOf(panelFrame.width - panelContainer.left, panelContainer.width + safeInsetRight)
             } else {
                 safeInsetRight
