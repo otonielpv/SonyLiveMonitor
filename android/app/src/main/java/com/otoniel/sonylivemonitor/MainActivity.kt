@@ -206,6 +206,7 @@ class MainActivity : Activity() {
     private lateinit var btnShutter: CameraShutterButton
     private val chips = mutableMapOf<Setting, Button>()
     private val topSettingTitles = setOf("ISO", "Shutter", "Aperture", "Flash")
+    private val topSettingButtons = mutableMapOf<Setting, View>()
     private lateinit var chipEv: Button
     private lateinit var chipWb: Button
     private lateinit var chipShootMode: Button
@@ -642,16 +643,18 @@ class MainActivity : Activity() {
         }
         settings.filter { it.title in topSettingTitles }.forEach { setting ->
             val view = when (setting.title) {
-                "Aperture" -> topIconView(R.drawable.ic_camera_aperture, setting.title) {
-                    toggleValueStrip(setting)
+                "ISO" -> topTextIcon("ISO", setting.title) { onTopSettingClick(setting) }
+                "Aperture" -> topIconView(R.drawable.ic_camera_aperture, setting.title, 9) {
+                    onTopSettingClick(setting)
                 }
-                "Shutter" -> topIconView(R.drawable.ic_camera_shutter, setting.title) {
-                    toggleValueStrip(setting)
+                "Shutter" -> topIconView(R.drawable.ic_camera_shutter, setting.title, 5) {
+                    onTopSettingClick(setting)
                 }
                 else -> topIconButton(settingIcon(setting.title), setting.title) {
-                    toggleValueStrip(setting)
+                    onTopSettingClick(setting)
                 }
             }
+            topSettingButtons[setting] = view
             entries.addView(view, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
                 setMargins(dp(6), 0, dp(6), 0)
             })
@@ -671,6 +674,19 @@ class MainActivity : Activity() {
             bottomMargin = dp(4)
         })
         return bar
+    }
+
+    private fun onTopSettingClick(setting: Setting) {
+        if (panelVisible) {
+            panelVisible = false
+            panelContainer.visibility = View.GONE
+            updateVideoInsets()
+        }
+        if (SonyCamera.modelName == null) {
+            toast("${setting.title}: camera not connected. Tap Connect first.")
+            return
+        }
+        toggleValueStrip(setting)
     }
 
     private fun topIconButton(glyph: String, description: String, onClick: () -> Unit) = Button(this).apply {
@@ -696,14 +712,42 @@ class MainActivity : Activity() {
         rotatableIconViews += this
     }
 
-    private fun topIconView(drawableRes: Int, description: String, onClick: () -> Unit): View {
+    private fun topTextIcon(label: String, description: String, onClick: () -> Unit) = Button(this).apply {
+        text = label
+        textSize = 10f
+        includeFontPadding = false
+        gravity = Gravity.CENTER
+        contentDescription = description
+        isAllCaps = false
+        minWidth = 0; minimumWidth = 0
+        minHeight = 0; minimumHeight = 0
+        setPadding(0, 0, 0, 0)
+        elevation = 0f
+        stateListAnimator = null
+        setTextColor(Color.rgb(236, 238, 242))
+        background = RippleDrawable(
+            ColorStateList.valueOf(Color.argb(55, 255, 255, 255)),
+            GradientDrawable().apply { setColor(Color.TRANSPARENT) },
+            null,
+        )
+        setOnClickListener { onClick() }
+        rotatableIconViews += this
+    }
+
+    private fun topIconView(
+        drawableRes: Int,
+        description: String,
+        paddingDp: Int,
+        onClick: () -> Unit,
+    ): View {
         val density = resources.displayMetrics.density
         val view = ImageView(this).apply {
             setImageResource(drawableRes)
             imageTintList = ColorStateList.valueOf(Color.rgb(236, 238, 242))
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = description
-            setPadding((5 * density).toInt(), (5 * density).toInt(), (5 * density).toInt(), (5 * density).toInt())
+            val padding = (paddingDp * density).toInt()
+            setPadding(padding, padding, padding, padding)
             background = RippleDrawable(
                 ColorStateList.valueOf(Color.argb(55, 255, 255, 255)),
                 GradientDrawable().apply { setColor(Color.TRANSPARENT) },
@@ -717,7 +761,6 @@ class MainActivity : Activity() {
     }
 
     private fun settingIcon(title: String): String = when (title) {
-        "ISO" -> FontAwesomeIcons.SUN
         "Flash" -> FontAwesomeIcons.BOLT
         else -> FontAwesomeIcons.SLIDERS
     }
@@ -812,9 +855,9 @@ class MainActivity : Activity() {
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(4), dp(8), dp(4))
+            setPadding(dp(6), dp(3), dp(6), dp(3))
             background = GradientDrawable().apply {
-                cornerRadius = 18 * density
+                cornerRadius = 15 * density
                 setColor(Color.argb(112, 0, 0, 0))
                 setStroke(maxOf(1, density.toInt()), Color.argb(26, 255, 255, 255))
             }
@@ -822,11 +865,11 @@ class MainActivity : Activity() {
 
         fun zoomButton(label: String, direction: String) = Button(this).apply {
             text = label
-            textSize = 12f
+            textSize = 11f
             isAllCaps = false
             minWidth = 0; minimumWidth = 0
             minHeight = 0; minimumHeight = 0
-            setPadding(dp(16), 0, dp(16), 0)
+            setPadding(dp(10), 0, dp(10), 0)
             setTextColor(Color.argb(230, 255, 255, 255))
             elevation = 0f
             stateListAnimator = null
@@ -854,7 +897,7 @@ class MainActivity : Activity() {
 
         zoomChips += zoomButton("W", "out")
         zoomChips += zoomButton("T", "in")
-        zoomChips.forEach { bar.addView(it, LinearLayout.LayoutParams(dp(46), dp(30))) }
+        zoomChips.forEach { bar.addView(it, LinearLayout.LayoutParams(dp(36), dp(26))) }
         zoomBar = bar
         return bar
     }
@@ -932,7 +975,8 @@ class MainActivity : Activity() {
             ellipsize = android.text.TextUtils.TruncateAt.END
             minWidth = 0; minimumWidth = 0
             minHeight = 0; minimumHeight = 0
-            setPadding(12, 4, 12, 4)
+            setPadding((18 * resources.displayMetrics.density).toInt(), 4,
+                (18 * resources.displayMetrics.density).toInt(), 4)
             tag = "chip"
             elevation = 0f
             stateListAnimator = null
@@ -1228,7 +1272,7 @@ class MainActivity : Activity() {
     private fun effectiveRotation(): Int = (rotation + deviceRotation) % 360
 
     private fun applyDeviceRotation() {
-        val degrees = deviceRotation.toFloat()
+        val degrees = ((360 - deviceRotation) % 360).toFloat()
         rotatableIconViews.forEach { it.rotation = degrees }
     }
 
@@ -1416,6 +1460,17 @@ class MainActivity : Activity() {
         openSetting = owner
         openChipButton = chip
         chip?.let { highlightValue(it, true) }
+        topSettingButtons.forEach { (setting, icon) ->
+            setTopIconSelected(icon, owner === setting)
+        }
+    }
+
+    private fun setTopIconSelected(view: View, selected: Boolean) {
+        val color = if (selected) Color.rgb(255, 213, 74) else Color.rgb(236, 238, 242)
+        when (view) {
+            is Button -> view.setTextColor(color)
+            is ImageView -> view.imageTintList = ColorStateList.valueOf(color)
+        }
     }
 
     private fun closeValueStrip() {

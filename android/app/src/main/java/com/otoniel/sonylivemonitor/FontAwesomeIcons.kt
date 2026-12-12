@@ -30,6 +30,7 @@ object FontAwesomeIcons {
     const val BOLT = "\uf0e7"
     const val HOURGLASS = "\uf254"
     const val FAN = "\uf863"
+    const val GAUGE = "\uf624"
 
     @Volatile
     private var cached: Typeface? = null
