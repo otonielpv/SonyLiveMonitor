@@ -35,6 +35,7 @@ import android.text.Spanned
 import android.text.style.ImageSpan
 import android.text.style.ReplacementSpan
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.OrientationEventListener
 import android.view.SurfaceView
@@ -207,6 +208,7 @@ class MainActivity : Activity() {
     private lateinit var btnVideoSource: Button
     private lateinit var btnGallery: Button
     private lateinit var btnGeotag: Button
+    private lateinit var btnVolumeShutter: Button
     private val zoomChips = mutableListOf<Button>()
     private lateinit var btnGrid: Button
     private lateinit var btnMeter: Button
@@ -223,6 +225,9 @@ class MainActivity : Activity() {
     private lateinit var chipShootMode: Button
 
     @Volatile private var hudOn = true
+    @Volatile private var volumeShutterEnabled = VolumeShutterSettings.DEFAULT_ENABLED
+    private val volumeShutterPresses = VolumeShutterKeys.PressState()
+    private var modalDialog: AlertDialog? = null
     @Volatile private var shootMode = "still"
     @Volatile private var movieRecording = false
     @Volatile private var evStepIndex = 1
@@ -380,6 +385,10 @@ class MainActivity : Activity() {
         videoSource = VideoSource.entries.getOrElse(
             getPreferences(MODE_PRIVATE).getInt("video_source", VideoSource.WIFI.ordinal)
         ) { VideoSource.WIFI }
+        volumeShutterEnabled = getPreferences(MODE_PRIVATE).getBoolean(
+            VolumeShutterSettings.PREF_KEY,
+            VolumeShutterSettings.DEFAULT_ENABLED,
+        )
 
         val root = FrameLayout(this)
         // Superficie diminuta y oculta tras el monitor. SurfaceFlinger consume
@@ -452,6 +461,7 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.CAMERA), CAMERA_PERMISSION_REQUEST)
         }
         openingGallery = false
+        volumeShutterPresses.clear()
         val thread = synchronized(lifecycleLock) {
             if (active) return
             active = true
@@ -466,6 +476,7 @@ class MainActivity : Activity() {
         super.onStop()
         orientationListener.disable()
         GeotagManager.stop()
+        volumeShutterPresses.clear()
         val (stream, uvc, thread) = synchronized(lifecycleLock) {
             active = false
             sessionGeneration.incrementAndGet()
@@ -559,6 +570,43 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemBars()
+    }
+
+    /**
+     * Disparador por volumen: solo consume las teclas cuando el monitor esta
+     * activo, el interruptor esta encendido y no hay un dialogo o campo de
+     * texto que deba recibirlas. El resto de teclas (incluido Back) siguen su
+     * comportamiento normal del sistema.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val intercept = VolumeShutterKeys.shouldIntercept(
+            enabled = volumeShutterEnabled,
+            liveViewActive = active && !openingGallery && !isFinishing,
+            textInputActive = currentFocus is EditText,
+            modalDialogActive = modalDialog?.isShowing == true,
+        ) && VolumeShutterKeys.isVolumeKey(event.keyCode)
+        if (!intercept) return super.dispatchKeyEvent(event)
+
+        when (event.action) {
+            KeyEvent.ACTION_DOWN -> {
+                if (!volumeShutterPresses.onKeyDown(event.keyCode, event.repeatCount)) return true
+                takePicture()
+                return true
+            }
+            KeyEvent.ACTION_UP -> {
+                volumeShutterPresses.onKeyUp(event.keyCode)
+                return true
+            }
+            else -> return super.dispatchKeyEvent(event)
+        }
+    }
+
+    /** Registra dialogos abiertos para no robarles las teclas de volumen. */
+    private fun showTrackedDialog(builder: AlertDialog.Builder): AlertDialog {
+        val dialog = builder.show()
+        modalDialog = dialog
+        dialog.setOnDismissListener { if (modalDialog === dialog) modalDialog = null }
+        return dialog
     }
 
     /**
@@ -1109,6 +1157,14 @@ class MainActivity : Activity() {
             toast(if (enable) "Geotagging enabled for future photos" else "Geotagging disabled")
         }.apply { setFaTrailingIcon(FontAwesomeIcons.LOCATION, Strings.t("GPS")) }
         highlightValue(btnGeotag, GeotagManager.isEnabled(this))
+        btnVolumeShutter = chip(appChips, "Vol key") {
+            volumeShutterEnabled = !volumeShutterEnabled
+            getPreferences(MODE_PRIVATE).edit()
+                .putBoolean(VolumeShutterSettings.PREF_KEY, volumeShutterEnabled).apply()
+            highlightValue(btnVolumeShutter, volumeShutterEnabled)
+            if (!volumeShutterEnabled) volumeShutterPresses.clear()
+        }.apply { setFaTrailingIcon(FontAwesomeIcons.VOLUME, text.toString()) }
+        highlightValue(btnVolumeShutter, volumeShutterEnabled)
         chip(appChips, "Diag") { showDiagnostics() }.apply {
             setFaTrailingIcon(FontAwesomeIcons.SLIDERS, Strings.t("Diag"))
         }
@@ -1974,26 +2030,27 @@ class MainActivity : Activity() {
         apiExecutor.execute {
             val report = SonyCamera.diagnostics()
             runOnUiThread {
-                AlertDialog.Builder(this)
-                    .setTitle(SonyCamera.modelName ?: Strings.t("Camera diagnostics"))
-                    .setMessage(report)
-                    .setPositiveButton(Strings.t("Share")) { _, _ ->
-                        startActivity(Intent.createChooser(
-                            Intent(Intent.ACTION_SEND)
-                                .setType("text/plain")
-                                .putExtra(Intent.EXTRA_TEXT, report),
-                            "Share diagnostics",
-                        ))
-                    }
-                    .setNeutralButton(Strings.t("Copy")) { _, _ ->
-                        val clipboard = getSystemService(android.content.ClipboardManager::class.java)
-                        clipboard.setPrimaryClip(
-                            android.content.ClipData.newPlainText("diagnostics", report)
-                        )
-                        toast("Copied")
-                    }
-                    .setNegativeButton(Strings.t("Close"), null)
-                    .show()
+                showTrackedDialog(
+                    AlertDialog.Builder(this)
+                        .setTitle(SonyCamera.modelName ?: Strings.t("Camera diagnostics"))
+                        .setMessage(report)
+                        .setPositiveButton(Strings.t("Share")) { _, _ ->
+                            startActivity(Intent.createChooser(
+                                Intent(Intent.ACTION_SEND)
+                                    .setType("text/plain")
+                                    .putExtra(Intent.EXTRA_TEXT, report),
+                                "Share diagnostics",
+                            ))
+                        }
+                        .setNeutralButton(Strings.t("Copy")) { _, _ ->
+                            val clipboard = getSystemService(android.content.ClipboardManager::class.java)
+                            clipboard.setPrimaryClip(
+                                android.content.ClipData.newPlainText("diagnostics", report)
+                            )
+                            toast("Copied")
+                        }
+                        .setNegativeButton(Strings.t("Close"), null)
+                )
             }
         }
     }
@@ -2054,21 +2111,22 @@ class MainActivity : Activity() {
             addView(ssidInput)
             addView(passInput)
         }
-        AlertDialog.Builder(this)
-            .setTitle(Strings.t("Connect to camera"))
-            .setMessage(
-                Strings.t("The SSID and password are shown on the camera screen " +
-                "when entering 'Ctrl w/ Smartphone'. You only need to type them once.")
-            )
-            .setView(box)
-            .setPositiveButton(Strings.t("Connect")) { _, _ ->
-                val ssid = ssidInput.text.toString().trim()
-                val pass = passInput.text.toString()
-                prefs.edit().putString("ssid", ssid).putString("pass", pass).apply()
-                connectDirect(ssid, pass)
-            }
-            .setNegativeButton(Strings.t("Cancel"), null)
-            .show()
+        showTrackedDialog(
+            AlertDialog.Builder(this)
+                .setTitle(Strings.t("Connect to camera"))
+                .setMessage(
+                    Strings.t("The SSID and password are shown on the camera screen " +
+                    "when entering 'Ctrl w/ Smartphone'. You only need to type them once.")
+                )
+                .setView(box)
+                .setPositiveButton(Strings.t("Connect")) { _, _ ->
+                    val ssid = ssidInput.text.toString().trim()
+                    val pass = passInput.text.toString()
+                    prefs.edit().putString("ssid", ssid).putString("pass", pass).apply()
+                    connectDirect(ssid, pass)
+                }
+                .setNegativeButton(Strings.t("Cancel"), null)
+        )
     }
 
     /** Conecta a la red local de la camara usando la API adecuada del sistema. */

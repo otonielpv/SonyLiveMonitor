@@ -16,6 +16,7 @@ object FontAwesomeIcons {
     const val IMAGES = "\uf302"
     const val IMAGE = "\uf03e"
     const val GEAR = "\uf013"
+    const val VOLUME = "\uf028"
     const val WIFI = "\uf1eb"
     const val PLAY = "\uf04b"
     const val PAUSE = "\uf04c"
