@@ -35,7 +35,7 @@ Ningún icono está dibujado a mano. Vienen de Font Awesome Free 6 y de dos SVG 
 - Los avisos de espera de WiFi y HDMI/UVC usan el mismo anclaje: el rectángulo ajustado de la vista previa si hay fotograma, o toda la superficie si no lo hay. El aviso WiFi dice `(Link button in the settings panel)`.
 - El dock inferior lleva la tira Photo/Video, galería a la izquierda, obturador de 84dp centrado y giro de vista a la derecha. W/T sigue siendo una píldora pequeña y semitransparente sobre el dock.
 - La actividad permanece bloqueada en vertical. Solo el lienzo del liveview y los botones de icono giran con el dispositivo; el diseño no pasa a un XML horizontal.
-- La interfaz está en inglés, español y chino. El idioma del sistema selecciona `es` o `zh`; cualquier otro usa inglés. Las etiquetas se mantienen cortas para las celdas estrechas del panel.
+- La interfaz está en inglés, español y chino. El idioma del sistema selecciona `es` o `zh`; cualquier otro usa inglés. Las etiquetas se mantienen cortas para las celdas estrechas del panel. El nombre del lanzador también se localiza: "刀法遥控" en chino, "Sony Live Monitor" en el resto.
 
 ## Restricción de plataforma: vistas giradas sobre SurfaceView
 
@@ -60,11 +60,11 @@ export JAVA_HOME="D:/Project/SonyCamera/_tools/jdk/jdk-17.0.16+8"
 export PATH="$JAVA_HOME/bin:$PATH"
 cd android
 "D:/Project/SonyCamera/_tools/gradle/gradle-8.14.3/bin/gradle.bat" \
-  -PversionCode=2323 -PversionName=0.23-ui-20261212-23 \
+  -PversionCode=2525 -PversionName=0.25-ui-20261212-25 \
   :app:compileDebugKotlin :app:assembleDebug --console=plain
 ```
 
 - `compileDebugKotlin` y `assembleDebug`: correcto.
-- Artefacto entregado para prueba en dispositivo: `artifacts/SonyLiveMonitor-0.23-ui-20261212-23-debug.apk`, SHA-256 `1a95c5ee3efd86e8d13c02d982567dbf2d7fc57e4ddb94f94801e52990e5f4d2`.
+- Artefacto entregado para prueba en dispositivo: `artifacts/SonyLiveMonitor-0.25-ui-20261212-25-debug.apk`, SHA-256 `8aefb31128da297622669861960762ef1da70aebb345550e1b7a292719e6d92d`.
 - Está firmado con el certificado de depuración; desinstale la versión release anterior antes de instalarlo.
 - No hay emulador ni dispositivo adb en el entorno de desarrollo. El diseño en vertical, el giro del dispositivo, el arranque en horizontal y la apertura/cierre del panel se comprobaron en el teléfono del solicitante. Esta rama no incluye tests automáticos de interfaz.

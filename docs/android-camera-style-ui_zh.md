@@ -35,7 +35,7 @@
 - WiFi 与 HDMI/UVC 的等待提示共用同一锚点：有预览帧时以适配后的预览矩形为准，否则以整个 Surface 为准。WiFi 提示文案为 `(Link button in the settings panel)`。
 - 底部 dock 包含 Photo/Video 模式条、左侧相册、中央 84dp 快门、右侧视角旋转。W/T 仍是 dock 上方的小型半透明胶囊。
 - Activity 锁定竖屏。只有实时预览画布和图标按钮随设备旋转，布局不切换到横屏 XML。
-- 界面提供英文、西班牙文和中文。系统语言为 `es` 或 `zh` 时自动切换，其余情况回退英文；面板按钮文案刻意保持简短，避免窄格溢出。
+- 界面提供英文、西班牙文和中文。系统语言为 `es` 或 `zh` 时自动切换，其余情况回退英文；面板按钮文案刻意保持简短，避免窄格溢出。桌面应用名同样本地化：中文为“刀法遥控”，其余语言为 "Sony Live Monitor"。
 
 ## 平台约束：SurfaceView 上方的旋转视图
 
@@ -60,11 +60,11 @@ export JAVA_HOME="D:/Project/SonyCamera/_tools/jdk/jdk-17.0.16+8"
 export PATH="$JAVA_HOME/bin:$PATH"
 cd android
 "D:/Project/SonyCamera/_tools/gradle/gradle-8.14.3/bin/gradle.bat" \
-  -PversionCode=2323 -PversionName=0.23-ui-20261212-23 \
+  -PversionCode=2525 -PversionName=0.25-ui-20261212-25 \
   :app:compileDebugKotlin :app:assembleDebug --console=plain
 ```
 
 - `compileDebugKotlin` 与 `assembleDebug`：成功。
-- 交付真机测试的产物：`artifacts/SonyLiveMonitor-0.23-ui-20261212-23-debug.apk`，SHA-256 `1a95c5ee3efd86e8d13c02d982567dbf2d7fc57e4ddb94f94801e52990e5f4d2`。
+- 交付真机测试的产物：`artifacts/SonyLiveMonitor-0.25-ui-20261212-25-debug.apk`，SHA-256 `8aefb31128da297622669861960762ef1da70aebb345550e1b7a292719e6d92d`。
 - 该包使用 debug 证书签名；安装前需先卸载上游 release 版本。
 - 开发环境没有模拟器，也没有 adb 设备。竖屏布局、设备旋转、横屏冷启动、面板开关已在需求方的手机上验证。本分支不包含界面自动化测试。

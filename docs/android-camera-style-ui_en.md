@@ -35,7 +35,7 @@ No icon is hand-drawn. Icons come from Font Awesome Free 6 plus two user-supplie
 - WiFi and HDMI/UVC waiting notices use the same anchor: the fitted preview rectangle when a frame is available, otherwise the whole surface. The WiFi hint reads `(Link button in the settings panel)`.
 - The bottom dock holds the Photo/Video strip, gallery left, an 84dp shutter center and the view-rotation control right. W/T stays a small translucent pill above the dock.
 - The activity stays locked to portrait. Only the liveview canvas and the icon buttons rotate with the physical device; the layout does not switch to a landscape XML.
-- UI text ships in English, Spanish and Chinese. The system locale selects `es` or `zh`; anything else falls back to English. Labels stay deliberately short for the narrow settings-sheet chips.
+- UI text ships in English, Spanish and Chinese. The system locale selects `es` or `zh`; anything else falls back to English. Labels stay deliberately short for the narrow settings-sheet chips. The launcher name is localized too: "刀法遥控" for Chinese, "Sony Live Monitor" elsewhere.
 
 ## Platform constraint: rotated views over SurfaceView
 
@@ -60,11 +60,11 @@ export JAVA_HOME="D:/Project/SonyCamera/_tools/jdk/jdk-17.0.16+8"
 export PATH="$JAVA_HOME/bin:$PATH"
 cd android
 "D:/Project/SonyCamera/_tools/gradle/gradle-8.14.3/bin/gradle.bat" \
-  -PversionCode=2323 -PversionName=0.23-ui-20261212-23 \
+  -PversionCode=2525 -PversionName=0.25-ui-20261212-25 \
   :app:compileDebugKotlin :app:assembleDebug --console=plain
 ```
 
 - `compileDebugKotlin` and `assembleDebug`: success.
-- Delivered device-test artifact: `artifacts/SonyLiveMonitor-0.23-ui-20261212-23-debug.apk`, SHA-256 `1a95c5ee3efd86e8d13c02d982567dbf2d7fc57e4ddb94f94801e52990e5f4d2`.
+- Delivered device-test artifact: `artifacts/SonyLiveMonitor-0.25-ui-20261212-25-debug.apk`, SHA-256 `8aefb31128da297622669861960762ef1da70aebb345550e1b7a292719e6d92d`.
 - It is debug-signed; uninstall the upstream release build before installing it.
 - No emulator or adb device exists in the development environment. Portrait layout, device rotation, cold start while horizontal and sheet open/close were checked on the requester's phone. No automated UI test belongs to this branch.
