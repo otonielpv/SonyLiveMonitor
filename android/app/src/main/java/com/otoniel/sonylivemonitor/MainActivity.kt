@@ -146,6 +146,7 @@ class MainActivity : Activity() {
     // Hueco que el panel de control resta al area de video
     @Volatile private var videoBottomInset = 0
     @Volatile private var videoRightInset = 0
+    @Volatile private var previewIs169 = false
 
     private lateinit var panel: LinearLayout
     private lateinit var panelContainer: ScrollView
@@ -153,6 +154,8 @@ class MainActivity : Activity() {
     private lateinit var cameraDock: LinearLayout
     private var dockHeight = 0
     private var panelVisible = true
+    private lateinit var topBar: FrameLayout
+    private lateinit var zoomBar: LinearLayout
     private lateinit var dockPhoto: Button
     private lateinit var dockVideo: Button
     private lateinit var controlGrid: GridLayout
@@ -181,6 +184,7 @@ class MainActivity : Activity() {
     private lateinit var btnRot: Button
     private lateinit var btnShutter: CameraShutterButton
     private val chips = mutableMapOf<Setting, Button>()
+    private val topSettingTitles = setOf("ISO", "Shutter", "Aperture", "Flash")
     private lateinit var chipEv: Button
     private lateinit var chipWb: Button
     private lateinit var chipShootMode: Button
@@ -360,6 +364,24 @@ class MainActivity : Activity() {
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM,
             ),
+        )
+        root.addView(
+            buildTopBar(),
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP,
+            ),
+        )
+        root.addView(
+            buildZoomBar(),
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
+            ).apply {
+                bottomMargin = (160 * resources.displayMetrics.density).toInt()
+            },
         )
         applyWindowInsets(root)
         setContentView(root)
@@ -558,9 +580,59 @@ class MainActivity : Activity() {
                     (8 * density).toInt() + bottom,
                 )
             }
+            if (::topBar.isInitialized) {
+                topBar.setPadding(left, top, right, 0)
+            }
             updateVideoInsets()
+            positionZoomBar()
             insets
         }
+    }
+
+    /** The settings entry stays visible at the top-right, independent of the dock. */
+    private fun buildTopBar(): View {
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        val bar = FrameLayout(this)
+        topBar = bar
+
+        val entries = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        settings.filter { it.title in topSettingTitles }.forEach { setting ->
+            val button = dockIconButton(settingIcon(setting.title), setting.title, 16f) {
+                showPanel()
+                toggleValueStrip(setting)
+            }
+            entries.addView(button, LinearLayout.LayoutParams(dp(42), dp(42)).apply {
+                setMargins(dp(2), 0, dp(2), 0)
+            })
+        }
+        val settingsButton = dockIconButton(FontAwesomeIcons.GEAR, "Show or hide controls", 18f) {
+            togglePanelVisibility()
+        }
+        entries.addView(settingsButton, LinearLayout.LayoutParams(dp(42), dp(42)).apply {
+            setMargins(dp(2), 0, dp(2), 0)
+        })
+        bar.addView(entries, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.END or Gravity.CENTER_VERTICAL,
+        ).apply {
+            rightMargin = dp(8)
+            topMargin = dp(4)
+            bottomMargin = dp(4)
+        })
+        return bar
+    }
+
+    private fun settingIcon(title: String): String = when (title) {
+        "ISO" -> FontAwesomeIcons.SUN
+        "Shutter" -> FontAwesomeIcons.STOPWATCH
+        "Aperture" -> FontAwesomeIcons.ADJUST
+        "Flash" -> FontAwesomeIcons.BOLT
+        else -> FontAwesomeIcons.SLIDERS
     }
 
     /**
@@ -576,12 +648,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(12), dp(8), dp(12), dp(8))
             background = GradientDrawable().apply {
-                cornerRadii = floatArrayOf(
-                    24 * density, 24 * density, 24 * density, 24 * density,
-                    0f, 0f, 0f, 0f,
-                )
                 setColor(Color.argb(245, 8, 10, 13))
-                setStroke(maxOf(1, density.toInt()), Color.argb(42, 255, 255, 255))
             }
         }
         cameraDock = dock
@@ -599,21 +666,15 @@ class MainActivity : Activity() {
         }
         modeRow.addView(dockPhoto, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, dp(34),
-        ).apply { setMargins(dp(4), 0, dp(4), dp(4)) })
+        ).apply { setMargins(dp(6), dp(4), dp(6), dp(4)) })
         modeRow.addView(dockVideo, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, dp(34),
-        ).apply { setMargins(dp(4), 0, dp(4), dp(4)) })
+        ).apply { setMargins(dp(6), dp(4), dp(6), dp(4)) })
         modeBar.addView(modeRow, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.MATCH_PARENT,
             Gravity.CENTER,
         ))
-        val menu = dockIconButton(FontAwesomeIcons.GEAR, "Show or hide controls", 16f) {
-            togglePanelVisibility()
-        }
-        modeBar.addView(menu, FrameLayout.LayoutParams(dp(34), dp(34), Gravity.END or Gravity.CENTER_VERTICAL).apply {
-            rightMargin = dp(4)
-        })
 
         val row = FrameLayout(this)
         val gallery = dockIconButton(FontAwesomeIcons.IMAGES, "Gallery", 20f) {
@@ -639,7 +700,7 @@ class MainActivity : Activity() {
         })
 
         dock.addView(modeBar, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(38),
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(42),
         ))
         dock.addView(row, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(96),
@@ -649,10 +710,65 @@ class MainActivity : Activity() {
                 dockHeight = dock.height
                 applyPanelLayout()
                 updateVideoInsets()
+                positionZoomBar()
             }
         }
         syncDockModeUi()
+        applyDockBackground()
         return dock
+    }
+
+    /** Focal-length style W/T selector floating just above the dock. */
+    private fun buildZoomBar(): View {
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+            background = GradientDrawable().apply {
+                cornerRadius = 18 * density
+                setColor(Color.argb(112, 0, 0, 0))
+                setStroke(maxOf(1, density.toInt()), Color.argb(26, 255, 255, 255))
+            }
+        }
+
+        fun zoomButton(label: String, direction: String) = Button(this).apply {
+            text = label
+            textSize = 12f
+            isAllCaps = false
+            minWidth = 0; minimumWidth = 0
+            minHeight = 0; minimumHeight = 0
+            setPadding(dp(16), 0, dp(16), 0)
+            setTextColor(Color.argb(230, 255, 255, 255))
+            elevation = 0f
+            stateListAnimator = null
+            background = RippleDrawable(
+                ColorStateList.valueOf(Color.argb(55, 255, 255, 255)),
+                GradientDrawable().apply {
+                    cornerRadius = 14 * density
+                    setColor(Color.TRANSPARENT)
+                },
+                null,
+            )
+            setOnClickListener(null)
+            setOnTouchListener { v, ev ->
+                when (ev.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> zoom(direction, "start")
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        zoom(direction, "stop")
+                        v.performClick()
+                    }
+                }
+                true
+            }
+        }
+
+        zoomChips += zoomButton("W", "out")
+        zoomChips += zoomButton("T", "in")
+        zoomChips.forEach { bar.addView(it, LinearLayout.LayoutParams(dp(54), dp(32))) }
+        zoomBar = bar
+        return bar
     }
 
     private fun dockModeButton(label: String, glyph: String, onClick: () -> Unit) = Button(this).apply {
@@ -736,29 +852,15 @@ class MainActivity : Activity() {
             group.add(this)
         }
 
-        settings.forEach { s -> chips[s] = chip(cameraChips, s.title) { toggleValueStrip(s) } }
+        settings.filterNot { it.title in topSettingTitles }
+            .forEach { s -> chips[s] = chip(cameraChips, s.title) { toggleValueStrip(s) } }
+        settings.filter { it.title in topSettingTitles }
+            .forEach { s -> chips[s] = Button(this).apply { visibility = View.GONE } }
         chipEv = chip(cameraChips, "EV") { toggleEvStrip() }
         chipWb = chip(cameraChips, "WB") { toggleWbStrip() }
         chipShootMode = chip(cameraChips, "Photo") { toggleModeStrip() }.apply {
             setFaIcon(FontAwesomeIcons.CAMERA)
         }
-
-        // Zoom motorizado: mantener pulsado
-        fun zoomChip(label: String, direction: String) = chip(cameraChips, label) {}.apply {
-            setOnClickListener(null)
-            setOnTouchListener { v, ev ->
-                when (ev.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> zoom(direction, "start")
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                        zoom(direction, "stop")
-                        v.performClick()
-                    }
-                }
-                true
-            }
-        }
-        zoomChips += zoomChip("W", "out").apply { setFaIcon(FontAwesomeIcons.CHEVRON_LEFT, 14f) }
-        zoomChips += zoomChip("T", "in").apply { setFaIcon(FontAwesomeIcons.CHEVRON_RIGHT, 14f) }
 
         // Botones de la app, en el mismo panel para que nada flote sobre
         // el monitor. Conectar: un toque conecta con lo guardado; mantener
@@ -852,7 +954,7 @@ class MainActivity : Activity() {
 
         // Pestanas del panel: cambian que grupo de chips se muestra en la rejilla
         val tabRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val tabIcons = listOf(FontAwesomeIcons.CAMERA, FontAwesomeIcons.SLIDERS, FontAwesomeIcons.GEAR)
+        val tabIcons = listOf(FontAwesomeIcons.CAMERA, FontAwesomeIcons.SLIDERS, FontAwesomeIcons.WIFI)
         listOf("Camera", "View", "App").forEachIndexed { i, name ->
             val b = Button(this).apply {
                 text = name
@@ -876,12 +978,14 @@ class MainActivity : Activity() {
             b.setFaIcon(tabIcons[i], 14f)
             tabButtons.add(b)
             tabRow.addView(b, LinearLayout.LayoutParams(
-                0, (40 * resources.displayMetrics.density).toInt(), 1f,
-            ).apply { setMargins(2, 2, 2, 2) })
+                0, (44 * resources.displayMetrics.density).toInt(), 1f,
+            ).apply { setMargins(4, 4, 4, 4) })
         }
 
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            val padding = (8 * resources.displayMetrics.density).toInt()
+            setPadding(padding, padding, padding, padding)
             background = GradientDrawable().apply {
                 cornerRadius = 24 * resources.displayMetrics.density
                 setColor(Color.argb(238, 8, 10, 13))
@@ -958,17 +1062,34 @@ class MainActivity : Activity() {
         panelContainer.post { updateVideoInsets() }
     }
 
+    private fun showPanel() {
+        if (panelVisible) return
+        panelVisible = true
+        panelContainer.visibility = View.VISIBLE
+        updateVideoInsets()
+        panelContainer.post { updateVideoInsets() }
+    }
+
+    private fun positionZoomBar() {
+        if (!::zoomBar.isInitialized) return
+        val lp = zoomBar.layoutParams as? FrameLayout.LayoutParams ?: return
+        val density = resources.displayMetrics.density
+        val dockInset = if (dockHeight > 0) dockHeight else (148 * density).toInt()
+        lp.bottomMargin = dockInset + (8 * density).toInt()
+        zoomBar.layoutParams = lp
+    }
+
     private fun syncVideoSourceChip() {
         btnVideoSource.text = if (videoSource == VideoSource.HDMI) "HDMI" else "WiFi"
         btnVideoSource.setFaIcon(FontAwesomeIcons.VIDEO)
     }
 
-    /** Recoloca el panel segun la orientacion actual. */
+    /** El panel de ajustes se ancla arriba; el dock queda libre abajo. */
     private fun applyPanelLayout() {
-        val portrait = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
         tabButtons.forEachIndexed { i, b -> highlightValue(b, i == panelTab) }
         controlGrid.removeAllViews()
-        controlGrid.columnCount = if (portrait) 4 else 2
+        controlGrid.columnCount = 4
+        val density = resources.displayMetrics.density
         tabGroups[panelTab].forEach { b ->
             (b.parent as? android.view.ViewGroup)?.removeView(b)
             controlGrid.addView(b, GridLayout.LayoutParams(
@@ -976,53 +1097,39 @@ class MainActivity : Activity() {
                 GridLayout.spec(GridLayout.UNDEFINED, 1f),
             ).apply {
                 width = 0
-                // Altura fija: un texto largo no debe descuadrar su fila
-                height = (36 * resources.displayMetrics.density).toInt()
-                setMargins(2, 2, 2, 2)
+                height = (42 * density).toInt()
+                setMargins((4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
             })
         }
-        val density = resources.displayMetrics.density
-        val dockInset = if (dockHeight > 0) dockHeight else (148 * density).toInt()
-        // Reservar siempre las filas que necesita la categoria mas grande evita
-        // que el liveview cambie de tamano al pasar entre Camera, View y App.
         val maxRows = tabGroups.maxOf { (it.size + controlGrid.columnCount - 1) / controlGrid.columnCount }
         controlGrid.layoutParams = (controlGrid.layoutParams as LinearLayout.LayoutParams).apply {
-            height = (maxRows * 38 * density).toInt()
+            height = (maxRows * 50 * density).toInt()
         }
-        panelContainer.layoutParams = if (portrait) {
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM,
-            ).apply { bottomMargin = dockInset }
-        } else {
-            FrameLayout.LayoutParams(
-                (300 * density).toInt(), FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.END or Gravity.CENTER_VERTICAL,
-            ).apply { bottomMargin = dockInset }
+        panelContainer.layoutParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP,
+        ).apply {
+            topMargin = (58 * density).toInt()
+            leftMargin = (8 * density).toInt()
+            rightMargin = (8 * density).toInt()
         }
         updateVideoInsets()
     }
 
-    /** El video se encaja en el hueco libre que deja el panel, el dock y las barras/cutout. */
+    /** Solo el dock resta espacio al liveview; el panel flota arriba. */
     private fun updateVideoInsets() {
-        val portrait = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
         val density = resources.displayMetrics.density
         val dockInset = if (dockHeight > 0) dockHeight else (148 * density).toInt()
-        if (portrait) {
-            videoBottomInset = if (panelVisible && panelContainer.height > 0) {
-                maxOf(dockInset, panelFrame.height - panelContainer.top)
-            } else {
-                dockInset
-            }
-            videoRightInset = safeInsetRight
-        } else {
-            videoBottomInset = dockInset
-            videoRightInset = if (panelVisible && panelContainer.width > 0) {
-                maxOf(panelFrame.width - panelContainer.left, panelContainer.width + safeInsetRight)
-            } else {
-                safeInsetRight
-            }
-        }
+        videoBottomInset = dockInset
+        videoRightInset = safeInsetRight
+    }
+
+    private fun applyDockBackground() {
+        if (!::cameraDock.isInitialized) return
+        cameraDock.setBackgroundColor(
+            if (previewIs169) Color.TRANSPARENT else Color.argb(245, 8, 10, 13)
+        )
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -1554,6 +1661,7 @@ class MainActivity : Activity() {
         runOnUiThread {
             btnGallery.visibility = if (showGallery) View.VISIBLE else View.GONE
             zoomChips.forEach { it.visibility = if (showZoom) View.VISIBLE else View.GONE }
+            if (::zoomBar.isInitialized) zoomBar.visibility = if (showZoom) View.VISIBLE else View.GONE
         }
     }
 
@@ -2260,6 +2368,13 @@ class MainActivity : Activity() {
         try {
             canvas.drawColor(Color.BLACK)
             if (bitmap != null) {
+                val shortSide = minOf(bitmap.width, bitmap.height).toFloat()
+                val longSide = maxOf(bitmap.width, bitmap.height).toFloat()
+                val is169 = kotlin.math.abs(longSide / shortSide - 16f / 9f) < 0.02f
+                if (is169 != previewIs169) {
+                    previewIs169 = is169
+                    surface.post { applyDockBackground() }
+                }
                 // Area libre: la pantalla menos el hueco del panel de control y cutouts/barras
                 val freeLeft = safeInsetLeft.toFloat()
                 val freeTop = safeInsetTop.toFloat()
@@ -2510,10 +2625,24 @@ class MainActivity : Activity() {
             ?: return
         try {
             canvas.drawColor(Color.BLACK)
-            val baseX = 24f + safeInsetLeft
-            val baseY = 64f + safeInsetTop
+            val centerX = canvas.width / 2f
+            val centerY = canvas.height / 2f
+            val waiting = message.contains("Connecting", true) ||
+                message.contains("Waiting", true) ||
+                message.contains("Searching", true)
+            if (waiting) {
+                FontAwesomeIcons.draw(
+                    canvas, this, FontAwesomeIcons.HOURGLASS,
+                    centerX, centerY - 58f, 52f, Color.WHITE, alpha = 150,
+                )
+            }
+            val paint = Paint(alertPaint).apply {
+                color = Color.argb(170, 255, 255, 255)
+                textSize = 30f
+                textAlign = Paint.Align.CENTER
+            }
             message.split("\n").forEachIndexed { i, line ->
-                canvas.drawText(line, baseX, baseY + i * 52f, alertPaint)
+                canvas.drawText(line, centerX, centerY + 14f + i * 38f, paint)
             }
         } finally {
             holder.unlockCanvasAndPost(canvas)

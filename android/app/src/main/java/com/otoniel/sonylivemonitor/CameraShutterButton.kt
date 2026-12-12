@@ -12,8 +12,8 @@ class CameraShutterButton(context: Context) : View(context) {
     private val density = resources.displayMetrics.density
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 3.5f * density
-        color = Color.argb(235, 255, 255, 255)
+        strokeWidth = 2f * density
+        color = Color.rgb(255, 213, 74)
     }
     private val body = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -53,7 +53,7 @@ class CameraShutterButton(context: Context) : View(context) {
         canvas.drawCircle(cx, cy, radius - ring.strokeWidth / 2f, ring)
 
         disc.color = if (movieMode) Color.rgb(255, 76, 86) else Color.rgb(246, 247, 249)
-        canvas.drawCircle(cx, cy, radius * 0.64f, disc)
+        canvas.drawCircle(cx, cy, radius * 0.74f, disc)
     }
 
     override fun performClick(): Boolean {

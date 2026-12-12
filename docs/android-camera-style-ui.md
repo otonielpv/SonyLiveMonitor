@@ -22,7 +22,7 @@ No icons are hand-drawn. Icons come from Font Awesome Free 6:
 - Font SHA-256: `af19d135d3a935b3ebfbd80320716ffe1202052c5f68dc2c5f1abc57005ac605`
 - License SHA-256: `9b914eae88817d63b576eab5aafde7068c7a1abae125d7cdfb034f1da43a9afc`
 
-Glyphs used by `FontAwesomeIcons.kt`: camera (`f030`), video (`f03d`), images (`f302`), image (`f03e`), gear (`f013`), Wi-Fi (`f1eb`), play (`f04b`), pause (`f04c`), sliders (`f1de`), chevrons (`f053`/`f054`), arrows-rotate (`f021`), and expand (`f065`). The glyph codepoints were checked against the bundled font's cmap.
+Glyphs used by `FontAwesomeIcons.kt`: camera (`f030`), video (`f03d`), images (`f302`), image (`f03e`), gear (`f013`), Wi-Fi (`f1eb`), play (`f04b`), pause (`f04c`), sliders (`f1de`), chevrons (`f053`/`f054`), arrows-rotate (`f021`), expand (`f065`), sun (`f185`), stopwatch (`f2f2`), adjust (`f042`), bolt (`f0e7`), and hourglass (`f254`). The glyph codepoints were checked against the bundled font's cmap.
 
 ## What changed
 
@@ -30,26 +30,28 @@ Glyphs used by `FontAwesomeIcons.kt`: camera (`f030`), video (`f03d`), images (`
   - `draw(...)` for Canvas rendering.
   - `drawable(...)` for compound drawables on existing `Button` controls, with tint support so selected/unselected states keep icons readable.
 - `CameraShutterButton.kt` is a camera-style shutter control:
-  - White outer ring over a dark translucent body.
-  - Plain white inner disc in photo mode, with no glyph or camera icon.
+  - Thin amber outer ring over a dark translucent body.
+  - Larger plain white inner disc in photo mode, with no glyph or camera icon.
   - Red inner disc in movie mode; no icon is drawn inside the shutter.
   - It is fixed in the bottom dock and keeps the existing `takePicture()` click path.
+  - When the preview bitmap is 16:9, the dock background becomes fully transparent.
 - `MainActivity.kt` presentation changes:
-  - A new bottom camera dock with `Photo` / `Video` mode strip, gallery button at left, centered shutter, view-rotation button at right, and a gear button at the mode strip's right edge to show/hide the control panel.
-  - The control panel is visible by default; the gear entry keeps it reachable if the user hides it.
-  - The control panel is moved above the dock and uses a near-black rounded surface, thin white borders, and an amber selected accent.
-  - Camera/View/App tabs show Font Awesome camera, sliders, and gear icons.
-  - Gallery, Connect, Video source, Diag, and zoom controls use Font Awesome glyphs.
-  - The shutter is no longer a Unicode `●`/`■` button; it is the plain ring/disc camera control above.
+  - A top bar places ISO, Shutter, Aperture, Flash, and the gear controls at the top-right as Font Awesome icon buttons.
+  - A top-sheet secondary menu holds the remaining camera/view/app controls; the gear toggles it on and off.
+  - A semi-transparent floating W/T zoom pill sits below the preview and above the dock, following the focal-length selector style in the vivo reference.
+  - The bottom camera dock contains only the `Photo` / `Video` mode strip, gallery button at left, centered shutter, and view-rotation button at right.
+  - The dock has no curved border; secondary-menu grid buttons use larger gaps and fixed 42dp heights.
+  - The fixed `Connecting to the camera...` message is centered over the preview: a translucent white hourglass above translucent white text.
+  - Camera/View/App tabs show Font Awesome camera, sliders, and Wi-Fi icons.
 - Camera API calls, capture logic, connection logic, gallery activity, and liveview rendering are unchanged.
 
 ## Layout direction
 
 - Liveview remains the full-screen background.
-- The fixed dock sits at the bottom: gallery left, 84dp shutter center, rotate right.
-- The Photo/Video mode strip sits above the shutter row, matching the reference layout.
-- The settings panel sits above the dock, so it does not cover the shutter.
-- Photo and movie modes use Font Awesome camera/video glyphs; recording state uses a pause glyph.
+- The top-right icon row is always visible, even when the top-sheet menu is hidden.
+- The secondary menu opens as a top sheet, matching the vivo reference layout.
+- The semi-transparent W/T zoom selector floats just above the bottom dock.
+- The fixed dock sits at the bottom: gallery left, 84dp shutter center, rotate right; the mode strip is directly above the shutter row.
 - The shutter ring/inner disc are control geometry, not an icon. All semantic icons use Font Awesome.
 
 ## Verification
@@ -61,6 +63,7 @@ export JAVA_HOME="D:/Project/SonyCamera/_tools/jdk/jdk-17.0.16+8"
 export PATH="$JAVA_HOME/bin:$PATH"
 cd android
 "D:/Project/SonyCamera/_tools/gradle/gradle-8.14.3/bin/gradle.bat" \
+  -PversionCode=1302 -PversionName=0.13-ui-20261212-2 \
   :app:compileDebugKotlin :app:testDebugUnitTest :app:assembleDebug --console=plain
 ```
 
@@ -69,9 +72,9 @@ Results:
 - `compileDebugKotlin`: success.
 - `testDebugUnitTest`: success.
 - `assembleDebug`: success.
-- Debug APK: `artifacts/SonyLiveMonitor-0.13-ui-20261212-debug.apk`
-- `versionCode=1301`, `versionName=0.13-ui-20261212`
-- APK SHA-256: `256939e922bf0f7bb4ff05d9be49fd190305af287506bc0eb0da347fe4e10312`
-- The APK contains `assets/fonts/fa-solid-900.ttf` (426,112 bytes) and `assets/fonts/FONT_AWESOME_LICENSE.txt`, and its `classes3.dex` contains `buildCameraDock`, `togglePanelVisibility`, `Show or hide controls`, and `CameraShutterButton`.
+- Debug APK: `artifacts/SonyLiveMonitor-0.13-ui-20261212-2-debug.apk`
+- `versionCode=1302`, `versionName=0.13-ui-20261212-2`
+- APK SHA-256: `342fe1c90608bd1a29d0aaca404f84dbea34d2cdfaefdad2209bc38b2f5bc62b`
+- The APK contains `assets/fonts/fa-solid-900.ttf` (426,112 bytes) and `assets/fonts/FONT_AWESOME_LICENSE.txt`, and its `classes3.dex` contains `buildTopBar`, `buildZoomBar`, `settingIcon`, `buildCameraDock`, and `togglePanelVisibility`.
 - The upstream `SonyLiveMonitor-v0.13.apk` is `versionCode=55` and signed with `CN=Sony Live Monitor, O=Otoniel`; the debug APK is signed with the Android Debug certificate. Android will not install the debug APK over the upstream release build. Uninstall the existing app first, then install this artifact.
 - No Android device or emulator is available in this environment (`adb devices` is empty), so the final visual layout, touch ergonomics on a real screen, and camera-connected behavior are **not** hardware-verified.
