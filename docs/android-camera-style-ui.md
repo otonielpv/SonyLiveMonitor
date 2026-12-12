@@ -14,7 +14,7 @@ The borrowed pattern is the camera-style **bottom dock**: gallery on the left, l
 
 ## Icon source
 
-No icons are hand-drawn. Icons come from Font Awesome Free 6:
+No icons are hand-drawn. Icons come from Font Awesome Free 6 plus two user-supplied iconfont SVGs:
 
 - Font: `android/app/src/main/assets/fonts/fa-solid-900.ttf`
 - License: `android/app/src/main/assets/fonts/FONT_AWESOME_LICENSE.txt`
@@ -23,6 +23,17 @@ No icons are hand-drawn. Icons come from Font Awesome Free 6:
 - License SHA-256: `9b914eae88817d63b576eab5aafde7068c7a1abae125d7cdfb034f1da43a9afc`
 
 Glyphs used by `FontAwesomeIcons.kt`: camera (`f030`), video (`f03d`), images (`f302`), image (`f03e`), gear (`f013`), Wi-Fi (`f1eb`), play (`f04b`), pause (`f04c`), sliders (`f1de`), chevrons (`f053`/`f054`), arrows-rotate (`f021`), expand (`f065`), sun (`f185`), stopwatch (`f2f2`), adjust (`f042`), bolt (`f0e7`), and hourglass (`f254`). The glyph codepoints were checked against the bundled font's cmap.
+
+The aperture and shutter-speed top icons use the user-supplied iconfont SVGs under `docs/icons/`, converted to Android vector drawables at `android/app/src/main/res/drawable/ic_camera_aperture.xml` and `ic_camera_shutter.xml`. No path data was invented or hand-drawn.
+
+## Latest refinements
+
+- Only the gear opens the full settings sheet; the four top setting buttons open only their own value strip.
+- The settings sheet starts collapsed.
+- Top buttons are small, circular-background-free, and evenly centered.
+- The secondary menu grid uses three columns, larger button padding, and segmented rounded corner styling close to the vivo reference.
+- W/T uses a smaller semi-transparent pill.
+- The app is locked to portrait in the manifest; physical device rotation rotates only the liveview canvas and the icon-only buttons, including W/T. Other UI elements remain in the portrait layout.
 
 ## What changed
 
@@ -63,7 +74,7 @@ export JAVA_HOME="D:/Project/SonyCamera/_tools/jdk/jdk-17.0.16+8"
 export PATH="$JAVA_HOME/bin:$PATH"
 cd android
 "D:/Project/SonyCamera/_tools/gradle/gradle-8.14.3/bin/gradle.bat" \
-  -PversionCode=1302 -PversionName=0.13-ui-20261212-2 \
+  -PversionCode=1303 -PversionName=0.13-ui-20261212-3 \
   :app:compileDebugKotlin :app:testDebugUnitTest :app:assembleDebug --console=plain
 ```
 
@@ -72,9 +83,9 @@ Results:
 - `compileDebugKotlin`: success.
 - `testDebugUnitTest`: success.
 - `assembleDebug`: success.
-- Debug APK: `artifacts/SonyLiveMonitor-0.13-ui-20261212-2-debug.apk`
-- `versionCode=1302`, `versionName=0.13-ui-20261212-2`
-- APK SHA-256: `342fe1c90608bd1a29d0aaca404f84dbea34d2cdfaefdad2209bc38b2f5bc62b`
-- The APK contains `assets/fonts/fa-solid-900.ttf` (426,112 bytes) and `assets/fonts/FONT_AWESOME_LICENSE.txt`, and its `classes3.dex` contains `buildTopBar`, `buildZoomBar`, `settingIcon`, `buildCameraDock`, and `togglePanelVisibility`.
+- Debug APK: `artifacts/SonyLiveMonitor-0.13-ui-20261212-3-debug.apk`
+- `versionCode=1303`, `versionName=0.13-ui-20261212-3`
+- APK SHA-256: `8f3b380be3a9bbf0fb022223f2a95cefc97c750c7d50f262b79b179cd6ec2ae7`
+- The APK contains `assets/fonts/fa-solid-900.ttf` (426,112 bytes), `assets/fonts/FONT_AWESOME_LICENSE.txt`, `res/drawable/ic_camera_aperture.xml`, and `res/drawable/ic_camera_shutter.xml`. Its `classes3.dex` contains `buildTopBar`, `topIconView`, `topIconButton`, `buildZoomBar`, `effectiveRotation`, and `applyDeviceRotation`.
 - The upstream `SonyLiveMonitor-v0.13.apk` is `versionCode=55` and signed with `CN=Sony Live Monitor, O=Otoniel`; the debug APK is signed with the Android Debug certificate. Android will not install the debug APK over the upstream release build. Uninstall the existing app first, then install this artifact.
 - No Android device or emulator is available in this environment (`adb devices` is empty), so the final visual layout, touch ergonomics on a real screen, and camera-connected behavior are **not** hardware-verified.

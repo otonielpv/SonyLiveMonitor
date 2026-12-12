@@ -30,6 +30,7 @@ import android.os.SystemClock
 import android.text.InputType
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.OrientationEventListener
 import android.view.SurfaceView
 import android.view.View
 import android.view.WindowManager
@@ -38,6 +39,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
@@ -126,6 +128,25 @@ class MainActivity : Activity() {
     @Volatile private var peakingColor = PeakingColor.OFF
     @Volatile private var peakingSensitivity = PeakingSensitivity.MEDIUM
     @Volatile private var rotation = 0  // 0/90/180/270 grados de rotacion del render
+    @Volatile private var deviceRotation = 0
+    private val rotatableIconViews = mutableListOf<View>()
+    private val orientationListener by lazy {
+        object : OrientationEventListener(this@MainActivity) {
+            override fun onOrientationChanged(orientation: Int) {
+                if (orientation == ORIENTATION_UNKNOWN) return
+                val next = when (orientation) {
+                    in 45 until 135 -> 90
+                    in 135 until 225 -> 180
+                    in 225 until 315 -> 270
+                    else -> 0
+                }
+                if (next != deviceRotation) {
+                    deviceRotation = next
+                    runOnUiThread { applyDeviceRotation() }
+                }
+            }
+        }
+    }
     @Volatile private var mirror = false  // espejo horizontal del render (modo selfie)
     @Volatile private var capturing = false
     @Volatile private var lastFitRect = RectF()
@@ -153,7 +174,7 @@ class MainActivity : Activity() {
     private lateinit var panelFrame: FrameLayout
     private lateinit var cameraDock: LinearLayout
     private var dockHeight = 0
-    private var panelVisible = true
+    private var panelVisible = false
     private lateinit var topBar: FrameLayout
     private lateinit var zoomBar: LinearLayout
     private lateinit var dockPhoto: Button
@@ -374,6 +395,16 @@ class MainActivity : Activity() {
             ),
         )
         root.addView(
+            valueStrip,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP,
+            ).apply {
+                topMargin = (58 * resources.displayMetrics.density).toInt()
+            },
+        )
+        root.addView(
             buildZoomBar(),
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -386,10 +417,12 @@ class MainActivity : Activity() {
         applyWindowInsets(root)
         setContentView(root)
         hideSystemBars()
+        applyDeviceRotation()
     }
 
     override fun onStart() {
         super.onStart()
+        orientationListener.enable()
         GeotagManager.start(applicationContext)
         updateGeotagChip()
         if (videoSource == VideoSource.HDMI &&
@@ -410,6 +443,7 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
+        orientationListener.disable()
         GeotagManager.stop()
         val (stream, uvc, thread) = synchronized(lifecycleLock) {
             active = false
@@ -583,6 +617,12 @@ class MainActivity : Activity() {
             if (::topBar.isInitialized) {
                 topBar.setPadding(left, top, right, 0)
             }
+            val density = resources.displayMetrics.density
+            val valueLp = valueStrip.layoutParams as? FrameLayout.LayoutParams
+            if (valueLp != null) {
+                valueLp.topMargin = top + (58 * density).toInt()
+                valueStrip.layoutParams = valueLp
+            }
             updateVideoInsets()
             positionZoomBar()
             insets
@@ -601,36 +641,83 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         settings.filter { it.title in topSettingTitles }.forEach { setting ->
-            val button = dockIconButton(settingIcon(setting.title), setting.title, 16f) {
-                showPanel()
-                toggleValueStrip(setting)
+            val view = when (setting.title) {
+                "Aperture" -> topIconView(R.drawable.ic_camera_aperture, setting.title) {
+                    toggleValueStrip(setting)
+                }
+                "Shutter" -> topIconView(R.drawable.ic_camera_shutter, setting.title) {
+                    toggleValueStrip(setting)
+                }
+                else -> topIconButton(settingIcon(setting.title), setting.title) {
+                    toggleValueStrip(setting)
+                }
             }
-            entries.addView(button, LinearLayout.LayoutParams(dp(42), dp(42)).apply {
-                setMargins(dp(2), 0, dp(2), 0)
+            entries.addView(view, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+                setMargins(dp(6), 0, dp(6), 0)
             })
         }
-        val settingsButton = dockIconButton(FontAwesomeIcons.GEAR, "Show or hide controls", 18f) {
+        val settingsButton = topIconButton(FontAwesomeIcons.GEAR, "Show or hide controls") {
             togglePanelVisibility()
         }
-        entries.addView(settingsButton, LinearLayout.LayoutParams(dp(42), dp(42)).apply {
-            setMargins(dp(2), 0, dp(2), 0)
+        entries.addView(settingsButton, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+            setMargins(dp(6), 0, dp(6), 0)
         })
         bar.addView(entries, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.END or Gravity.CENTER_VERTICAL,
+            Gravity.CENTER,
         ).apply {
-            rightMargin = dp(8)
             topMargin = dp(4)
             bottomMargin = dp(4)
         })
         return bar
     }
 
+    private fun topIconButton(glyph: String, description: String, onClick: () -> Unit) = Button(this).apply {
+        text = glyph
+        typeface = FontAwesomeIcons.typeface(this@MainActivity)
+        textSize = 16f
+        includeFontPadding = false
+        gravity = Gravity.CENTER
+        contentDescription = description
+        isAllCaps = false
+        minWidth = 0; minimumWidth = 0
+        minHeight = 0; minimumHeight = 0
+        setPadding(0, 0, 0, 0)
+        elevation = 0f
+        stateListAnimator = null
+        setTextColor(Color.rgb(236, 238, 242))
+        background = RippleDrawable(
+            ColorStateList.valueOf(Color.argb(55, 255, 255, 255)),
+            GradientDrawable().apply { setColor(Color.TRANSPARENT) },
+            null,
+        )
+        setOnClickListener { onClick() }
+        rotatableIconViews += this
+    }
+
+    private fun topIconView(drawableRes: Int, description: String, onClick: () -> Unit): View {
+        val density = resources.displayMetrics.density
+        val view = ImageView(this).apply {
+            setImageResource(drawableRes)
+            imageTintList = ColorStateList.valueOf(Color.rgb(236, 238, 242))
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = description
+            setPadding((5 * density).toInt(), (5 * density).toInt(), (5 * density).toInt(), (5 * density).toInt())
+            background = RippleDrawable(
+                ColorStateList.valueOf(Color.argb(55, 255, 255, 255)),
+                GradientDrawable().apply { setColor(Color.TRANSPARENT) },
+                null,
+            )
+            isClickable = true
+            setOnClickListener { onClick() }
+        }
+        rotatableIconViews += view
+        return view
+    }
+
     private fun settingIcon(title: String): String = when (title) {
         "ISO" -> FontAwesomeIcons.SUN
-        "Shutter" -> FontAwesomeIcons.STOPWATCH
-        "Aperture" -> FontAwesomeIcons.ADJUST
         "Flash" -> FontAwesomeIcons.BOLT
         else -> FontAwesomeIcons.SLIDERS
     }
@@ -762,11 +849,12 @@ class MainActivity : Activity() {
                 }
                 true
             }
+            rotatableIconViews += this
         }
 
         zoomChips += zoomButton("W", "out")
         zoomChips += zoomButton("T", "in")
-        zoomChips.forEach { bar.addView(it, LinearLayout.LayoutParams(dp(54), dp(32))) }
+        zoomChips.forEach { bar.addView(it, LinearLayout.LayoutParams(dp(46), dp(30))) }
         zoomBar = bar
         return bar
     }
@@ -818,6 +906,7 @@ class MainActivity : Activity() {
             null,
         )
         setOnClickListener { onClick() }
+        rotatableIconViews += this
     }
 
     // -- UI: barra inferior (ajustes en vivo + disparo) ---------------------------
@@ -958,11 +1047,15 @@ class MainActivity : Activity() {
         listOf("Camera", "View", "App").forEachIndexed { i, name ->
             val b = Button(this).apply {
                 text = name
-                textSize = 13f
+                textSize = 12f
                 isAllCaps = false
+                gravity = Gravity.CENTER
+                includeFontPadding = false
                 minWidth = 0; minimumWidth = 0
                 minHeight = 0; minimumHeight = 0
-                setPadding(4, 4, 4, 4)
+                setPadding((10 * resources.displayMetrics.density).toInt(), 0,
+                    (10 * resources.displayMetrics.density).toInt(), 0)
+                compoundDrawablePadding = (4 * resources.displayMetrics.density).toInt()
                 tag = "tab"
                 elevation = 0f
                 stateListAnimator = null
@@ -994,9 +1087,6 @@ class MainActivity : Activity() {
                     Color.argb(48, 255, 255, 255),
                 )
             }
-            addView(valueStrip, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { gravity = Gravity.CENTER_HORIZONTAL })
             addView(tabRow, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
             ))
@@ -1015,6 +1105,8 @@ class MainActivity : Activity() {
         applyPanelLayout()
 
         panelContainer.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateVideoInsets() }
+        applyPanelLayout()
+        panelContainer.visibility = View.GONE
         return panelFrame
     }
 
@@ -1058,6 +1150,7 @@ class MainActivity : Activity() {
     private fun togglePanelVisibility() {
         panelVisible = !panelVisible
         panelContainer.visibility = if (panelVisible) View.VISIBLE else View.GONE
+        if (panelVisible) closeValueStrip()
         updateVideoInsets()
         panelContainer.post { updateVideoInsets() }
     }
@@ -1088,7 +1181,7 @@ class MainActivity : Activity() {
     private fun applyPanelLayout() {
         tabButtons.forEachIndexed { i, b -> highlightValue(b, i == panelTab) }
         controlGrid.removeAllViews()
-        controlGrid.columnCount = 4
+        controlGrid.columnCount = 3
         val density = resources.displayMetrics.density
         tabGroups[panelTab].forEach { b ->
             (b.parent as? android.view.ViewGroup)?.removeView(b)
@@ -1130,6 +1223,13 @@ class MainActivity : Activity() {
         cameraDock.setBackgroundColor(
             if (previewIs169) Color.TRANSPARENT else Color.argb(245, 8, 10, 13)
         )
+    }
+
+    private fun effectiveRotation(): Int = (rotation + deviceRotation) % 360
+
+    private fun applyDeviceRotation() {
+        val degrees = deviceRotation.toFloat()
+        rotatableIconViews.forEach { it.rotation = degrees }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -1286,7 +1386,7 @@ class MainActivity : Activity() {
             selected -> accent
             else -> Color.argb(42, 255, 255, 255)
         }
-        val radius = if (kind == "value") 20f else 18f
+        val radius = if (kind == "value") 18f else 14f
         val content = GradientDrawable().apply {
             cornerRadius = radius * density
             setColor(fill)
@@ -2018,7 +2118,7 @@ class MainActivity : Activity() {
         var u = (ev.x - r.left) / r.width()
         val w = (ev.y - r.top) / r.height()
         if (mirror) u = 1 - u
-        val (fx, fy) = when (rotation) {
+        val (fx, fy) = when (effectiveRotation()) {
             90 -> w to 1 - u
             180 -> 1 - u to 1 - w
             270 -> 1 - w to u
@@ -2385,7 +2485,8 @@ class MainActivity : Activity() {
                 val cx = freeLeft + freeW / 2f
                 val cy = freeTop + freeH / 2f
                 // Con 90/270 grados el encaje se calcula con los ejes intercambiados
-                val swap = rotation % 180 != 0
+                val viewRotation = effectiveRotation()
+                val swap = viewRotation % 180 != 0
                 val availW = if (swap) freeH else freeW
                 val availH = if (swap) freeW else freeH
                 val scale = minOf(availW / bitmap.width, availH / bitmap.height)
@@ -2405,7 +2506,7 @@ class MainActivity : Activity() {
                 val t = lastFitRect.top
                 val r = lastFitRect.right
                 val b = lastFitRect.bottom
-                when (rotation) {
+                when (viewRotation) {
                     90 -> frameDstCorners.apply {
                         this[0] = r; this[1] = t; this[2] = r; this[3] = b
                         this[4] = l; this[5] = b; this[6] = l; this[7] = t
