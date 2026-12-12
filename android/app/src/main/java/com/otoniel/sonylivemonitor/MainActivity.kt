@@ -28,6 +28,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.text.InputType
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.OrientationEventListener
@@ -165,6 +170,7 @@ class MainActivity : Activity() {
     @Volatile private var safeInsetBottom = 0
 
     // Hueco que el panel de control resta al area de video
+    @Volatile private var videoTopInset = 0
     @Volatile private var videoBottomInset = 0
     @Volatile private var videoRightInset = 0
     @Volatile private var previewIs169 = false
@@ -766,6 +772,32 @@ class MainActivity : Activity() {
         else -> FontAwesomeIcons.SLIDERS
     }
 
+    private fun twoLineLabel(label: String, value: String): CharSequence {
+        val text = SpannableString("$label\n$value")
+        val valueStart = label.length + 1
+        text.setSpan(
+            AbsoluteSizeSpan(11, true), 0, label.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+        )
+        text.setSpan(
+            StyleSpan(Typeface.NORMAL), 0, label.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+        )
+        text.setSpan(
+            ForegroundColorSpan(Color.argb(150, 236, 238, 242)), 0, label.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+        )
+        text.setSpan(
+            AbsoluteSizeSpan(13, true), valueStart, text.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+        )
+        text.setSpan(
+            StyleSpan(Typeface.BOLD), valueStart, text.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+        )
+        return text
+    }
+
     /**
      * Fixed camera-style dock: mode strip above a gallery/shutter/rotate row.
      * The shutter remains the same capture entry point as before.
@@ -968,7 +1000,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.argb(150, 0, 0, 0))
         }
 
-        fun chip(group: MutableList<Button>, text: String, onClick: () -> Unit) = Button(this).apply {
+        fun chip(group: MutableList<Button>, text: CharSequence, onClick: () -> Unit) = Button(this).apply {
             this.text = text
             textSize = 12.5f
             isAllCaps = false
@@ -1030,7 +1062,7 @@ class MainActivity : Activity() {
             showConnectDialog()
             true
         }
-        btnRot = chip(viewChips, "Rot: ${rotation}°") { cycleViewRotation() }
+        btnRot = chip(viewChips, twoLineLabel("Rot", "${rotation}°")) { cycleViewRotation() }
         // Espejo horizontal (modo selfie): solo afecta a la vista, no a lo que graba la camara
         var btnMirror: Button? = null
         btnMirror = chip(viewChips, "Mirror") {
@@ -1039,7 +1071,7 @@ class MainActivity : Activity() {
             btnMirror?.let { highlightValue(it, mirror) }
         }
         highlightValue(btnMirror, mirror)
-        btnGrid = chip(viewChips, "Grid: ${gridLabel()}") { cycleGrid() }
+        btnGrid = chip(viewChips, twoLineLabel("Grid", gridLabel())) { cycleGrid() }
         highlightValue(btnGrid, grid != Grid.OFF)
         btnMeter = chip(viewChips, "Meter") {
             meterOn = !meterOn
@@ -1047,20 +1079,20 @@ class MainActivity : Activity() {
             highlightValue(btnMeter, meterOn)
         }
         highlightValue(btnMeter, meterOn)
-        btnPeaking = chip(viewChips, "Peak: ${peakingColor.label}") {
+        btnPeaking = chip(viewChips, twoLineLabel("Peak", peakingColor.label)) {
             peakingColor = PeakingColor.entries[(peakingColor.ordinal + 1) % PeakingColor.entries.size]
             getPreferences(MODE_PRIVATE).edit().putInt("peaking_color", peakingColor.ordinal).apply()
-            btnPeaking.text = "Peak: ${peakingColor.label}"
+            btnPeaking.text = twoLineLabel("Peak", peakingColor.label)
             highlightValue(btnPeaking, peakingColor != PeakingColor.OFF)
         }
         highlightValue(btnPeaking, peakingColor != PeakingColor.OFF)
-        btnPeakingSensitivity = chip(viewChips, "Peak sens: ${peakingSensitivity.shortLabel}") {
+        btnPeakingSensitivity = chip(viewChips, twoLineLabel("Peak sens", peakingSensitivity.shortLabel)) {
             peakingSensitivity = PeakingSensitivity.entries[
                 (peakingSensitivity.ordinal + 1) % PeakingSensitivity.entries.size
             ]
             getPreferences(MODE_PRIVATE).edit()
                 .putInt("peaking_sensitivity", peakingSensitivity.ordinal).apply()
-            btnPeakingSensitivity.text = "Peak sens: ${peakingSensitivity.shortLabel}"
+            btnPeakingSensitivity.text = twoLineLabel("Peak sens", peakingSensitivity.shortLabel)
         }
         btnHud = chip(viewChips, "HUD") {
             hudOn = !hudOn
@@ -1131,7 +1163,7 @@ class MainActivity : Activity() {
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             val padding = (8 * resources.displayMetrics.density).toInt()
-            setPadding(padding, padding, padding, padding)
+            setPadding(padding, padding, padding, (14 * resources.displayMetrics.density).toInt())
             background = GradientDrawable().apply {
                 cornerRadius = 24 * resources.displayMetrics.density
                 setColor(Color.argb(238, 8, 10, 13))
@@ -1198,7 +1230,7 @@ class MainActivity : Activity() {
     private fun cycleViewRotation() {
         rotation = (rotation + 90) % 360
         getPreferences(MODE_PRIVATE).edit().putInt("rot", rotation).apply()
-        if (::btnRot.isInitialized) btnRot.text = "Rot: ${rotation}°"
+        if (::btnRot.isInitialized) btnRot.text = twoLineLabel("Rot", "${rotation}°")
         toast("View rotation: ${rotation}°")
     }
 
@@ -1245,13 +1277,13 @@ class MainActivity : Activity() {
                 GridLayout.spec(GridLayout.UNDEFINED, 1f),
             ).apply {
                 width = 0
-                height = (52 * density).toInt()
+                height = (56 * density).toInt()
                 setMargins((6 * density).toInt(), (4 * density).toInt(), (6 * density).toInt(), (4 * density).toInt())
             })
         }
         val maxRows = tabGroups.maxOf { (it.size + controlGrid.columnCount - 1) / controlGrid.columnCount }
         controlGrid.layoutParams = (controlGrid.layoutParams as LinearLayout.LayoutParams).apply {
-            height = (maxRows * 60 * density).toInt()
+            height = (maxRows * 64 * density).toInt()
         }
         panelContainer.layoutParams = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -1269,6 +1301,13 @@ class MainActivity : Activity() {
     private fun updateVideoInsets() {
         val density = resources.displayMetrics.density
         val dockInset = if (dockHeight > 0) dockHeight else (148 * density).toInt()
+        val topBarInset = (48 * density).toInt()
+        val panelInset = if (panelVisible && panelContainer.height > 0) {
+            panelContainer.height + (8 * density).toInt()
+        } else {
+            0
+        }
+        videoTopInset = safeInsetTop + topBarInset + panelInset
         videoBottomInset = dockInset
         videoRightInset = safeInsetRight
     }
@@ -2543,7 +2582,7 @@ class MainActivity : Activity() {
                 }
                 // Area libre: la pantalla menos el hueco del panel de control y cutouts/barras
                 val freeLeft = safeInsetLeft.toFloat()
-                val freeTop = safeInsetTop.toFloat()
+                val freeTop = maxOf(safeInsetTop, videoTopInset).toFloat()
                 val freeRight = (canvas.width - maxOf(videoRightInset, safeInsetRight)).toFloat()
                 val freeBottom = (canvas.height - maxOf(videoBottomInset, safeInsetBottom)).toFloat()
                 val freeW = maxOf(1f, freeRight - freeLeft)
@@ -2602,10 +2641,16 @@ class MainActivity : Activity() {
                 drawGrid(canvas, lastFitRect)
                 drawFocusMarker(canvas)
                 if (exposure != null) drawMeter(canvas, exposure)
+            } else {
+                lastFitRect.set(0f, 0f, 0f, 0f)
             }
             val hudBase = lastFitRect
             val hudX = if (hudBase.isEmpty) 24f + safeInsetLeft else hudBase.left + 24f
-            var hudY = if (hudBase.isEmpty) 48f + safeInsetTop else hudBase.top + 40f
+            var hudY = if (hudBase.isEmpty) {
+                maxOf(safeInsetTop, videoTopInset) + 40f
+            } else {
+                hudBase.top + 40f
+            }
             if (hudOn) {
                 val hud = if (ageMs >= 0) {
                     "%.1f fps | age %d ms | drops %d".format(fps, ageMs, dropped)
@@ -2694,7 +2739,7 @@ class MainActivity : Activity() {
     private fun cycleGrid() {
         grid = Grid.entries[(grid.ordinal + 1) % Grid.entries.size]
         getPreferences(MODE_PRIVATE).edit().putInt("grid", grid.ordinal).apply()
-        btnGrid.text = "Grid: ${gridLabel()}"
+        btnGrid.text = twoLineLabel("Grid", gridLabel())
         highlightValue(btnGrid, grid != Grid.OFF)
     }
 
@@ -2800,7 +2845,15 @@ class MainActivity : Activity() {
             ?: return
         try {
             canvas.drawColor(Color.BLACK)
-            drawWaitingStatus(canvas, message)
+            val top = maxOf(safeInsetTop, videoTopInset) + 24f
+            val bottom = canvas.height - videoBottomInset - 24f
+            val area = RectF(
+                safeInsetLeft + 24f,
+                top,
+                canvas.width - safeInsetRight - 24f,
+                maxOf(top + 1f, bottom),
+            )
+            drawWaitingStatus(canvas, message, area)
         } finally {
             holder.unlockCanvasAndPost(canvas)
         }
