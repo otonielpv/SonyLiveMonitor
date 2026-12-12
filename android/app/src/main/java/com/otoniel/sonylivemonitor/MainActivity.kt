@@ -972,8 +972,10 @@ class MainActivity : Activity() {
             this.text = text
             textSize = 12.5f
             isAllCaps = false
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
+            maxLines = 2
+            ellipsize = null
+            gravity = Gravity.CENTER
+            includeFontPadding = false
             minWidth = 0; minimumWidth = 0
             minHeight = 0; minimumHeight = 0
             setPadding((18 * resources.displayMetrics.density).toInt(), 4,
@@ -1070,12 +1072,12 @@ class MainActivity : Activity() {
             openingGallery = true
             startActivity(Intent(this, CameraGalleryActivity::class.java))
         }.apply { setFaIcon(FontAwesomeIcons.IMAGES) }
-        btnGeotag = chip(appChips, "Location") {
+        btnGeotag = chip(appChips, "GPS") {
             val enable = !GeotagManager.isEnabled(this)
             GeotagManager.setEnabled(this, enable)
             updateGeotagChip()
             toast(if (enable) "Geotagging enabled for future photos" else "Geotagging disabled")
-        }
+        }.apply { setFaIcon(FontAwesomeIcons.LOCATION) }
         highlightValue(btnGeotag, GeotagManager.isEnabled(this))
         chip(appChips, "Diag") { showDiagnostics() }.apply {
             setFaIcon(FontAwesomeIcons.SLIDERS)
@@ -1143,7 +1145,9 @@ class MainActivity : Activity() {
             ))
             addView(controlGrid, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
-            ))
+            ).apply {
+                topMargin = (8 * resources.displayMetrics.density).toInt()
+            })
         }
 
         // Deslizable en vertical por si en horizontal no cabe todo el panel
@@ -1241,13 +1245,13 @@ class MainActivity : Activity() {
                 GridLayout.spec(GridLayout.UNDEFINED, 1f),
             ).apply {
                 width = 0
-                height = (42 * density).toInt()
+                height = (52 * density).toInt()
                 setMargins((6 * density).toInt(), (4 * density).toInt(), (6 * density).toInt(), (4 * density).toInt())
             })
         }
         val maxRows = tabGroups.maxOf { (it.size + controlGrid.columnCount - 1) / controlGrid.columnCount }
         controlGrid.layoutParams = (controlGrid.layoutParams as LinearLayout.LayoutParams).apply {
-            height = (maxRows * 50 * density).toInt()
+            height = (maxRows * 60 * density).toInt()
         }
         panelContainer.layoutParams = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -2014,7 +2018,7 @@ class MainActivity : Activity() {
     private fun updateGeotagChip() {
         if (!::btnGeotag.isInitialized) return
         val enabled = GeotagManager.isEnabled(this)
-        btnGeotag.text = "Location"
+        btnGeotag.text = "GPS"
         highlightValue(btnGeotag, enabled)
     }
 
@@ -2599,8 +2603,9 @@ class MainActivity : Activity() {
                 drawFocusMarker(canvas)
                 if (exposure != null) drawMeter(canvas, exposure)
             }
-            val hudX = 24f + safeInsetLeft
-            var hudY = 48f + safeInsetTop
+            val hudBase = lastFitRect
+            val hudX = if (hudBase.isEmpty) 24f + safeInsetLeft else hudBase.left + 24f
+            var hudY = if (hudBase.isEmpty) 48f + safeInsetTop else hudBase.top + 40f
             if (hudOn) {
                 val hud = if (ageMs >= 0) {
                     "%.1f fps | age %d ms | drops %d".format(fps, ageMs, dropped)
@@ -2633,7 +2638,14 @@ class MainActivity : Activity() {
                     hudY += 40f  // el alert/zoom bajan para no solaparse
                 }
             }
-            if (alert != null) canvas.drawText(alert, hudX, hudY + 56f, alertPaint)
+            if (alert != null) {
+                val lower = alert.lowercase()
+                if (lower.contains("hdmi") || lower.contains("uvc") || lower.contains("capture")) {
+                    drawWaitingStatus(canvas, alert, lastFitRect.takeIf { !it.isEmpty })
+                } else {
+                    canvas.drawText(alert, hudX, hudY + 56f, alertPaint)
+                }
+            }
             zoomText?.let {
                 if (SystemClock.elapsedRealtime() < zoomTextUntil) {
                     canvas.drawText(it, hudX, hudY + 100f, hudShadow)
@@ -2788,27 +2800,37 @@ class MainActivity : Activity() {
             ?: return
         try {
             canvas.drawColor(Color.BLACK)
-            val centerX = canvas.width / 2f
-            val centerY = canvas.height / 2f
-            val waiting = message.contains("Connecting", true) ||
-                message.contains("Waiting", true) ||
-                message.contains("Searching", true)
-            if (waiting) {
-                FontAwesomeIcons.draw(
-                    canvas, this, FontAwesomeIcons.HOURGLASS,
-                    centerX, centerY - 58f, 52f, Color.WHITE, alpha = 150,
-                )
-            }
-            val paint = Paint(alertPaint).apply {
-                color = Color.argb(170, 255, 255, 255)
-                textSize = 30f
-                textAlign = Paint.Align.CENTER
-            }
-            message.split("\n").forEachIndexed { i, line ->
-                canvas.drawText(line, centerX, centerY + 14f + i * 38f, paint)
-            }
+            drawWaitingStatus(canvas, message)
         } finally {
             holder.unlockCanvasAndPost(canvas)
+        }
+    }
+
+    private fun drawWaitingStatus(canvas: Canvas, message: String, area: RectF? = null) {
+        val centerX = area?.centerX() ?: (canvas.width / 2f)
+        val centerY = area?.centerY() ?: (canvas.height / 2f)
+        val waiting = message.contains("Connecting", true) ||
+            message.contains("Waiting", true) ||
+            message.contains("Searching", true) ||
+            message.contains("HDMI", true) ||
+            message.contains("UVC", true) ||
+            message.contains("capture", true)
+        if (waiting) {
+            FontAwesomeIcons.draw(
+                canvas, this, FontAwesomeIcons.HOURGLASS,
+                centerX, centerY - 58f, 52f, Color.WHITE, alpha = 150,
+            )
+        }
+        val paint = Paint(alertPaint).apply {
+            color = Color.argb(170, 255, 255, 255)
+            textSize = 30f
+            textAlign = Paint.Align.CENTER
+        }
+        val lines = message.split("\n")
+        val lineHeight = 38f
+        val startY = centerY + 14f - ((lines.size - 1) * lineHeight) / 2f
+        lines.forEachIndexed { i, line ->
+            canvas.drawText(line, centerX, startY + i * lineHeight, paint)
         }
     }
 
