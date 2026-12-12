@@ -69,7 +69,9 @@ Results:
 - `compileDebugKotlin`: success.
 - `testDebugUnitTest`: success.
 - `assembleDebug`: success.
-- Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk`
-- APK SHA-256: `2710848aa2b0e93578dbff272bee613d2b5f319f7eda732f37e742b9cd88a23d`
-- The APK contains `assets/fonts/fa-solid-900.ttf` (426,112 bytes) and `assets/fonts/FONT_AWESOME_LICENSE.txt`.
+- Debug APK: `artifacts/SonyLiveMonitor-0.13-ui-20261212-debug.apk`
+- `versionCode=1301`, `versionName=0.13-ui-20261212`
+- APK SHA-256: `256939e922bf0f7bb4ff05d9be49fd190305af287506bc0eb0da347fe4e10312`
+- The APK contains `assets/fonts/fa-solid-900.ttf` (426,112 bytes) and `assets/fonts/FONT_AWESOME_LICENSE.txt`, and its `classes3.dex` contains `buildCameraDock`, `togglePanelVisibility`, `Show or hide controls`, and `CameraShutterButton`.
+- The upstream `SonyLiveMonitor-v0.13.apk` is `versionCode=55` and signed with `CN=Sony Live Monitor, O=Otoniel`; the debug APK is signed with the Android Debug certificate. Android will not install the debug APK over the upstream release build. Uninstall the existing app first, then install this artifact.
 - No Android device or emulator is available in this environment (`adb devices` is empty), so the final visual layout, touch ergonomics on a real screen, and camera-connected behavior are **not** hardware-verified.
