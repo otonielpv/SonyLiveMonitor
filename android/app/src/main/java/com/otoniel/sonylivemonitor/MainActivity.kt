@@ -1194,10 +1194,12 @@ class MainActivity : Activity() {
         return panelFrame
     }
 
-    /** Draws icon + label as one run and reports the run's real ink box as its
-     *  font metrics. Text layout centers the font ascent/descent box, which sits
-     *  lower than CJK ink and made Chinese labels look high; with the line box
-     *  equal to the ink box the whole run is optically centered. */
+    /** Draws the icon inline before the label. The carrier ZWSP keeps the span
+     *  from covering the whole text: Layout cancels drawing of a line whose
+     *  text is entirely one ReplacementSpan. Vertical metrics only grow
+     *  symmetrically around the label's ink center, so CJK and Latin labels
+     *  both stay optically centered (a baseline-relative extension dragged the
+     *  line box below CJK ink and made the Chinese labels sit high). */
     private class InlineIconSpan(
         private val icon: Drawable,
         private val gapPx: Int,
@@ -1206,14 +1208,19 @@ class MainActivity : Activity() {
             paint: Paint, text: CharSequence, start: Int, end: Int,
             fm: Paint.FontMetricsInt?,
         ): Int {
-            val ink = Rect()
-            paint.getTextBounds(text, start, end, ink)
-            val half = icon.intrinsicHeight / 2
             if (fm != null) {
-                fm.ascent = minOf(ink.top, -half)
-                fm.descent = maxOf(ink.bottom, half)
+                val ink = Rect()
+                paint.getTextBounds(text, 0, text.length, ink)
+                val inkCenter = (ink.top + ink.bottom) / 2f
+                val inkHalf = (ink.bottom - ink.top) / 2f
+                val need = icon.intrinsicHeight / 2f
+                if (need > inkHalf) {
+                    val pad = need - inkHalf
+                    fm.ascent = minOf(fm.ascent, (inkCenter - inkHalf - pad).toInt())
+                    fm.descent = maxOf(fm.descent, (inkCenter + inkHalf + pad).toInt())
+                }
             }
-            return icon.intrinsicWidth + gapPx + paint.measureText(text, start, end).toInt()
+            return icon.intrinsicWidth + gapPx
         }
 
         override fun draw(
@@ -1223,12 +1230,11 @@ class MainActivity : Activity() {
             val w = icon.intrinsicWidth
             val h = icon.intrinsicHeight
             val ink = Rect()
-            paint.getTextBounds(text, start, end, ink)
+            paint.getTextBounds(text, 0, text.length, ink)
             val centerY = y + (ink.top + ink.bottom) / 2f
             val iconTop = (centerY - h / 2f).toInt()
             icon.setBounds(x.toInt(), iconTop, x.toInt() + w, iconTop + h)
             icon.draw(canvas)
-            canvas.drawText(text, start, end, x + w + gapPx, y.toFloat(), paint)
         }
 
         fun tint(color: Int) {
@@ -1247,10 +1253,10 @@ class MainActivity : Activity() {
         val density = resources.displayMetrics.density
         val icon = FontAwesomeIcons.drawable(this@MainActivity, glyph, sizeDp, currentTextColor)
         val gap = (6 * density).toInt()
-        val content = SpannableString(label)
+        val content = SpannableString("\u200B$label")
         content.setSpan(
             InlineIconSpan(icon, gap),
-            0, content.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
         )
         text = content
     }
