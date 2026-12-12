@@ -13,8 +13,10 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.net.ConnectivityManager
@@ -30,9 +32,8 @@ import android.os.SystemClock
 import android.text.InputType
 import android.text.SpannableString
 import android.text.Spanned
-import android.text.style.AbsoluteSizeSpan
-import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
+import android.text.style.ImageSpan
+import android.text.style.ReplacementSpan
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.OrientationEventListener
@@ -155,6 +156,8 @@ class MainActivity : Activity() {
     @Volatile private var mirror = false  // espejo horizontal del render (modo selfie)
     @Volatile private var capturing = false
     @Volatile private var lastFitRect = RectF()
+    // Same fit as lastFitRect but ignoring the open sheet, used for HUD anchoring.
+    private val hudFitRect = RectF()
     @Volatile private var focusMarker: Pair<Float, Float>? = null
     @Volatile private var focusMarkerUntil = 0L
     @Volatile private var touchFocusActive = false
@@ -171,6 +174,8 @@ class MainActivity : Activity() {
 
     // Hueco que el panel de control resta al area de video
     @Volatile private var videoTopInset = 0
+    // Top used only for HUD/alerts: the open panel must not push them down.
+    @Volatile private var hudTopInset = 0
     @Volatile private var videoBottomInset = 0
     @Volatile private var videoRightInset = 0
     @Volatile private var previewIs169 = false
@@ -384,7 +389,14 @@ class MainActivity : Activity() {
         surface = SurfaceView(this)
         surface.setOnTouchListener { v, ev -> onSurfaceTouch(v, ev) }
         root.addView(surface)
-        root.addView(buildBottomBar())
+        root.addView(
+            buildBottomBar(),
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                Gravity.TOP,
+            ),
+        )
         root.addView(
             buildCameraDock(),
             FrameLayout.LayoutParams(
@@ -421,6 +433,8 @@ class MainActivity : Activity() {
                 bottomMargin = (160 * resources.displayMetrics.density).toInt()
             },
         )
+        // The top controls must stay above the sheet when it is expanded.
+        root.bringChildToFront(topBar)
         applyWindowInsets(root)
         setContentView(root)
         hideSystemBars()
@@ -610,7 +624,7 @@ class MainActivity : Activity() {
             safeInsetRight = right
             safeInsetBottom = bottom
             if (::panelFrame.isInitialized) {
-                panelFrame.setPadding(left, top, right, 0)
+                panelFrame.setPadding(left, 0, right, 0)
             }
             if (::cameraDock.isInitialized) {
                 val density = resources.displayMetrics.density
@@ -624,6 +638,7 @@ class MainActivity : Activity() {
             if (::topBar.isInitialized) {
                 topBar.setPadding(left, top, right, 0)
             }
+            updatePanelTopMargin()
             val density = resources.displayMetrics.density
             val valueLp = valueStrip.layoutParams as? FrameLayout.LayoutParams
             if (valueLp != null) {
@@ -641,6 +656,14 @@ class MainActivity : Activity() {
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
         val bar = FrameLayout(this)
+        // Keep the top controls above the settings sheet in every orientation.
+        bar.translationZ = 2 * density
+        // SurfaceView punches its window region from layout positions, so a
+        // sibling drawn with post-layout transforms (the rotated icons) is not
+        // composited over it (SurfaceView javadoc). The bar's own opaque
+        // background (drawn at layout position, no transform) keeps this strip
+        // in the window layer; the icons rotate inside this same opaque area.
+        bar.setBackgroundColor(Color.BLACK)
         topBar = bar
 
         val entries = LinearLayout(this).apply {
@@ -679,6 +702,7 @@ class MainActivity : Activity() {
             topMargin = dp(4)
             bottomMargin = dp(4)
         })
+        bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updatePanelTopMargin() }
         return bar
     }
 
@@ -689,7 +713,7 @@ class MainActivity : Activity() {
             updateVideoInsets()
         }
         if (SonyCamera.modelName == null) {
-            toast("${setting.title}: camera not connected. Tap Link first.")
+            toast(Strings.tf("%s: camera not connected. Tap Link first.", Strings.t(setting.title)))
             return
         }
         toggleValueStrip(setting)
@@ -770,32 +794,6 @@ class MainActivity : Activity() {
     private fun settingIcon(title: String): String = when (title) {
         "Flash" -> FontAwesomeIcons.BOLT
         else -> FontAwesomeIcons.SLIDERS
-    }
-
-    private fun twoLineLabel(label: String, value: String): CharSequence {
-        val text = SpannableString("$label\n$value")
-        val valueStart = label.length + 1
-        text.setSpan(
-            AbsoluteSizeSpan(11, true), 0, label.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-        )
-        text.setSpan(
-            StyleSpan(Typeface.NORMAL), 0, label.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-        )
-        text.setSpan(
-            ForegroundColorSpan(Color.argb(150, 236, 238, 242)), 0, label.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-        )
-        text.setSpan(
-            AbsoluteSizeSpan(13, true), valueStart, text.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-        )
-        text.setSpan(
-            StyleSpan(Typeface.BOLD), valueStart, text.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-        )
-        return text
     }
 
     /**
@@ -936,7 +934,7 @@ class MainActivity : Activity() {
     }
 
     private fun dockModeButton(label: String, glyph: String, onClick: () -> Unit) = Button(this).apply {
-        text = label
+        text = Strings.t(label)
         textSize = 13f
         isAllCaps = false
         minWidth = 0; minimumWidth = 0
@@ -945,8 +943,8 @@ class MainActivity : Activity() {
         tag = "dockmode"
         elevation = 0f
         stateListAnimator = null
-        setFaIcon(glyph, 14f)
         highlightValue(this, false)
+        setFaLabel(glyph, label)
         setOnClickListener { onClick() }
     }
 
@@ -1000,18 +998,18 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.argb(150, 0, 0, 0))
         }
 
-        fun chip(group: MutableList<Button>, text: CharSequence, onClick: () -> Unit) = Button(this).apply {
-            this.text = text
-            textSize = 12.5f
+        fun chip(group: MutableList<Button>, text: String, onClick: () -> Unit) = Button(this).apply {
+            this.text = Strings.t(text)
+            textSize = 12f
             isAllCaps = false
-            maxLines = 2
-            ellipsize = null
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
             gravity = Gravity.CENTER
             includeFontPadding = false
             minWidth = 0; minimumWidth = 0
             minHeight = 0; minimumHeight = 0
-            setPadding((18 * resources.displayMetrics.density).toInt(), 4,
-                (18 * resources.displayMetrics.density).toInt(), 4)
+            setPadding((8 * resources.displayMetrics.density).toInt(), 4,
+                (8 * resources.displayMetrics.density).toInt(), 4)
             tag = "chip"
             elevation = 0f
             stateListAnimator = null
@@ -1021,13 +1019,13 @@ class MainActivity : Activity() {
         }
 
         settings.filterNot { it.title in topSettingTitles }
-            .forEach { s -> chips[s] = chip(cameraChips, s.title) { toggleValueStrip(s) } }
+            .forEach { s -> chips[s] = chip(cameraChips, Strings.t(s.title)) { toggleValueStrip(s) } }
         settings.filter { it.title in topSettingTitles }
             .forEach { s -> chips[s] = Button(this).apply { visibility = View.GONE } }
         chipEv = chip(cameraChips, "EV") { toggleEvStrip() }
         chipWb = chip(cameraChips, "WB") { toggleWbStrip() }
         chipShootMode = chip(cameraChips, "Photo") { toggleModeStrip() }.apply {
-            setFaIcon(FontAwesomeIcons.CAMERA)
+            setFaTrailingIcon(FontAwesomeIcons.CAMERA, Strings.t("Photo"))
         }
 
         // Botones de la app, en el mismo panel para que nada flote sobre
@@ -1046,7 +1044,7 @@ class MainActivity : Activity() {
                 requestPermissions(arrayOf(Manifest.permission.CAMERA), CAMERA_PERMISSION_REQUEST)
             }
             restartMonitor()
-        }.apply { setFaIcon(FontAwesomeIcons.VIDEO) }
+        }.apply { setFaTrailingIcon(FontAwesomeIcons.VIDEO, text.toString()) }
         highlightValue(btnVideoSource, videoSource == VideoSource.HDMI)
         btnConnect = chip(appChips, "Link") {
             when {
@@ -1057,12 +1055,12 @@ class MainActivity : Activity() {
                     getPreferences(MODE_PRIVATE).getString("pass", "") ?: "",
                 )
             }
-        }.apply { setFaIcon(FontAwesomeIcons.WIFI) }
+        }.apply { setFaTrailingIcon(FontAwesomeIcons.WIFI, Strings.t("Link")) }
         btnConnect.setOnLongClickListener {
             showConnectDialog()
             true
         }
-        btnRot = chip(viewChips, twoLineLabel("Rot", "${rotation}°")) { cycleViewRotation() }
+        btnRot = chip(viewChips, Strings.tf("Rot %d°", rotation)) { cycleViewRotation() }
         // Espejo horizontal (modo selfie): solo afecta a la vista, no a lo que graba la camara
         var btnMirror: Button? = null
         btnMirror = chip(viewChips, "Mirror") {
@@ -1071,7 +1069,7 @@ class MainActivity : Activity() {
             btnMirror?.let { highlightValue(it, mirror) }
         }
         highlightValue(btnMirror, mirror)
-        btnGrid = chip(viewChips, twoLineLabel("Grid", gridLabel())) { cycleGrid() }
+        btnGrid = chip(viewChips, Strings.tf("Grid %s", Strings.t(gridLabel()))) { cycleGrid() }
         highlightValue(btnGrid, grid != Grid.OFF)
         btnMeter = chip(viewChips, "Meter") {
             meterOn = !meterOn
@@ -1079,20 +1077,20 @@ class MainActivity : Activity() {
             highlightValue(btnMeter, meterOn)
         }
         highlightValue(btnMeter, meterOn)
-        btnPeaking = chip(viewChips, twoLineLabel("Peak", peakingColor.label)) {
+        btnPeaking = chip(viewChips, Strings.tf("Peak %s", Strings.t(peakingColor.label))) {
             peakingColor = PeakingColor.entries[(peakingColor.ordinal + 1) % PeakingColor.entries.size]
             getPreferences(MODE_PRIVATE).edit().putInt("peaking_color", peakingColor.ordinal).apply()
-            btnPeaking.text = twoLineLabel("Peak", peakingColor.label)
+            btnPeaking.text = Strings.tf("Peak %s", Strings.t(peakingColor.label))
             highlightValue(btnPeaking, peakingColor != PeakingColor.OFF)
         }
         highlightValue(btnPeaking, peakingColor != PeakingColor.OFF)
-        btnPeakingSensitivity = chip(viewChips, twoLineLabel("Peak sens", peakingSensitivity.shortLabel)) {
+        btnPeakingSensitivity = chip(viewChips, Strings.tf("Peak sens %s", peakingSensitivity.shortLabel)) {
             peakingSensitivity = PeakingSensitivity.entries[
                 (peakingSensitivity.ordinal + 1) % PeakingSensitivity.entries.size
             ]
             getPreferences(MODE_PRIVATE).edit()
                 .putInt("peaking_sensitivity", peakingSensitivity.ordinal).apply()
-            btnPeakingSensitivity.text = twoLineLabel("Peak sens", peakingSensitivity.shortLabel)
+            btnPeakingSensitivity.text = Strings.tf("Peak sens %s", peakingSensitivity.shortLabel)
         }
         btnHud = chip(viewChips, "HUD") {
             hudOn = !hudOn
@@ -1103,16 +1101,16 @@ class MainActivity : Activity() {
         btnGallery = chip(appChips, "Gallery") {
             openingGallery = true
             startActivity(Intent(this, CameraGalleryActivity::class.java))
-        }.apply { setFaIcon(FontAwesomeIcons.IMAGES) }
+        }.apply { setFaTrailingIcon(FontAwesomeIcons.IMAGES, Strings.t("Gallery")) }
         btnGeotag = chip(appChips, "GPS") {
             val enable = !GeotagManager.isEnabled(this)
             GeotagManager.setEnabled(this, enable)
             updateGeotagChip()
             toast(if (enable) "Geotagging enabled for future photos" else "Geotagging disabled")
-        }.apply { setFaIcon(FontAwesomeIcons.LOCATION) }
+        }.apply { setFaTrailingIcon(FontAwesomeIcons.LOCATION, Strings.t("GPS")) }
         highlightValue(btnGeotag, GeotagManager.isEnabled(this))
         chip(appChips, "Diag") { showDiagnostics() }.apply {
-            setFaIcon(FontAwesomeIcons.SLIDERS)
+            setFaTrailingIcon(FontAwesomeIcons.SLIDERS, Strings.t("Diag"))
         }
 
         controlGrid = GridLayout(this)
@@ -1137,9 +1135,8 @@ class MainActivity : Activity() {
                 includeFontPadding = false
                 minWidth = 0; minimumWidth = 0
                 minHeight = 0; minimumHeight = 0
-                setPadding((10 * resources.displayMetrics.density).toInt(), 0,
-                    (10 * resources.displayMetrics.density).toInt(), 0)
-                compoundDrawablePadding = (4 * resources.displayMetrics.density).toInt()
+                setPadding((4 * resources.displayMetrics.density).toInt(), 0,
+                    (4 * resources.displayMetrics.density).toInt(), 0)
                 tag = "tab"
                 elevation = 0f
                 stateListAnimator = null
@@ -1152,8 +1149,7 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            b.setFaIcon(tabIcons[i], 14f)
-            b.compoundDrawablePadding = (6 * resources.displayMetrics.density).toInt()
+            b.setFaLabel(tabIcons[i], Strings.t(name))
             tabButtons.add(b)
             tabRow.addView(b, LinearLayout.LayoutParams(
                 0, (36 * resources.displayMetrics.density).toInt(), 1f,
@@ -1163,7 +1159,8 @@ class MainActivity : Activity() {
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             val padding = (8 * resources.displayMetrics.density).toInt()
-            setPadding(padding, padding, padding, (14 * resources.displayMetrics.density).toInt())
+            // Extra space below the grid keeps the last row clear of the panel's rounded corner.
+            setPadding(padding, padding, padding, (28 * resources.displayMetrics.density).toInt())
             background = GradientDrawable().apply {
                 cornerRadius = 24 * resources.displayMetrics.density
                 setColor(Color.argb(238, 8, 10, 13))
@@ -1197,16 +1194,89 @@ class MainActivity : Activity() {
         return panelFrame
     }
 
-    private fun Button.setFaIcon(glyph: String, sizeDp: Float = 13f) {
+    /** Reserves explicit width for the icon so the label cannot overlap it. */
+    private class InlineIconSpan(
+        private val icon: Drawable,
+        private val gapPx: Int,
+    ) : ReplacementSpan() {
+        override fun getSize(
+            paint: Paint, text: CharSequence, start: Int, end: Int,
+            fm: Paint.FontMetricsInt?,
+        ): Int {
+            val half = icon.intrinsicHeight / 2
+            if (fm != null) {
+                if (fm.ascent > -half) fm.ascent = -half
+                if (fm.descent < half) fm.descent = half
+            }
+            return icon.intrinsicWidth + gapPx
+        }
+
+        override fun draw(
+            canvas: Canvas, text: CharSequence, start: Int, end: Int,
+            x: Float, top: Int, y: Int, bottom: Int, paint: Paint,
+        ) {
+            val w = icon.intrinsicWidth
+            val h = icon.intrinsicHeight
+            // Align to the label's real ink box, measured with the same paint:
+            // no per-font or per-size offset constants to tune by hand.
+            val ink = Rect()
+            paint.getTextBounds(text, 0, text.length, ink)
+            val centerY = y + (ink.top + ink.bottom) / 2f
+            val iconTop = (centerY - h / 2f).toInt()
+            icon.setBounds(x.toInt(), iconTop, x.toInt() + w, iconTop + h)
+            icon.draw(canvas)
+        }
+
+        fun tint(color: Int) {
+            icon.setTintList(ColorStateList.valueOf(color))
+        }
+    }
+
+    /**
+     * Inline icon + label, kept as one centered run.
+     */
+    private fun Button.setFaLabel(
+        glyph: String,
+        label: String,
+        sizeDp: Float = 14f,
+    ) {
+        val density = resources.displayMetrics.density
         val icon = FontAwesomeIcons.drawable(this@MainActivity, glyph, sizeDp, currentTextColor)
-        setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
-        compoundDrawablePadding = (5 * resources.displayMetrics.density).toInt()
+        val gap = (6 * density).toInt()
+        val content = SpannableString("\u200B$label")
+        content.setSpan(
+            InlineIconSpan(icon, gap),
+            0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+        )
+        text = content
+    }
+
+    /**
+     * Panel chips: label on the left, icon pinned to the right edge.
+     * Keeps a comfortable gap between them and padding on both sides.
+     */
+    private fun Button.setFaTrailingIcon(glyph: String, label: String, sizeDp: Float = 14f) {
+        val density = resources.displayMetrics.density
+        val icon = FontAwesomeIcons.drawable(this@MainActivity, glyph, sizeDp, currentTextColor)
+        text = label
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, icon, null)
+        compoundDrawablePadding = (6 * density).toInt()
+        setPadding((14 * density).toInt(), paddingTop, (14 * density).toInt(), paddingBottom)
+    }
+
+    private fun tintFaSpans(button: Button, color: Int) {
+        val content = button.text as? Spanned ?: return
+        content.getSpans(0, content.length, InlineIconSpan::class.java).forEach { it.tint(color) }
     }
 
     private fun syncShootModeUi() {
         val movie = shootMode == "movie"
-        chipShootMode.text = if (movie) "Video" else "Photo"
-        chipShootMode.setFaIcon(if (movie) FontAwesomeIcons.VIDEO else FontAwesomeIcons.CAMERA)
+        val label = if (movie) "Video" else "Photo"
+        chipShootMode.setFaTrailingIcon(
+            if (movie) FontAwesomeIcons.VIDEO else FontAwesomeIcons.CAMERA,
+            Strings.t(label),
+        )
         btnShutter.update(shootMode, movieRecording)
         syncDockModeUi()
     }
@@ -1230,14 +1300,17 @@ class MainActivity : Activity() {
     private fun cycleViewRotation() {
         rotation = (rotation + 90) % 360
         getPreferences(MODE_PRIVATE).edit().putInt("rot", rotation).apply()
-        if (::btnRot.isInitialized) btnRot.text = twoLineLabel("Rot", "${rotation}°")
-        toast("View rotation: ${rotation}°")
+        if (::btnRot.isInitialized) btnRot.text = Strings.tf("Rot %d°", rotation)
+        toast(Strings.tf("View rotation: %d°", rotation))
     }
 
     private fun togglePanelVisibility() {
         panelVisible = !panelVisible
         panelContainer.visibility = if (panelVisible) View.VISIBLE else View.GONE
-        if (panelVisible) closeValueStrip()
+        if (panelVisible) {
+            closeValueStrip()
+            topBar.bringToFront()
+        }
         updateVideoInsets()
         panelContainer.post { updateVideoInsets() }
     }
@@ -1246,6 +1319,7 @@ class MainActivity : Activity() {
         if (panelVisible) return
         panelVisible = true
         panelContainer.visibility = View.VISIBLE
+        topBar.bringToFront()
         updateVideoInsets()
         panelContainer.post { updateVideoInsets() }
     }
@@ -1260,8 +1334,19 @@ class MainActivity : Activity() {
     }
 
     private fun syncVideoSourceChip() {
-        btnVideoSource.text = if (videoSource == VideoSource.HDMI) "HDMI" else "WiFi"
-        btnVideoSource.setFaIcon(FontAwesomeIcons.VIDEO)
+        val label = if (videoSource == VideoSource.HDMI) "HDMI" else "WiFi"
+        btnVideoSource.setFaTrailingIcon(FontAwesomeIcons.VIDEO, label)
+    }
+
+    /** The sheet frame starts below the measured top bar so it can never cover it. */
+    private fun updatePanelTopMargin() {
+        if (!::panelFrame.isInitialized) return
+        val lp = panelFrame.layoutParams as? FrameLayout.LayoutParams ?: return
+        val margin = if (::topBar.isInitialized) topBar.height else 0
+        if (lp.topMargin != margin) {
+            lp.topMargin = margin
+            panelFrame.layoutParams = lp
+        }
     }
 
     /** El panel de ajustes se ancla arriba; el dock queda libre abajo. */
@@ -1277,20 +1362,21 @@ class MainActivity : Activity() {
                 GridLayout.spec(GridLayout.UNDEFINED, 1f),
             ).apply {
                 width = 0
-                height = (56 * density).toInt()
+                height = (48 * density).toInt()
                 setMargins((6 * density).toInt(), (4 * density).toInt(), (6 * density).toInt(), (4 * density).toInt())
             })
         }
-        val maxRows = tabGroups.maxOf { (it.size + controlGrid.columnCount - 1) / controlGrid.columnCount }
+        // Let the grid size itself from the current tab: fixed heights used to
+        // clip the last row when two-line labels made a row taller than expected.
         controlGrid.layoutParams = (controlGrid.layoutParams as LinearLayout.LayoutParams).apply {
-            height = (maxRows * 64 * density).toInt()
+            height = LinearLayout.LayoutParams.WRAP_CONTENT
         }
         panelContainer.layoutParams = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
             Gravity.TOP,
         ).apply {
-            topMargin = (58 * density).toInt()
+            topMargin = (8 * density).toInt()
             leftMargin = (8 * density).toInt()
             rightMargin = (8 * density).toInt()
         }
@@ -1307,7 +1393,8 @@ class MainActivity : Activity() {
         } else {
             0
         }
-        videoTopInset = safeInsetTop + topBarInset + panelInset
+        hudTopInset = safeInsetTop + topBarInset
+        videoTopInset = hudTopInset + panelInset
         videoBottomInset = dockInset
         videoRightInset = safeInsetRight
     }
@@ -1498,6 +1585,7 @@ class MainActivity : Activity() {
         }
         button.setTextColor(textColor)
         button.compoundDrawableTintList = ColorStateList.valueOf(textColor)
+        tintFaSpans(button, textColor)
         button.typeface = Typeface.create("sans-serif-medium", if (selected) Typeface.BOLD else Typeface.NORMAL)
         button.alpha = 1f
     }
@@ -1554,7 +1642,7 @@ class MainActivity : Activity() {
                     }
                 }
             } catch (e: Exception) {
-                toast("EV: ${e.message}")
+                toast(Strings.tf("EV: %s", e.message ?: ""))
                 runOnUiThread { closeValueStrip() }
             }
         }
@@ -1589,13 +1677,13 @@ class MainActivity : Activity() {
                                     markSelected(view)
                                 }
                             } catch (e: Exception) {
-                                toast("WB: ${e.message}")
+                                toast(Strings.tf("WB: %s", e.message ?: ""))
                             }
                         }
                     }
                 }
             } catch (e: Exception) {
-                toast("WB: ${e.message}")
+                toast(Strings.tf("WB: %s", e.message ?: ""))
                 runOnUiThread { closeValueStrip() }
             }
         }
@@ -1625,7 +1713,7 @@ class MainActivity : Activity() {
                     }
                 }
             } catch (e: Exception) {
-                toast("Mode: ${e.message}")
+                toast(Strings.tf("Mode: %s", e.message ?: ""))
                 runOnUiThread { closeValueStrip() }
             }
         }
@@ -1652,7 +1740,7 @@ class MainActivity : Activity() {
                 callSettingWhenAvailable(setMethod, JSONArray().put(value))
                 runOnUiThread(onOk)
             } catch (e: Exception) {
-                toast("Error: ${e.message}")
+                toast(Strings.tf("Error: %s", e.message ?: ""))
             }
         }
     }
@@ -1877,9 +1965,9 @@ class MainActivity : Activity() {
             val report = SonyCamera.diagnostics()
             runOnUiThread {
                 AlertDialog.Builder(this)
-                    .setTitle(SonyCamera.modelName ?: "Camera diagnostics")
+                    .setTitle(SonyCamera.modelName ?: Strings.t("Camera diagnostics"))
                     .setMessage(report)
-                    .setPositiveButton("Share") { _, _ ->
+                    .setPositiveButton(Strings.t("Share")) { _, _ ->
                         startActivity(Intent.createChooser(
                             Intent(Intent.ACTION_SEND)
                                 .setType("text/plain")
@@ -1887,14 +1975,14 @@ class MainActivity : Activity() {
                             "Share diagnostics",
                         ))
                     }
-                    .setNeutralButton("Copy") { _, _ ->
+                    .setNeutralButton(Strings.t("Copy")) { _, _ ->
                         val clipboard = getSystemService(android.content.ClipboardManager::class.java)
                         clipboard.setPrimaryClip(
                             android.content.ClipData.newPlainText("diagnostics", report)
                         )
                         toast("Copied")
                     }
-                    .setNegativeButton("Close", null)
+                    .setNegativeButton(Strings.t("Close"), null)
                     .show()
             }
         }
@@ -1916,7 +2004,7 @@ class MainActivity : Activity() {
                     }
                     runOnUiThread { syncShootModeUi() }
                 } catch (e: Exception) {
-                    toast("Video: ${e.message}")
+                    toast(Strings.tf("Video: %s", e.message ?: ""))
                 }
             }
             return
@@ -1930,7 +2018,7 @@ class MainActivity : Activity() {
                 toast("Photo taken")
             } catch (e: Exception) {
                 synchronized(captureEventLock) { appCapturePendingAt = 0L }
-                toast("Shutter: ${e.message}")
+                toast(Strings.tf("Shutter: %s", e.message ?: ""))
             } finally {
                 capturing = false
             }
@@ -1942,11 +2030,11 @@ class MainActivity : Activity() {
     private fun showConnectDialog() {
         val prefs = getPreferences(MODE_PRIVATE)
         val ssidInput = EditText(this).apply {
-            hint = "SSID (shown on the camera screen)"
+            hint = Strings.t("SSID (shown on the camera screen)")
             setText(prefs.getString("ssid", "DIRECT-kbE0:ILCE-6000"))
         }
         val passInput = EditText(this).apply {
-            hint = "Password"
+            hint = Strings.t("Password")
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             setText(prefs.getString("pass", ""))
         }
@@ -1957,19 +2045,19 @@ class MainActivity : Activity() {
             addView(passInput)
         }
         AlertDialog.Builder(this)
-            .setTitle("Connect to camera")
+            .setTitle(Strings.t("Connect to camera"))
             .setMessage(
-                "The SSID and password are shown on the camera screen " +
-                "when entering 'Ctrl w/ Smartphone'. You only need to type them once."
+                Strings.t("The SSID and password are shown on the camera screen " +
+                "when entering 'Ctrl w/ Smartphone'. You only need to type them once.")
             )
             .setView(box)
-            .setPositiveButton("Connect") { _, _ ->
+            .setPositiveButton(Strings.t("Connect")) { _, _ ->
                 val ssid = ssidInput.text.toString().trim()
                 val pass = passInput.text.toString()
                 prefs.edit().putString("ssid", ssid).putString("pass", pass).apply()
                 connectDirect(ssid, pass)
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(Strings.t("Cancel"), null)
             .show()
     }
 
@@ -2057,7 +2145,7 @@ class MainActivity : Activity() {
     private fun updateGeotagChip() {
         if (!::btnGeotag.isInitialized) return
         val enabled = GeotagManager.isEnabled(this)
-        btnGeotag.text = "GPS"
+        btnGeotag.setFaTrailingIcon(FontAwesomeIcons.LOCATION, Strings.t("GPS"))
         highlightValue(btnGeotag, enabled)
     }
 
@@ -2083,7 +2171,7 @@ class MainActivity : Activity() {
             .setNetworkSpecifier(specifier)
             .build()
 
-        btnConnect.text = "Linking"
+        btnConnect.text = Strings.t("Linking")
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 directNetwork = network
@@ -2100,7 +2188,7 @@ class MainActivity : Activity() {
             override fun onUnavailable() {
                 directNetwork = null
                 runOnUiThread {
-                    btnConnect.text = "Link"
+                    btnConnect.text = Strings.t("Link")
                     toast("Camera WiFi connection was cancelled or unavailable")
                 }
             }
@@ -2108,7 +2196,7 @@ class MainActivity : Activity() {
             override fun onLost(network: Network) {
                 if (directNetwork == network) directNetwork = null
                 connectivity.bindProcessToNetwork(null)
-                runOnUiThread { btnConnect.text = "Link" }
+                runOnUiThread { btnConnect.text = Strings.t("Link") }
             }
         }
         directCallback = callback
@@ -2139,8 +2227,8 @@ class MainActivity : Activity() {
             prefs.edit().putInt("netId_$quotedSsid", netId).apply()
         }
 
-        btnConnect.text = "Linking"
-        toast("Connecting to $ssid...")
+        btnConnect.text = Strings.t("Linking")
+        toast(Strings.tf("Connecting to %s...", ssid))
         wifi.disconnect()
         if (!wifi.enableNetwork(netId, true)) {
             // el netId guardado puede haber caducado: reintentar limpio
@@ -2161,7 +2249,7 @@ class MainActivity : Activity() {
             directCallback = null
             directNetwork = null
             connectivity.bindProcessToNetwork(null)
-            btnConnect.text = "Link"
+            btnConnect.text = Strings.t("Link")
             toast("Camera disconnected")
             return
         }
@@ -2176,7 +2264,7 @@ class MainActivity : Activity() {
         directCallback = null
         directNetwork = null
         connectivity.bindProcessToNetwork(null)
-        btnConnect.text = "Link"
+        btnConnect.text = Strings.t("Link")
         toast("Camera disconnected")
     }
 
@@ -2197,7 +2285,7 @@ class MainActivity : Activity() {
 
             override fun onLost(network: Network) {
                 if (directNetwork == network) directNetwork = null
-                runOnUiThread { btnConnect.text = "Link" }
+                runOnUiThread { btnConnect.text = Strings.t("Link") }
             }
         }
         directCallback = callback
@@ -2243,7 +2331,7 @@ class MainActivity : Activity() {
                 touchFocusActive = true
             } catch (e: Exception) {
                 touchFocusActive = false
-                toast("Focus: ${e.message}")
+                toast(Strings.tf("Focus: %s", e.message ?: ""))
             }
         }
         v.performClick()
@@ -2251,7 +2339,7 @@ class MainActivity : Activity() {
     }
 
     private fun toast(message: String?) {
-        runOnUiThread { Toast.makeText(this, message ?: "error", Toast.LENGTH_SHORT).show() }
+        runOnUiThread { Toast.makeText(this, Strings.t(message ?: "error"), Toast.LENGTH_SHORT).show() }
     }
 
     // -- bucle principal (hilo propio, nunca bloquea la UI) ---------------------------
@@ -2261,7 +2349,7 @@ class MainActivity : Activity() {
             try {
                 if (videoSource == VideoSource.HDMI) {
                     if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                        drawMessage("HDMI capture needs camera permission...")
+                        drawMessage(Strings.t("HDMI capture needs camera permission..."))
                         SystemClock.sleep(500)
                         continue
                     }
@@ -2269,9 +2357,9 @@ class MainActivity : Activity() {
                     streamUvcAndRender(generation)
                     continue
                 }
-                drawMessage("Waiting for camera WiFi...\n(Link button in the panel)")
+                drawMessage(Strings.t("Waiting for camera WiFi...\n(Link button in the settings panel)"))
                 bindToWifi()
-                drawMessage("Connecting to the camera...")
+                drawMessage(Strings.t("Connecting to the camera..."))
                 if (!SonyCamera.locate()) {
                     throw CameraException("Camera not found on this WiFi")
                 }
@@ -2284,7 +2372,7 @@ class MainActivity : Activity() {
                 return
             } catch (e: Exception) {
                 if (!isSessionActive(generation)) return
-                drawMessage("Error: ${e.message ?: e.javaClass.simpleName}\nRetrying...")
+                drawMessage(Strings.tf("Error: %s\nRetrying...", e.message ?: e.javaClass.simpleName))
                 SystemClock.sleep(2000)
             }
         }
@@ -2559,6 +2647,28 @@ class MainActivity : Activity() {
 
     // -- dibujo -------------------------------------------------------------------
 
+    /** Fills [out] with the preview fit inside the area defined by [topInset]. */
+    private fun fitPreviewRect(out: RectF, canvas: Canvas, bitmap: Bitmap, topInset: Int, viewRotation: Int) {
+        val freeLeft = safeInsetLeft.toFloat()
+        val freeTop = maxOf(safeInsetTop, topInset).toFloat()
+        val freeRight = (canvas.width - maxOf(videoRightInset, safeInsetRight)).toFloat()
+        val freeBottom = (canvas.height - maxOf(videoBottomInset, safeInsetBottom)).toFloat()
+        val freeW = maxOf(1f, freeRight - freeLeft)
+        val freeH = maxOf(1f, freeBottom - freeTop)
+        val cx = freeLeft + freeW / 2f
+        val cy = freeTop + freeH / 2f
+        // Con 90/270 grados el encaje se calcula con los ejes intercambiados
+        val swap = viewRotation % 180 != 0
+        val availW = if (swap) freeH else freeW
+        val availH = if (swap) freeW else freeH
+        val scale = minOf(availW / bitmap.width, availH / bitmap.height)
+        val w = bitmap.width * scale
+        val h = bitmap.height * scale
+        // Caja ocupada en pantalla (para cuadricula y enfoque tactil)
+        if (swap) out.set(cx - h / 2, cy - w / 2, cx + h / 2, cy + w / 2)
+        else out.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+    }
+
     private fun drawFrame(
         bitmap: Bitmap?, alert: String?, fps: Float, ageMs: Long, dropped: Int,
         exposure: Exposure? = null,
@@ -2580,26 +2690,12 @@ class MainActivity : Activity() {
                     previewIs169 = is169
                     surface.post { applyDockBackground() }
                 }
-                // Area libre: la pantalla menos el hueco del panel de control y cutouts/barras
-                val freeLeft = safeInsetLeft.toFloat()
-                val freeTop = maxOf(safeInsetTop, videoTopInset).toFloat()
-                val freeRight = (canvas.width - maxOf(videoRightInset, safeInsetRight)).toFloat()
-                val freeBottom = (canvas.height - maxOf(videoBottomInset, safeInsetBottom)).toFloat()
-                val freeW = maxOf(1f, freeRight - freeLeft)
-                val freeH = maxOf(1f, freeBottom - freeTop)
-                val cx = freeLeft + freeW / 2f
-                val cy = freeTop + freeH / 2f
-                // Con 90/270 grados el encaje se calcula con los ejes intercambiados
                 val viewRotation = effectiveRotation()
-                val swap = viewRotation % 180 != 0
-                val availW = if (swap) freeH else freeW
-                val availH = if (swap) freeW else freeH
-                val scale = minOf(availW / bitmap.width, availH / bitmap.height)
-                val w = bitmap.width * scale
-                val h = bitmap.height * scale
-                val dst = RectF(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
-                // Caja ocupada en pantalla (para cuadricula y enfoque tactil)
-                lastFitRect = if (swap) RectF(cx - h / 2, cy - w / 2, cx + h / 2, cy + w / 2) else dst
+                // Area libre: la pantalla menos el hueco del panel de control y cutouts/barras
+                fitPreviewRect(lastFitRect, canvas, bitmap, videoTopInset, viewRotation)
+                // HUD and alerts ignore the sheet inset so they stay put when it opens.
+                fitPreviewRect(hudFitRect, canvas, bitmap, hudTopInset, viewRotation)
+                val cx = lastFitRect.centerX()
                 // Mapear explicitamente las cuatro esquinas evita que el orden
                 // interno de scale/rotate cambie el eje del espejo. El reflejo
                 // se aplica al final sobre X de pantalla en los cuatro angulos.
@@ -2643,11 +2739,14 @@ class MainActivity : Activity() {
                 if (exposure != null) drawMeter(canvas, exposure)
             } else {
                 lastFitRect.set(0f, 0f, 0f, 0f)
+                hudFitRect.set(0f, 0f, 0f, 0f)
             }
-            val hudBase = lastFitRect
+            val hudBase = hudFitRect
             val hudX = if (hudBase.isEmpty) 24f + safeInsetLeft else hudBase.left + 24f
+            // The HUD stays at the preview's top-left corner. Opening the
+            // settings sheet must not push it into the middle of the screen.
             var hudY = if (hudBase.isEmpty) {
-                maxOf(safeInsetTop, videoTopInset) + 40f
+                maxOf(safeInsetTop, hudTopInset) + 40f
             } else {
                 hudBase.top + 40f
             }
@@ -2739,7 +2838,7 @@ class MainActivity : Activity() {
     private fun cycleGrid() {
         grid = Grid.entries[(grid.ordinal + 1) % Grid.entries.size]
         getPreferences(MODE_PRIVATE).edit().putInt("grid", grid.ordinal).apply()
-        btnGrid.text = twoLineLabel("Grid", gridLabel())
+        btnGrid.text = Strings.tf("Grid %s", Strings.t(gridLabel()))
         highlightValue(btnGrid, grid != Grid.OFF)
     }
 
@@ -2845,15 +2944,10 @@ class MainActivity : Activity() {
             ?: return
         try {
             canvas.drawColor(Color.BLACK)
-            val top = maxOf(safeInsetTop, videoTopInset) + 24f
-            val bottom = canvas.height - videoBottomInset - 24f
-            val area = RectF(
-                safeInsetLeft + 24f,
-                top,
-                canvas.width - safeInsetRight - 24f,
-                maxOf(top + 1f, bottom),
-            )
-            drawWaitingStatus(canvas, message, area)
+            // Same anchor as the UVC status: the preview rect when a frame has
+            // been fitted, the whole surface otherwise. Centering it inside the
+            // inset area put the WiFi message visibly higher than the preview.
+            drawWaitingStatus(canvas, message, lastFitRect.takeIf { !it.isEmpty })
         } finally {
             holder.unlockCanvasAndPost(canvas)
         }

@@ -195,23 +195,23 @@ class CameraGalleryActivity : Activity() {
 
     private fun buildUi(): View {
         status = TextView(this).apply {
-            text = "Opening camera card..."; textSize = 16f
+            text = Strings.t("Opening camera card..."); textSize = 16f
             setTextColor(Color.WHITE); setPadding(16, 12, 16, 12)
         }
         busy = ProgressBar(this)
-        selectButton = Button(this).apply { text = "Select"; setOnClickListener { toggleSelectMode() } }
+        selectButton = Button(this).apply { text = Strings.t("Select"); setOnClickListener { toggleSelectMode() } }
         downloadButton = Button(this).apply {
-            text = "Download"; isEnabled = false; setOnClickListener { chooseSelectedFormat() }
+            text = Strings.t("Download"); isEnabled = false; setOnClickListener { chooseSelectedFormat() }
         }
         deleteButton = Button(this).apply {
-            text = "Delete"; isEnabled = false; visibility = View.GONE
+            text = Strings.t("Delete"); isEnabled = false; visibility = View.GONE
             setOnClickListener { confirmDeleteSelected() }
         }
-        folderButton = Button(this).apply { text = "Folder"; setOnClickListener { showFolderOptions() } }
+        folderButton = Button(this).apply { text = Strings.t("Folder"); setOnClickListener { showFolderOptions() } }
         geotagButton = Button(this).apply { setOnClickListener { toggleGeotagging() } }
         updateGeotagLabel()
         more = Button(this).apply {
-            text = "Load $PAGE_SIZE more"; visibility = View.GONE
+            text = Strings.tf("Load %d more", PAGE_SIZE); visibility = View.GONE
             setOnClickListener { loadNextPage() }
         }
         grid = GridLayout(this).apply {
@@ -221,7 +221,7 @@ class CameraGalleryActivity : Activity() {
         val top = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(Button(this@CameraGalleryActivity).apply {
-                text = "Back"; setOnClickListener { closeCard() }
+                text = Strings.t("Back"); setOnClickListener { closeCard() }
             })
             addView(status, LinearLayout.LayoutParams(0, -2, 1f)); addView(busy)
         }
@@ -258,7 +258,7 @@ class CameraGalleryActivity : Activity() {
             scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(Color.DKGRAY)
         }
         downloadTitle = TextView(this).apply {
-            setTextColor(Color.WHITE); textSize = 16f; text = "Preparing download..."
+            setTextColor(Color.WHITE); textSize = 16f; text = Strings.t("Preparing download...")
         }
         downloadDetail = TextView(this).apply { setTextColor(Color.LTGRAY); textSize = 13f }
         downloadProgress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -300,7 +300,7 @@ class CameraGalleryActivity : Activity() {
             }
         } catch (e: Exception) {
             runOnUiThread {
-                busy.visibility = View.GONE; status.text = "Camera card unavailable"
+                busy.visibility = View.GONE; status.text = Strings.t("Camera card unavailable")
                 toast(e.message ?: e.javaClass.simpleName)
             }
         }
@@ -329,7 +329,7 @@ class CameraGalleryActivity : Activity() {
     private fun loadNextPage() {
         if (loadingPage) return
         loadingPage = true; more.isEnabled = false; busy.visibility = View.VISIBLE
-        status.text = "Reading camera index..."
+        status.text = Strings.t("Reading camera index...")
         apiExecutor.execute {
             try {
                 val page = readPage(nextIndex); nextIndex += page.received
@@ -338,14 +338,14 @@ class CameraGalleryActivity : Activity() {
                     // miniaturas se completan después, una a una.
                     page.images.forEach(::addThumbnail)
                     busy.visibility = View.GONE
-                    status.text = if (nextIndex == 0) "No photos found" else "$nextIndex entries ready"
+                    status.text = if (nextIndex == 0) Strings.t("No photos found") else Strings.tf("%d entries ready", nextIndex)
                     more.visibility = if (page.received == PAGE_SIZE) View.VISIBLE else View.GONE
                     more.isEnabled = true; loadingPage = false
                 }
             } catch (e: Exception) {
                 runOnUiThread {
                     busy.visibility = View.GONE; more.isEnabled = true; loadingPage = false
-                    toast("Page failed: ${e.message}")
+                    toast(Strings.tf("Page failed: %s", e.message ?: ""))
                 }
             }
         }
@@ -413,7 +413,7 @@ class CameraGalleryActivity : Activity() {
 
     private fun toggleSelectMode() {
         selectMode = !selectMode
-        selectButton.text = if (selectMode) "Cancel" else "Select"
+        selectButton.text = if (selectMode) Strings.t("Cancel") else Strings.t("Select")
         if (!selectMode) {
             selected.clear(); selectionMarks.values.forEach { it.visibility = View.GONE }
         }
@@ -428,20 +428,20 @@ class CameraGalleryActivity : Activity() {
 
     private fun updateSelectionUi() {
         downloadButton.isEnabled = selected.isNotEmpty()
-        downloadButton.text = if (selected.isEmpty()) "Download" else "Download (${selected.size})"
+        downloadButton.text = if (selected.isEmpty()) Strings.t("Download") else Strings.tf("Download (%d)", selected.size)
         deleteButton.isEnabled = selected.isNotEmpty()
-        deleteButton.text = if (selected.isEmpty()) "Delete" else "Delete (${selected.size})"
-        if (selectMode) status.text = "${selected.size} selected"
+        deleteButton.text = if (selected.isEmpty()) Strings.t("Delete") else Strings.tf("Delete (%d)", selected.size)
+        if (selectMode) status.text = Strings.tf("%d selected", selected.size)
     }
 
     private fun confirmDeleteSelected() {
         if (selected.isEmpty()) return
         val count = selected.size
         AlertDialog.Builder(this)
-            .setTitle("Delete from camera?")
-            .setMessage("Delete $count ${if (count == 1) "photo" else "photos"} from the camera card? This cannot be undone.")
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Delete") { _, _ -> deleteSelected() }
+            .setTitle(Strings.t("Delete from camera?"))
+            .setMessage(Strings.tf(if (count == 1) "Delete %d photo from the camera card? This cannot be undone." else "Delete %d photos from the camera card? This cannot be undone.", count))
+            .setNegativeButton(Strings.t("Cancel"), null)
+            .setPositiveButton(Strings.t("Delete")) { _, _ -> deleteSelected() }
             .show()
     }
 
@@ -456,7 +456,7 @@ class CameraGalleryActivity : Activity() {
         selectButton.isEnabled = false; downloadButton.isEnabled = false
         deleteButton.isEnabled = false; folderButton.isEnabled = false
         more.isEnabled = false; busy.visibility = View.VISIBLE
-        status.text = "Deleting ${targets.size} from camera..."
+        status.text = Strings.tf("Deleting %d from camera...", targets.size)
         apiExecutor.execute {
             var failure: Exception? = null
             try {
@@ -472,7 +472,7 @@ class CameraGalleryActivity : Activity() {
             runOnUiThread {
                 resetGallery()
                 selectButton.isEnabled = true; folderButton.isEnabled = true
-                failure?.let { toast("Delete failed: ${it.message}") }
+                failure?.let { toast(Strings.tf("Delete failed: %s", it.message ?: "")) }
                 loadNextPage()
             }
         }
@@ -524,24 +524,24 @@ class CameraGalleryActivity : Activity() {
             image.setImageBitmap(thumbnailCache[current.thumbnail])
             actions.removeAllViews()
             actions.addView(Button(this).apply {
-                text = "Close"; setOnClickListener { dialog.dismiss() }
+                text = Strings.t("Close"); setOnClickListener { dialog.dismiss() }
             })
             jpeg?.let { original -> actions.addView(Button(this).apply {
-                text = "Save JPEG"
+                text = Strings.t("Save JPEG")
                 setOnClickListener { enqueueDownloads(listOf(DownloadJob(current, original))) }
             }) }
             raw?.let { original -> actions.addView(Button(this).apply {
-                text = "Save RAW"
+                text = Strings.t("Save RAW")
                 setOnClickListener { enqueueDownloads(listOf(DownloadJob(current, original))) }
             }) }
             if (deleteSupported) actions.addView(Button(this).apply {
-                text = "Delete"
+                text = Strings.t("Delete")
                 setOnClickListener {
                     AlertDialog.Builder(this@CameraGalleryActivity)
                         .setTitle("Delete from camera?")
-                        .setMessage("Permanently delete this photo from the camera card? This cannot be undone.")
-                        .setNegativeButton("Cancel", null)
-                        .setPositiveButton("Delete") { _, _ -> deleteImages(listOf(current), dialog) }
+                        .setMessage(Strings.t("Permanently delete this photo from the camera card? This cannot be undone."))
+                        .setNegativeButton(Strings.t("Cancel"), null)
+                        .setPositiveButton(Strings.t("Delete")) { _, _ -> deleteImages(listOf(current), dialog) }
                         .show()
                 }
             })
@@ -684,14 +684,14 @@ class CameraGalleryActivity : Activity() {
     }
 
     private fun chooseSelectedFormat() {
-        AlertDialog.Builder(this).setTitle("Files to download")
+        AlertDialog.Builder(this).setTitle(Strings.t("Files to download"))
             .setItems(arrayOf("JPEG", "RAW", "JPEG + RAW")) { _, which ->
                 val jobs = selected.flatMap { image -> when (which) {
                     0 -> image.originals.filter { it.kind == "jpeg" }
                     1 -> image.originals.filter { it.kind == "raw" }
                     else -> image.originals.filter { it.kind == "jpeg" || it.kind == "raw" }
                 }.map { DownloadJob(image, it) } }
-                if (jobs.isEmpty()) toast("The selected photos do not contain that format")
+                if (jobs.isEmpty()) toast(Strings.t("The selected photos do not contain that format"))
                 else enqueueDownloads(jobs)
             }.show()
     }
@@ -700,7 +700,7 @@ class CameraGalleryActivity : Activity() {
         if (Build.VERSION.SDK_INT < 29 && destinationTree() == null &&
             checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), 42)
-            toast("Grant storage access, then retry"); return
+            toast(Strings.t("Grant storage access, then retry")); return
         }
         activeDownloads.addAndGet(jobs.size)
         showDownloadDialog()
@@ -755,8 +755,8 @@ class CameraGalleryActivity : Activity() {
             temporary?.delete()
             if (activeDownloads.decrementAndGet() == 0) runOnUiThread {
                 hideDownloadDialog(); busy.visibility = View.GONE
-                status.text = "Downloads finished"
-                toast("Saved to ${destinationDescription()}")
+                status.text = Strings.t("Downloads finished")
+                toast(Strings.tf("Saved to %s", destinationDescription()))
             }
         }
     }
@@ -769,7 +769,7 @@ class CameraGalleryActivity : Activity() {
     }
 
     private fun updateGeotagLabel() {
-        geotagButton.text = if (GeotagManager.isEnabled(this)) "Location: ON" else "Location: OFF"
+        geotagButton.text = if (GeotagManager.isEnabled(this)) Strings.t("Location: ON") else Strings.t("Location: OFF")
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -820,9 +820,9 @@ class CameraGalleryActivity : Activity() {
     }
 
     private fun showFolderOptions() {
-        val options = if (destinationTree() == null) arrayOf("Choose folder")
-            else arrayOf("Choose another folder", "Use Download/SonyLiveMonitor")
-        AlertDialog.Builder(this).setTitle("Saving destination").setItems(options) { _, which ->
+        val options = if (destinationTree() == null) arrayOf(Strings.t("Choose folder"))
+            else arrayOf(Strings.t("Choose another folder"), "Use Download/SonyLiveMonitor")
+        AlertDialog.Builder(this).setTitle(Strings.t("Saving destination")).setItems(options) { _, which ->
             if (options.size == 2 && which == 1) {
                 getPreferences(MODE_PRIVATE).edit().remove("download_tree").apply(); updateFolderLabel()
             } else {
@@ -864,8 +864,8 @@ class CameraGalleryActivity : Activity() {
 
     private fun closeCard() {
         if (closing) return
-        if (activeDownloads.get() > 0) { toast("Wait for downloads to finish"); return }
-        closing = true; busy.visibility = View.VISIBLE; status.text = "Returning to remote shooting..."
+        if (activeDownloads.get() > 0) { toast(Strings.t("Wait for downloads to finish")); return }
+        closing = true; busy.visibility = View.VISIBLE; status.text = Strings.t("Returning to remote shooting...")
         window.decorView.postDelayed({ if (!isFinishing) finish() }, 2500)
         apiExecutor.execute {
             runCatching { SonyCamera.call(SonyCamera.cameraEndpoint, "setCameraFunction",
@@ -881,6 +881,6 @@ class CameraGalleryActivity : Activity() {
         previewExecutor.shutdownNow(); downloadExecutor.shutdownNow()
     }
     private fun toast(message: String) = runOnUiThread {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        Toast.makeText(this, Strings.t(message), Toast.LENGTH_LONG).show()
     }
 }

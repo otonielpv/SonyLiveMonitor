@@ -33,7 +33,7 @@ class UvcVideoSource(context: Context, private val previewSink: SurfaceView) {
     private val cameras = mutableMapOf<Int, MultiCameraClient.ICamera>()
     private var activeCamera: MultiCameraClient.ICamera? = null
 
-    @Volatile var status = "waiting for an HDMI/UVC capture device"
+    @Volatile var status = Strings.t("waiting for an HDMI/UVC capture device")
         private set
     @Volatile var framesDropped = 0
         private set
@@ -74,7 +74,7 @@ class UvcVideoSource(context: Context, private val previewSink: SurfaceView) {
             override fun onAttachDev(device: UsbDevice?) {
                 device ?: return
                 cameras[device.deviceId] = CameraUVC(appContext, device)
-                status = "requesting permission for the HDMI capture device"
+                status = Strings.t("requesting permission for the HDMI capture device")
                 client.requestPermission(device)
             }
 
@@ -82,7 +82,7 @@ class UvcVideoSource(context: Context, private val previewSink: SurfaceView) {
                 val camera = cameras.remove(device?.deviceId)
                 camera?.closeCamera()
                 if (activeCamera === camera) activeCamera = null
-                status = "HDMI capture device disconnected"
+                status = Strings.t("HDMI capture device disconnected")
             }
 
             override fun onConnectDev(device: UsbDevice?, ctrlBlock: USBMonitor.UsbControlBlock?) {
@@ -112,24 +112,24 @@ class UvcVideoSource(context: Context, private val previewSink: SurfaceView) {
                     .setPreviewFormat(CameraRequest.PreviewFormat.FORMAT_MJPEG)
                     .setAudioSource(CameraRequest.AudioSource.NONE)
                     .create()
-                status = "opening HDMI capture"
+                status = Strings.t("opening HDMI capture")
                 camera.openCamera(previewSink, request)
             }
 
             override fun onDisConnectDec(device: UsbDevice?, ctrlBlock: USBMonitor.UsbControlBlock?) {
                 cameras[device?.deviceId]?.closeCamera()
-                status = "HDMI capture device disconnected"
+                status = Strings.t("HDMI capture device disconnected")
             }
 
             override fun onCancelDev(device: UsbDevice?) {
-                status = "USB permission denied"
+                status = Strings.t("USB permission denied")
             }
         })
     }
 
     fun start() {
         framesDropped = 0
-        status = "waiting for an HDMI/UVC capture device"
+        status = Strings.t("waiting for an HDMI/UVC capture device")
         client.register()
     }
 
