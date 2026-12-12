@@ -30,7 +30,9 @@ The aperture and shutter-speed top icons use the user-supplied iconfont SVGs und
 
 - Only the gear opens the full settings sheet; the four top setting buttons open only their own value strip.
 - The settings sheet starts collapsed.
-- Top buttons are small, circular-background-free, and evenly centered; ISO is a compact text label, and only the aperture vector icon uses extra padding.
+- Top buttons are small, circular-background-free, and evenly centered; ISO is a bold compact text label, and only the aperture vector icon uses extra padding.
+- The Camera/View/App switch row has a dark rounded background; binary toggles no longer spell out on/off.
+- The Connect button is shortened to Link to fit beside its Wi-Fi icon.
 - The secondary menu grid uses three columns, larger button padding, and segmented rounded corner styling close to the vivo reference.
 - W/T uses a smaller semi-transparent pill.
 - The app is locked to portrait in the manifest; physical device rotation rotates only the liveview canvas and the icon-only buttons, including W/T. Other UI elements remain in the portrait layout.
@@ -74,7 +76,7 @@ export JAVA_HOME="D:/Project/SonyCamera/_tools/jdk/jdk-17.0.16+8"
 export PATH="$JAVA_HOME/bin:$PATH"
 cd android
 "D:/Project/SonyCamera/_tools/gradle/gradle-8.14.3/bin/gradle.bat" \
-  -PversionCode=1304 -PversionName=0.13-ui-20261212-4 \
+  -PversionCode=1305 -PversionName=0.13-ui-20261212-5 \
   :app:compileDebugKotlin :app:testDebugUnitTest :app:assembleDebug --console=plain
 ```
 
@@ -83,9 +85,9 @@ Results:
 - `compileDebugKotlin`: success.
 - `testDebugUnitTest`: success.
 - `assembleDebug`: success.
-- Debug APK: `artifacts/SonyLiveMonitor-0.13-ui-20261212-4-debug.apk`
-- `versionCode=1304`, `versionName=0.13-ui-20261212-4`
-- APK SHA-256: `b7806bf001c43474ecd132639b31ab3807841589066c56ba97d15c8e2980e8e3`
+- Debug APK: `artifacts/SonyLiveMonitor-0.13-ui-20261212-5-debug.apk`
+- `versionCode=1305`, `versionName=0.13-ui-20261212-5`
+- APK SHA-256: `d875887435ea6aa4b6d85fd78ce87fb74d9350ea69a0e6472393a7ee135bc652`
 - The APK contains `assets/fonts/fa-solid-900.ttf` (426,112 bytes), `assets/fonts/FONT_AWESOME_LICENSE.txt`, `res/drawable/ic_camera_aperture.xml`, and `res/drawable/ic_camera_shutter.xml`. Its `classes3.dex` contains `buildTopBar`, `topIconView`, `topIconButton`, `buildZoomBar`, `effectiveRotation`, and `applyDeviceRotation`.
 - The upstream `SonyLiveMonitor-v0.13.apk` is `versionCode=55` and signed with `CN=Sony Live Monitor, O=Otoniel`; the debug APK is signed with the Android Debug certificate. Android will not install the debug APK over the upstream release build. Uninstall the existing app first, then install this artifact.
 - No Android device or emulator is available in this environment (`adb devices` is empty), so the final visual layout, touch ergonomics on a real screen, and camera-connected behavior are **not** hardware-verified.
