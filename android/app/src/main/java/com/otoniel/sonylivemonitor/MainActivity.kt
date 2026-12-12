@@ -944,7 +944,7 @@ class MainActivity : Activity() {
         elevation = 0f
         stateListAnimator = null
         highlightValue(this, false)
-        setFaLabel(glyph, label)
+        setFaLabel(glyph, Strings.t(label))
         setOnClickListener { onClick() }
     }
 
@@ -1194,7 +1194,10 @@ class MainActivity : Activity() {
         return panelFrame
     }
 
-    /** Reserves explicit width for the icon so the label cannot overlap it. */
+    /** Draws icon + label as one run and reports the run's real ink box as its
+     *  font metrics. Text layout centers the font ascent/descent box, which sits
+     *  lower than CJK ink and made Chinese labels look high; with the line box
+     *  equal to the ink box the whole run is optically centered. */
     private class InlineIconSpan(
         private val icon: Drawable,
         private val gapPx: Int,
@@ -1203,12 +1206,14 @@ class MainActivity : Activity() {
             paint: Paint, text: CharSequence, start: Int, end: Int,
             fm: Paint.FontMetricsInt?,
         ): Int {
+            val ink = Rect()
+            paint.getTextBounds(text, start, end, ink)
             val half = icon.intrinsicHeight / 2
             if (fm != null) {
-                if (fm.ascent > -half) fm.ascent = -half
-                if (fm.descent < half) fm.descent = half
+                fm.ascent = minOf(ink.top, -half)
+                fm.descent = maxOf(ink.bottom, half)
             }
-            return icon.intrinsicWidth + gapPx
+            return icon.intrinsicWidth + gapPx + paint.measureText(text, start, end).toInt()
         }
 
         override fun draw(
@@ -1217,14 +1222,13 @@ class MainActivity : Activity() {
         ) {
             val w = icon.intrinsicWidth
             val h = icon.intrinsicHeight
-            // Align to the label's real ink box, measured with the same paint:
-            // no per-font or per-size offset constants to tune by hand.
             val ink = Rect()
-            paint.getTextBounds(text, 0, text.length, ink)
+            paint.getTextBounds(text, start, end, ink)
             val centerY = y + (ink.top + ink.bottom) / 2f
             val iconTop = (centerY - h / 2f).toInt()
             icon.setBounds(x.toInt(), iconTop, x.toInt() + w, iconTop + h)
             icon.draw(canvas)
+            canvas.drawText(text, start, end, x + w + gapPx, y.toFloat(), paint)
         }
 
         fun tint(color: Int) {
@@ -1243,10 +1247,10 @@ class MainActivity : Activity() {
         val density = resources.displayMetrics.density
         val icon = FontAwesomeIcons.drawable(this@MainActivity, glyph, sizeDp, currentTextColor)
         val gap = (6 * density).toInt()
-        val content = SpannableString("\u200B$label")
+        val content = SpannableString(label)
         content.setSpan(
             InlineIconSpan(icon, gap),
-            0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            0, content.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
         )
         text = content
     }
@@ -2357,9 +2361,9 @@ class MainActivity : Activity() {
                     streamUvcAndRender(generation)
                     continue
                 }
-                drawMessage(Strings.t("Waiting for camera WiFi...\n(Link button in the settings panel)"))
+                drawMessage(Strings.t("Waiting for camera WiFi...\n(Link button in the settings panel)"), true)
                 bindToWifi()
-                drawMessage(Strings.t("Connecting to the camera..."))
+                drawMessage(Strings.t("Connecting to the camera..."), true)
                 if (!SonyCamera.locate()) {
                     throw CameraException("Camera not found on this WiFi")
                 }
@@ -2785,7 +2789,7 @@ class MainActivity : Activity() {
             if (alert != null) {
                 val lower = alert.lowercase()
                 if (lower.contains("hdmi") || lower.contains("uvc") || lower.contains("capture")) {
-                    drawWaitingStatus(canvas, alert, lastFitRect.takeIf { !it.isEmpty })
+                    drawWaitingStatus(canvas, alert, lastFitRect.takeIf { !it.isEmpty }, true)
                 } else {
                     canvas.drawText(alert, hudX, hudY + 56f, alertPaint)
                 }
@@ -2935,7 +2939,7 @@ class MainActivity : Activity() {
         canvas.drawText(clipText, left + 130f, bottom - 12f, clipPaint)
     }
 
-    private fun drawMessage(message: String) {
+    private fun drawMessage(message: String, hourglass: Boolean = false) {
         val holder = surface.holder
         if (holder.surface?.isValid != true) return
         // Mismo tipo de canvas que drawFrame: mezclar software y hardware
@@ -2947,22 +2951,21 @@ class MainActivity : Activity() {
             // Same anchor as the UVC status: the preview rect when a frame has
             // been fitted, the whole surface otherwise. Centering it inside the
             // inset area put the WiFi message visibly higher than the preview.
-            drawWaitingStatus(canvas, message, lastFitRect.takeIf { !it.isEmpty })
+            drawWaitingStatus(canvas, message, lastFitRect.takeIf { !it.isEmpty }, hourglass)
         } finally {
             holder.unlockCanvasAndPost(canvas)
         }
     }
 
-    private fun drawWaitingStatus(canvas: Canvas, message: String, area: RectF? = null) {
+    private fun drawWaitingStatus(
+        canvas: Canvas,
+        message: String,
+        area: RectF? = null,
+        hourglass: Boolean = false,
+    ) {
         val centerX = area?.centerX() ?: (canvas.width / 2f)
         val centerY = area?.centerY() ?: (canvas.height / 2f)
-        val waiting = message.contains("Connecting", true) ||
-            message.contains("Waiting", true) ||
-            message.contains("Searching", true) ||
-            message.contains("HDMI", true) ||
-            message.contains("UVC", true) ||
-            message.contains("capture", true)
-        if (waiting) {
+        if (hourglass) {
             FontAwesomeIcons.draw(
                 canvas, this, FontAwesomeIcons.HOURGLASS,
                 centerX, centerY - 58f, 52f, Color.WHITE, alpha = 150,

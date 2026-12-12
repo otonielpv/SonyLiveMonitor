@@ -60,11 +60,11 @@ export JAVA_HOME="D:/Project/SonyCamera/_tools/jdk/jdk-17.0.16+8"
 export PATH="$JAVA_HOME/bin:$PATH"
 cd android
 "D:/Project/SonyCamera/_tools/gradle/gradle-8.14.3/bin/gradle.bat" \
-  -PversionCode=2222 -PversionName=0.22-ui-20261212-22 \
+  -PversionCode=2323 -PversionName=0.23-ui-20261212-23 \
   :app:compileDebugKotlin :app:assembleDebug --console=plain
 ```
 
 - `compileDebugKotlin` and `assembleDebug`: success.
-- Delivered device-test artifact: `artifacts/SonyLiveMonitor-0.22-ui-20261212-22-debug.apk`, SHA-256 `d1a68091e14826cf372a5c64b7349ff44ed20fbc13e32c1ba4ce0fe084f9390f`.
+- Delivered device-test artifact: `artifacts/SonyLiveMonitor-0.23-ui-20261212-23-debug.apk`, SHA-256 `1a95c5ee3efd86e8d13c02d982567dbf2d7fc57e4ddb94f94801e52990e5f4d2`.
 - It is debug-signed; uninstall the upstream release build before installing it.
 - No emulator or adb device exists in the development environment. Portrait layout, device rotation, cold start while horizontal and sheet open/close were checked on the requester's phone. No automated UI test belongs to this branch.

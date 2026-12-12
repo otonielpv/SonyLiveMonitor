@@ -60,11 +60,11 @@ export JAVA_HOME="D:/Project/SonyCamera/_tools/jdk/jdk-17.0.16+8"
 export PATH="$JAVA_HOME/bin:$PATH"
 cd android
 "D:/Project/SonyCamera/_tools/gradle/gradle-8.14.3/bin/gradle.bat" \
-  -PversionCode=2222 -PversionName=0.22-ui-20261212-22 \
+  -PversionCode=2323 -PversionName=0.23-ui-20261212-23 \
   :app:compileDebugKotlin :app:assembleDebug --console=plain
 ```
 
 - `compileDebugKotlin` 与 `assembleDebug`：成功。
-- 交付真机测试的产物：`artifacts/SonyLiveMonitor-0.22-ui-20261212-22-debug.apk`，SHA-256 `d1a68091e14826cf372a5c64b7349ff44ed20fbc13e32c1ba4ce0fe084f9390f`。
+- 交付真机测试的产物：`artifacts/SonyLiveMonitor-0.23-ui-20261212-23-debug.apk`，SHA-256 `1a95c5ee3efd86e8d13c02d982567dbf2d7fc57e4ddb94f94801e52990e5f4d2`。
 - 该包使用 debug 证书签名；安装前需先卸载上游 release 版本。
 - 开发环境没有模拟器，也没有 adb 设备。竖屏布局、设备旋转、横屏冷启动、面板开关已在需求方的手机上验证。本分支不包含界面自动化测试。
