@@ -53,7 +53,11 @@ final class LiveviewStream {
 
     private var thread: Thread?
 
-    init(url: String) { self.url = url }
+    init(url: String, actualHost: String? = nil) {
+        // El llamador ya recibe la URL corregida por SonyCamera.startLiveview;
+        // aqui repetimos la correccion solo si llegara una URL legacy.
+        self.url = CameraHostRewriter.rewriteHost(url, to: actualHost)
+    }
 
     var framesRead: Int { cond.lock(); defer { cond.unlock() }; return framesReadStorage }
     var framesDropped: Int { cond.lock(); defer { cond.unlock() }; return framesDroppedStorage }

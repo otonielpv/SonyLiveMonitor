@@ -414,6 +414,13 @@ final class MonitorViewModel: ObservableObject {
                         return
                     }
                     publishMessage("Connecting to the camera...")
+                    guard SonyCamera.locate() else {
+                        publishMessage("Waiting for the camera WiFi...\n\n"
+                            + "Join the camera DIRECT-xxxx network, or the third-party\n"
+                            + "WiFi network to which the camera is connected.")
+                        Thread.sleep(forTimeInterval: 2)
+                        continue
+                    }
                     let url = try SonyCamera.startLiveview()
                     guard isSessionActive(generation) else { return }
                     refreshChips()
@@ -443,7 +450,7 @@ final class MonitorViewModel: ObservableObject {
     private func connectControlsForHdmi(generation: Int) {
         apiQueue.async {
             guard self.isSessionActive(generation) else { return }
-            if (try? SonyCamera.call("getVersions")) != nil {
+            if SonyCamera.locate(), (try? SonyCamera.call("getVersions")) != nil {
                 self.refreshChips()
                 self.startCameraEventListener(generation: generation)
             } else {
@@ -528,7 +535,7 @@ final class MonitorViewModel: ObservableObject {
     }
 
     private func streamAndRender(url: String, generation: Int) {
-        let stream = LiveviewStream(url: url)
+        let stream = LiveviewStream(url: url, actualHost: SonyCamera.cameraHost)
         stream.start()
         guard registerStream(stream, generation: generation) else {
             stream.stop()
