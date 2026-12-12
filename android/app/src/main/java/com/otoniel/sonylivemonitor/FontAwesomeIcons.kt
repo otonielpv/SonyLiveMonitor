@@ -23,6 +23,7 @@ object FontAwesomeIcons {
     const val CHEVRON_LEFT = "\uf053"
     const val CHEVRON_RIGHT = "\uf054"
     const val EXPAND = "\uf065"
+    const val ARROWS_ROTATE = "\uf021"
 
     @Volatile
     private var cached: Typeface? = null

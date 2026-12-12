@@ -150,7 +150,10 @@ class MainActivity : Activity() {
     private lateinit var panel: LinearLayout
     private lateinit var panelContainer: ScrollView
     private lateinit var panelFrame: FrameLayout
-    private var placeShutterButton: (() -> Unit)? = null
+    private lateinit var cameraDock: LinearLayout
+    private var dockHeight = 0
+    private lateinit var dockPhoto: Button
+    private lateinit var dockVideo: Button
     private lateinit var controlGrid: GridLayout
     // Chips agrupados por pestana del panel: Camera / View / App
     private val cameraChips = mutableListOf<Button>()
@@ -174,6 +177,7 @@ class MainActivity : Activity() {
     private lateinit var btnPeaking: Button
     private lateinit var btnPeakingSensitivity: Button
     private lateinit var btnHud: Button
+    private lateinit var btnRot: Button
     private lateinit var btnShutter: CameraShutterButton
     private val chips = mutableMapOf<Setting, Button>()
     private lateinit var chipEv: Button
@@ -348,7 +352,7 @@ class MainActivity : Activity() {
         surface.setOnTouchListener { v, ev -> onSurfaceTouch(v, ev) }
         root.addView(surface)
         root.addView(buildBottomBar())
-        root.addView(buildShutterButton())
+        root.addView(buildCameraDock())
         applyWindowInsets(root)
         setContentView(root)
         hideSystemBars()
@@ -535,101 +539,149 @@ class MainActivity : Activity() {
             safeInsetRight = right
             safeInsetBottom = bottom
             if (::panelFrame.isInitialized) {
-                panelFrame.setPadding(left, top, right, bottom)
+                panelFrame.setPadding(left, top, right, 0)
+            }
+            if (::cameraDock.isInitialized) {
+                val density = resources.displayMetrics.density
+                cameraDock.setPadding(
+                    (12 * density).toInt() + left,
+                    (8 * density).toInt(),
+                    (12 * density).toInt() + right,
+                    (8 * density).toInt() + bottom,
+                )
             }
             updateVideoInsets()
-            placeShutterButton?.invoke()
             insets
         }
     }
 
     /**
-     * Disparador flotante y arrastrable: toque corto dispara, arrastrar lo
-     * recoloca. La posicion se recuerda por orientacion (vertical/horizontal).
+     * Fixed camera-style dock: mode strip above a gallery/shutter/rotate row.
+     * The shutter remains the same capture entry point as before.
      */
-    private fun buildShutterButton(): View {
-        val frame = FrameLayout(this)
-        val shutterSize = (78 * resources.displayMetrics.density).toInt()
-        val lp = FrameLayout.LayoutParams(
-            shutterSize, shutterSize,
-            Gravity.TOP or Gravity.START,
-        )
-        val b = CameraShutterButton(this).apply {
-            elevation = 10 * resources.displayMetrics.density
+    private fun buildCameraDock(): View {
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+
+        val dock = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            background = GradientDrawable().apply {
+                cornerRadii = floatArrayOf(
+                    24 * density, 24 * density, 24 * density, 24 * density,
+                    0f, 0f, 0f, 0f,
+                )
+                setColor(Color.argb(245, 8, 10, 13))
+                setStroke(maxOf(1, density.toInt()), Color.argb(42, 255, 255, 255))
+            }
+        }
+        cameraDock = dock
+
+        val modeRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        dockPhoto = dockModeButton("Photo", FontAwesomeIcons.CAMERA) {
+            setShootModeFromDock("still")
+        }
+        dockVideo = dockModeButton("Video", FontAwesomeIcons.VIDEO) {
+            setShootModeFromDock("movie")
+        }
+        modeRow.addView(dockPhoto, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, dp(34),
+        ).apply { setMargins(dp(4), 0, dp(4), dp(4)) })
+        modeRow.addView(dockVideo, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, dp(34),
+        ).apply { setMargins(dp(4), 0, dp(4), dp(4)) })
+
+        val row = FrameLayout(this)
+        val gallery = dockIconButton(FontAwesomeIcons.IMAGES, "Gallery", 20f) {
+            openingGallery = true
+            startActivity(Intent(this, CameraGalleryActivity::class.java))
+        }
+        row.addView(gallery, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.START or Gravity.CENTER_VERTICAL).apply {
+            leftMargin = dp(8)
+        })
+
+        btnShutter = CameraShutterButton(this).apply {
+            elevation = 10 * density
             update(shootMode, movieRecording)
             setOnClickListener { takePicture() }
         }
-        frame.addView(b, lp)
-        btnShutter = b
+        row.addView(btnShutter, FrameLayout.LayoutParams(dp(84), dp(84), Gravity.CENTER))
 
-        fun orientKey() = if (frame.height > frame.width) "port" else "land"
-
-        fun place() {
-            if (frame.width == 0) return
-            val prefs = getPreferences(MODE_PRIVATE)
-            val minX = safeInsetLeft
-            val minY = safeInsetTop
-            val maxX = maxOf(minX, frame.width - maxOf(videoRightInset, safeInsetRight) - b.width)
-            val maxY = maxOf(minY, frame.height - maxOf(videoBottomInset, safeInsetBottom) - b.height)
-            val margin = (12 * resources.displayMetrics.density).toInt()
-            val defX = maxOf(minX, (minX + maxX) / 2)
-            val defY = maxOf(minY, maxY - margin)
-            lp.leftMargin = prefs.getInt("shutter_${orientKey()}_x", defX)
-                .coerceIn(minX, maxX)
-            lp.topMargin = prefs.getInt("shutter_${orientKey()}_y", defY)
-                .coerceIn(minY, maxY)
-            b.layoutParams = lp
+        val rotate = dockIconButton(FontAwesomeIcons.ARROWS_ROTATE, "Rotate view", 20f) {
+            cycleViewRotation()
         }
-        placeShutterButton = ::place
+        row.addView(rotate, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.END or Gravity.CENTER_VERTICAL).apply {
+            rightMargin = dp(8)
+        })
 
-        frame.addOnLayoutChangeListener { _, l, t, r, bo, ol, ot, or_, ob ->
-            if (r - l != or_ - ol || bo - t != ob - ot) frame.post { place() }
-        }
-        frame.post { place() }
-
-        var downX = 0f
-        var downY = 0f
-        var startLeft = 0
-        var startTop = 0
-        var dragged = false
-        b.setOnTouchListener { v, ev ->
-            when (ev.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = ev.rawX; downY = ev.rawY
-                    startLeft = lp.leftMargin; startTop = lp.topMargin
-                    dragged = false
-                    true
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    val dx = ev.rawX - downX
-                    val dy = ev.rawY - downY
-                    if (dragged || Math.abs(dx) > 24 || Math.abs(dy) > 24) {
-                        dragged = true
-                        val minX = safeInsetLeft
-                        val minY = safeInsetTop
-                        val maxX = maxOf(minX, frame.width - maxOf(videoRightInset, safeInsetRight) - v.width)
-                        val maxY = maxOf(minY, frame.height - maxOf(videoBottomInset, safeInsetBottom) - v.height)
-                        lp.leftMargin = (startLeft + dx).toInt().coerceIn(minX, maxX)
-                        lp.topMargin = (startTop + dy).toInt().coerceIn(minY, maxY)
-                        v.layoutParams = lp
-                    }
-                    true
-                }
-                MotionEvent.ACTION_UP -> {
-                    if (dragged) {
-                        getPreferences(MODE_PRIVATE).edit()
-                            .putInt("shutter_${orientKey()}_x", lp.leftMargin)
-                            .putInt("shutter_${orientKey()}_y", lp.topMargin)
-                            .apply()
-                    } else {
-                        v.performClick()
-                    }
-                    true
-                }
-                else -> true
+        dock.addView(modeRow, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+        ))
+        dock.addView(row, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(96),
+        ))
+        dock.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (dock.height > 0 && dock.height != dockHeight) {
+                dockHeight = dock.height
+                applyPanelLayout()
+                updateVideoInsets()
             }
         }
-        return frame
+        syncDockModeUi()
+        return dock
+    }
+
+    private fun dockModeButton(label: String, glyph: String, onClick: () -> Unit) = Button(this).apply {
+        text = label
+        textSize = 13f
+        isAllCaps = false
+        minWidth = 0; minimumWidth = 0
+        minHeight = 0; minimumHeight = 0
+        setPadding((16 * resources.displayMetrics.density).toInt(), 0, (16 * resources.displayMetrics.density).toInt(), 0)
+        tag = "dockmode"
+        elevation = 0f
+        stateListAnimator = null
+        setFaIcon(glyph, 14f)
+        highlightValue(this, false)
+        setOnClickListener { onClick() }
+    }
+
+    private fun dockIconButton(
+        glyph: String,
+        description: String,
+        glyphSize: Float,
+        onClick: () -> Unit,
+    ) = Button(this).apply {
+        text = glyph
+        typeface = FontAwesomeIcons.typeface(this@MainActivity)
+        textSize = glyphSize
+        includeFontPadding = false
+        gravity = Gravity.CENTER
+        contentDescription = description
+        isAllCaps = false
+        minWidth = 0; minimumWidth = 0
+        minHeight = 0; minimumHeight = 0
+        setPadding(0, 0, 0, 0)
+        elevation = 0f
+        stateListAnimator = null
+        setTextColor(Color.rgb(236, 238, 242))
+        background = RippleDrawable(
+            ColorStateList.valueOf(Color.argb(70, 255, 213, 74)),
+            GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(214, 22, 25, 31))
+                setStroke(
+                    maxOf(1, resources.displayMetrics.density.toInt()),
+                    Color.argb(48, 255, 255, 255),
+                )
+            },
+            null,
+        )
+        setOnClickListener { onClick() }
     }
 
     // -- UI: barra inferior (ajustes en vivo + disparo) ---------------------------
@@ -720,12 +772,7 @@ class MainActivity : Activity() {
             showConnectDialog()
             true
         }
-        var btnRot: Button? = null
-        btnRot = chip(viewChips, "Rot: ${rotation}°") {
-            rotation = (rotation + 90) % 360
-            getPreferences(MODE_PRIVATE).edit().putInt("rot", rotation).apply()
-            btnRot?.text = "Rot: ${rotation}°"
-        }
+        btnRot = chip(viewChips, "Rot: ${rotation}°") { cycleViewRotation() }
         // Espejo horizontal (modo selfie): solo afecta a la vista, no a lo que graba la camara
         var btnMirror: Button? = null
         btnMirror = chip(viewChips, "Mirror: ${if (mirror) "on" else "off"}") {
@@ -858,6 +905,30 @@ class MainActivity : Activity() {
         chipShootMode.text = if (movie) "Video" else "Photo"
         chipShootMode.setFaIcon(if (movie) FontAwesomeIcons.VIDEO else FontAwesomeIcons.CAMERA)
         btnShutter.update(shootMode, movieRecording)
+        syncDockModeUi()
+    }
+
+    private fun syncDockModeUi() {
+        if (!::dockPhoto.isInitialized || !::dockVideo.isInitialized) return
+        val movie = shootMode == "movie"
+        highlightValue(dockPhoto, !movie)
+        highlightValue(dockVideo, movie)
+    }
+
+    private fun setShootModeFromDock(mode: String) {
+        if (shootMode == mode) return
+        applySetting("setShootMode", mode) {
+            shootMode = mode
+            movieRecording = false
+            syncShootModeUi()
+        }
+    }
+
+    private fun cycleViewRotation() {
+        rotation = (rotation + 90) % 360
+        getPreferences(MODE_PRIVATE).edit().putInt("rot", rotation).apply()
+        if (::btnRot.isInitialized) btnRot.text = "Rot: ${rotation}°"
+        toast("View rotation: ${rotation}°")
     }
 
     private fun syncVideoSourceChip() {
@@ -884,6 +955,7 @@ class MainActivity : Activity() {
             })
         }
         val density = resources.displayMetrics.density
+        val dockInset = if (dockHeight > 0) dockHeight else (148 * density).toInt()
         // Reservar siempre las filas que necesita la categoria mas grande evita
         // que el liveview cambie de tamano al pasar entre Camera, View y App.
         val maxRows = tabGroups.maxOf { (it.size + controlGrid.columnCount - 1) / controlGrid.columnCount }
@@ -894,35 +966,36 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM,
-            )
+            ).apply { bottomMargin = dockInset }
         } else {
             FrameLayout.LayoutParams(
                 (300 * density).toInt(), FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.END or Gravity.CENTER_VERTICAL,
-            )
+            ).apply { bottomMargin = dockInset }
         }
         updateVideoInsets()
     }
 
-    /** El video se encaja en el hueco libre que deja el panel y las barras/cutout. */
+    /** El video se encaja en el hueco libre que deja el panel, el dock y las barras/cutout. */
     private fun updateVideoInsets() {
         val portrait = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
+        val density = resources.displayMetrics.density
+        val dockInset = if (dockHeight > 0) dockHeight else (148 * density).toInt()
         if (portrait) {
             videoBottomInset = if (panelContainer.height > 0) {
-                maxOf(panelFrame.height - panelContainer.top, panelContainer.height + safeInsetBottom)
+                maxOf(dockInset, panelFrame.height - panelContainer.top)
             } else {
-                safeInsetBottom
+                dockInset
             }
             videoRightInset = safeInsetRight
         } else {
-            videoBottomInset = safeInsetBottom
+            videoBottomInset = dockInset
             videoRightInset = if (panelContainer.width > 0) {
                 maxOf(panelFrame.width - panelContainer.left, panelContainer.width + safeInsetRight)
             } else {
                 safeInsetRight
             }
         }
-        placeShutterButton?.invoke()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
