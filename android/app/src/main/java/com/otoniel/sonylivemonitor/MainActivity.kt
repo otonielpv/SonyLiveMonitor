@@ -683,7 +683,7 @@ class MainActivity : Activity() {
             updateVideoInsets()
         }
         if (SonyCamera.modelName == null) {
-            toast("${setting.title}: camera not connected. Tap Connect first.")
+            toast("${setting.title}: camera not connected. Tap Link first.")
             return
         }
         toggleValueStrip(setting)
@@ -714,7 +714,8 @@ class MainActivity : Activity() {
 
     private fun topTextIcon(label: String, description: String, onClick: () -> Unit) = Button(this).apply {
         text = label
-        textSize = 10f
+        textSize = 14f
+        typeface = Typeface.DEFAULT_BOLD
         includeFontPadding = false
         gravity = Gravity.CENTER
         contentDescription = description
@@ -1013,7 +1014,7 @@ class MainActivity : Activity() {
             restartMonitor()
         }.apply { setFaIcon(FontAwesomeIcons.VIDEO) }
         highlightValue(btnVideoSource, videoSource == VideoSource.HDMI)
-        btnConnect = chip(appChips, "Connect") {
+        btnConnect = chip(appChips, "Link") {
             when {
                 directNetwork != null -> disconnectCamera()
                 getPreferences(MODE_PRIVATE).getString("pass", "").isNullOrEmpty() -> showConnectDialog()
@@ -1030,19 +1031,17 @@ class MainActivity : Activity() {
         btnRot = chip(viewChips, "Rot: ${rotation}°") { cycleViewRotation() }
         // Espejo horizontal (modo selfie): solo afecta a la vista, no a lo que graba la camara
         var btnMirror: Button? = null
-        btnMirror = chip(viewChips, "Mirror: ${if (mirror) "on" else "off"}") {
+        btnMirror = chip(viewChips, "Mirror") {
             mirror = !mirror
             getPreferences(MODE_PRIVATE).edit().putBoolean("mirror", mirror).apply()
-            btnMirror?.text = "Mirror: ${if (mirror) "on" else "off"}"
             btnMirror?.let { highlightValue(it, mirror) }
         }
         highlightValue(btnMirror, mirror)
         btnGrid = chip(viewChips, "Grid: ${gridLabel()}") { cycleGrid() }
         highlightValue(btnGrid, grid != Grid.OFF)
-        btnMeter = chip(viewChips, "Meter: ${if (meterOn) "on" else "off"}") {
+        btnMeter = chip(viewChips, "Meter") {
             meterOn = !meterOn
             getPreferences(MODE_PRIVATE).edit().putBoolean("meter", meterOn).apply()
-            btnMeter.text = "Meter: ${if (meterOn) "on" else "off"}"
             highlightValue(btnMeter, meterOn)
         }
         highlightValue(btnMeter, meterOn)
@@ -1061,10 +1060,9 @@ class MainActivity : Activity() {
                 .putInt("peaking_sensitivity", peakingSensitivity.ordinal).apply()
             btnPeakingSensitivity.text = "Peak sens: ${peakingSensitivity.shortLabel}"
         }
-        btnHud = chip(viewChips, "HUD: ${if (hudOn) "on" else "off"}") {
+        btnHud = chip(viewChips, "HUD") {
             hudOn = !hudOn
             getPreferences(MODE_PRIVATE).edit().putBoolean("hud", hudOn).apply()
-            btnHud.text = "HUD: ${if (hudOn) "on" else "off"}"
             highlightValue(btnHud, hudOn)
         }
         highlightValue(btnHud, hudOn)
@@ -1072,7 +1070,7 @@ class MainActivity : Activity() {
             openingGallery = true
             startActivity(Intent(this, CameraGalleryActivity::class.java))
         }.apply { setFaIcon(FontAwesomeIcons.IMAGES) }
-        btnGeotag = chip(appChips, if (GeotagManager.isEnabled(this)) "Location: on" else "Location: off") {
+        btnGeotag = chip(appChips, "Location") {
             val enable = !GeotagManager.isEnabled(this)
             GeotagManager.setEnabled(this, enable)
             updateGeotagChip()
@@ -1086,7 +1084,15 @@ class MainActivity : Activity() {
         controlGrid = GridLayout(this)
 
         // Pestanas del panel: cambian que grupo de chips se muestra en la rejilla
-        val tabRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val tabRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            val pad = (4 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad, pad, pad)
+            background = GradientDrawable().apply {
+                cornerRadius = 16 * resources.displayMetrics.density
+                setColor(Color.argb(235, 30, 33, 38))
+            }
+        }
         val tabIcons = listOf(FontAwesomeIcons.CAMERA, FontAwesomeIcons.SLIDERS, FontAwesomeIcons.WIFI)
         listOf("Camera", "View", "App").forEachIndexed { i, name ->
             val b = Button(this).apply {
@@ -1113,10 +1119,11 @@ class MainActivity : Activity() {
                 }
             }
             b.setFaIcon(tabIcons[i], 14f)
+            b.compoundDrawablePadding = (6 * resources.displayMetrics.density).toInt()
             tabButtons.add(b)
             tabRow.addView(b, LinearLayout.LayoutParams(
-                0, (44 * resources.displayMetrics.density).toInt(), 1f,
-            ).apply { setMargins(4, 4, 4, 4) })
+                0, (36 * resources.displayMetrics.density).toInt(), 1f,
+            ).apply { setMargins(2, 2, 2, 2) })
         }
 
         panel = LinearLayout(this).apply {
@@ -1235,7 +1242,7 @@ class MainActivity : Activity() {
             ).apply {
                 width = 0
                 height = (42 * density).toInt()
-                setMargins((4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
+                setMargins((6 * density).toInt(), (4 * density).toInt(), (6 * density).toInt(), (4 * density).toInt())
             })
         }
         val maxRows = tabGroups.maxOf { (it.size + controlGrid.columnCount - 1) / controlGrid.columnCount }
@@ -2007,7 +2014,7 @@ class MainActivity : Activity() {
     private fun updateGeotagChip() {
         if (!::btnGeotag.isInitialized) return
         val enabled = GeotagManager.isEnabled(this)
-        btnGeotag.text = if (enabled) "Location: on" else "Location: off"
+        btnGeotag.text = "Location"
         highlightValue(btnGeotag, enabled)
     }
 
@@ -2033,7 +2040,7 @@ class MainActivity : Activity() {
             .setNetworkSpecifier(specifier)
             .build()
 
-        btnConnect.text = "Searching..."
+        btnConnect.text = "Linking"
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 directNetwork = network
@@ -2041,7 +2048,7 @@ class MainActivity : Activity() {
                 apiExecutor.execute {
                     val ok = SonyCamera.locate()
                     runOnUiThread {
-                        btnConnect.text = if (ok) "Disconnect" else "Searching..."
+                        btnConnect.text = if (ok) "Unlink" else "Linking"
                         if (!ok) toast("Connected WiFi, but the camera did not respond")
                     }
                 }
@@ -2050,7 +2057,7 @@ class MainActivity : Activity() {
             override fun onUnavailable() {
                 directNetwork = null
                 runOnUiThread {
-                    btnConnect.text = "Connect"
+                    btnConnect.text = "Link"
                     toast("Camera WiFi connection was cancelled or unavailable")
                 }
             }
@@ -2058,7 +2065,7 @@ class MainActivity : Activity() {
             override fun onLost(network: Network) {
                 if (directNetwork == network) directNetwork = null
                 connectivity.bindProcessToNetwork(null)
-                runOnUiThread { btnConnect.text = "Connect" }
+                runOnUiThread { btnConnect.text = "Link" }
             }
         }
         directCallback = callback
@@ -2089,7 +2096,7 @@ class MainActivity : Activity() {
             prefs.edit().putInt("netId_$quotedSsid", netId).apply()
         }
 
-        btnConnect.text = "Searching..."
+        btnConnect.text = "Linking"
         toast("Connecting to $ssid...")
         wifi.disconnect()
         if (!wifi.enableNetwork(netId, true)) {
@@ -2111,7 +2118,7 @@ class MainActivity : Activity() {
             directCallback = null
             directNetwork = null
             connectivity.bindProcessToNetwork(null)
-            btnConnect.text = "Connect"
+            btnConnect.text = "Link"
             toast("Camera disconnected")
             return
         }
@@ -2126,7 +2133,7 @@ class MainActivity : Activity() {
         directCallback = null
         directNetwork = null
         connectivity.bindProcessToNetwork(null)
-        btnConnect.text = "Connect"
+        btnConnect.text = "Link"
         toast("Camera disconnected")
     }
 
@@ -2141,13 +2148,13 @@ class MainActivity : Activity() {
                 // de verdad se llega a la camara antes de dar el OK.
                 apiExecutor.execute {
                     val ok = SonyCamera.locate()
-                    runOnUiThread { btnConnect.text = if (ok) "Disconnect" else "Searching..." }
+                    runOnUiThread { btnConnect.text = if (ok) "Unlink" else "Linking" }
                 }
             }
 
             override fun onLost(network: Network) {
                 if (directNetwork == network) directNetwork = null
-                runOnUiThread { btnConnect.text = "Connect" }
+                runOnUiThread { btnConnect.text = "Link" }
             }
         }
         directCallback = callback
@@ -2219,7 +2226,7 @@ class MainActivity : Activity() {
                     streamUvcAndRender(generation)
                     continue
                 }
-                drawMessage("Waiting for camera WiFi...\n(Connect button in the panel)")
+                drawMessage("Waiting for camera WiFi...\n(Link button in the panel)")
                 bindToWifi()
                 drawMessage("Connecting to the camera...")
                 if (!SonyCamera.locate()) {
@@ -2356,7 +2363,7 @@ class MainActivity : Activity() {
             callback,
         )
         if (!latch.await(10, TimeUnit.SECONDS)) {
-            throw IllegalStateException("No WiFi: use the Connect button or Settings > WiFi")
+            throw IllegalStateException("No WiFi: use the Link button or Settings > WiFi")
         }
         connectivity.bindProcessToNetwork(network)
     }
