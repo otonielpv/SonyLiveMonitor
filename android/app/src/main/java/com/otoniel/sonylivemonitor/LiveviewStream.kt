@@ -149,6 +149,15 @@ class LiveviewStream(url: String, actualHost: String? = null) {
                     (payloadHeader[6].toInt() and 0xFF)
             val padding = payloadHeader[7].toInt() and 0xFF
 
+            // Sanity bound: a liveview JPEG is well under 8 MB. If the header is
+            // misaligned we could read a garbage size up to 16 MB here; a huge
+            // ByteArray allocation would throw OutOfMemoryError (an Error, not
+            // caught by readerLoop), killing the process. Treat it as a broken
+            // stream and reconnect instead.
+            if (dataSize <= 0 || dataSize > 8 * 1024 * 1024) {
+                throw IOException("implausible frame size $dataSize (stream misaligned)")
+            }
+
             val data = ByteArray(dataSize)
             readFully(input, data)
             skipFully(input, padding.toLong())

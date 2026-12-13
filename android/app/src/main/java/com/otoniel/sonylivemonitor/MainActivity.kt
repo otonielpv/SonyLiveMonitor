@@ -48,10 +48,15 @@ import android.widget.GridLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.Toast
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.io.PrintWriter
+import java.io.StringWriter
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -103,7 +108,13 @@ class MainActivity : Activity() {
         Setting("Focus", "getAvailableFocusMode", "setFocusMode") { Strings.tv(it) },
         Setting("Drive", "getAvailableContShootingMode", "setContShootingMode") { "${Strings.t("Drive")} ${Strings.tv(it)}" },
         Setting("Flash", "getAvailableFlashMode", "setFlashMode") { "${Strings.t("Flash")} ${Strings.tv(it)}" },
-        Setting("Timer", "getAvailableSelfTimer", "setSelfTimer", numeric = true) { Strings.tf("T:%ds", it) },
+        // Self-timer current value arrives as a string ("0"/"2"/"10"...). The
+        // "T:%ds" template has a %d, so format only when it really is numeric;
+        // otherwise show the raw value. Passing a String to %d used to throw
+        // IllegalFormatConversionException on the UI thread and crash the app.
+        Setting("Timer", "getAvailableSelfTimer", "setSelfTimer", numeric = true) {
+            it.toIntOrNull()?.let { secs -> Strings.tf("T:%ds", secs) } ?: it
+        },
     )
 
     private lateinit var surface: SurfaceView
@@ -214,6 +225,7 @@ class MainActivity : Activity() {
     private lateinit var btnPeaking: Button
     private lateinit var btnPeakingSensitivity: Button
     private lateinit var btnHud: Button
+    private lateinit var btnHudItems: Button
     private lateinit var btnRot: Button
     private lateinit var btnShutter: CameraShutterButton
     private val chips = mutableMapOf<Setting, Button>()
@@ -224,6 +236,13 @@ class MainActivity : Activity() {
     private lateinit var chipShootMode: Button
 
     @Volatile private var hudOn = true
+    // HUD able to pick which items show and how the exposure line is rendered.
+    @Volatile private var hudShowDiag = true
+    @Volatile private var hudShowIso = true
+    @Volatile private var hudShowShutter = true
+    @Volatile private var hudShowEv = true
+    @Volatile private var hudShowF = true
+    @Volatile private var hudExpoBig = true
     @Volatile private var volumeShutterEnabled = VolumeShutterSettings.DEFAULT_ENABLED
     private val volumeShutterPresses = VolumeShutterKeys.PressState()
     private var modalDialog: AlertDialog? = null
@@ -271,6 +290,21 @@ class MainActivity : Activity() {
         textSize = 30f
         typeface = Typeface.DEFAULT_BOLD
         setShadowLayer(3f, 0f, 2f, 0x99000000)
+    }
+    // Big exposure readouts (selfie / front-camera use): white bold text with a
+    // thin dark outline so it stays readable over any scene without covering
+    // the composition with solid boxes.
+    private val expoBigPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        textSize = 44f
+        typeface = Typeface.DEFAULT_BOLD
+        textAlign = Paint.Align.CENTER
+    }
+    private val expoStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.BLACK
+        typeface = Typeface.DEFAULT_BOLD
+        textAlign = Paint.Align.CENTER
+        style = Paint.Style.STROKE
     }
     private val alertPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.rgb(255, 64, 64); textSize = 44f
@@ -382,6 +416,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        installCrashHandler()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         connectivity = getSystemService(ConnectivityManager::class.java)
 
@@ -396,6 +431,12 @@ class MainActivity : Activity() {
         rotation = getPreferences(MODE_PRIVATE).getInt("rot", 0)
         mirror = getPreferences(MODE_PRIVATE).getBoolean("mirror", false)
         hudOn = getPreferences(MODE_PRIVATE).getBoolean("hud", true)
+        hudShowDiag = getPreferences(MODE_PRIVATE).getBoolean("hud_diag", true)
+        hudShowIso = getPreferences(MODE_PRIVATE).getBoolean("hud_iso", true)
+        hudShowShutter = getPreferences(MODE_PRIVATE).getBoolean("hud_shutter", true)
+        hudShowEv = getPreferences(MODE_PRIVATE).getBoolean("hud_ev", true)
+        hudShowF = getPreferences(MODE_PRIVATE).getBoolean("hud_f", true)
+        hudExpoBig = getPreferences(MODE_PRIVATE).getBoolean("hud_expo_big", true)
         panelTab = getPreferences(MODE_PRIVATE).getInt("panel_tab", 0).coerceIn(0, 2)
         videoSource = VideoSource.entries.getOrElse(
             getPreferences(MODE_PRIVATE).getInt("video_source", VideoSource.WIFI.ordinal)
@@ -461,6 +502,66 @@ class MainActivity : Activity() {
         setContentView(root)
         hideSystemBars()
         applyDeviceRotation()
+        reportLastCrashIfAny()
+    }
+
+    // -- crash capture -----------------------------------------------------------
+    // The app has no Application class; installing here is early enough for any
+    // crash after launch. We persist the stack (survives the process death) and
+    // mirror it to logcat so a single repro gives us the exact trace, then
+    // surface it on the next launch with a Share button.
+
+    private fun crashFile(): File {
+        val dir = runCatching { getExternalFilesDir(null) }.getOrNull() ?: filesDir
+        return File(dir, "last_crash.txt")
+    }
+
+    private fun installCrashHandler() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching {
+                android.util.Log.e("SLM-CRASH", "Uncaught on ${thread.name}", error)
+                val sw = StringWriter()
+                PrintWriter(sw).use { error.printStackTrace(it) }
+                val body = buildString {
+                    appendLine("time = ${java.util.Date()}")
+                    appendLine("thread = ${thread.name}")
+                    appendLine("device = ${Build.MANUFACTURER} ${Build.MODEL} / API ${Build.VERSION.SDK_INT}")
+                    appendLine()
+                    append(sw.toString())
+                }
+                crashFile().writeText(body)
+            }
+            if (previous != null) {
+                previous.uncaughtException(thread, error)
+            } else {
+                android.os.Process.killProcess(android.os.Process.myPid())
+                kotlin.system.exitProcess(10)
+            }
+        }
+    }
+
+    private fun reportLastCrashIfAny() {
+        runCatching {
+            val f = crashFile()
+            if (!f.exists()) return
+            val text = f.readText()
+            if (text.isBlank()) return
+            showTrackedDialog(
+                AlertDialog.Builder(this)
+                    .setTitle(Strings.t("Last run crashed"))
+                    .setMessage(text.take(4000))
+                    .setPositiveButton(Strings.t("Share")) { _, _ ->
+                        startActivity(Intent.createChooser(
+                            Intent(Intent.ACTION_SEND).setType("text/plain")
+                                .putExtra(Intent.EXTRA_TEXT, text),
+                            "Share crash",
+                        ))
+                        runCatching { f.delete() }
+                    }
+                    .setNegativeButton(Strings.t("Close")) { _, _ -> runCatching { f.delete() } }
+            )
+        }
     }
 
     override fun onStart() {
@@ -1113,11 +1214,7 @@ class MainActivity : Activity() {
         btnConnect = chip(appChips, "Link") {
             when {
                 directNetwork != null -> disconnectCamera()
-                getPreferences(MODE_PRIVATE).getString("pass", "").isNullOrEmpty() -> showConnectDialog()
-                else -> connectDirect(
-                    getPreferences(MODE_PRIVATE).getString("ssid", "") ?: "",
-                    getPreferences(MODE_PRIVATE).getString("pass", "") ?: "",
-                )
+                else -> showModeDialog()
             }
         }.apply { setFaTrailingIcon(FontAwesomeIcons.WIFI, Strings.t("Link")) }
         btnConnect.setOnLongClickListener {
@@ -1162,6 +1259,8 @@ class MainActivity : Activity() {
             highlightValue(btnHud, hudOn)
         }
         highlightValue(btnHud, hudOn)
+        btnHudItems = chip(viewChips, "HUD items") { toggleHudItemsStrip() }
+        highlightValue(btnHudItems, false)
         btnGallery = chip(appChips, "Gallery") {
             openingGallery = true
             startActivity(Intent(this, CameraGalleryActivity::class.java))
@@ -1699,6 +1798,73 @@ class MainActivity : Activity() {
         valueRow.removeAllViews()
     }
 
+    /** Horizontal multi-select strip for the viewfinder HUD: pick which
+     *  readouts are drawn and how the exposure values are laid out. */
+    private fun toggleHudItemsStrip() {
+        if (openSetting == "HUD_ITEMS") {
+            closeValueStrip()
+            return
+        }
+        // Collapse the settings panel so its chip grid does not stack on top
+        // of this horizontal strip.
+        if (panelVisible) {
+            panelVisible = false
+            panelContainer.visibility = View.GONE
+            updateVideoInsets()
+        }
+        setStripOwner("HUD_ITEMS", btnHudItems)
+        renderHudItemsStrip()
+    }
+
+    private data class HudToggle(val label: String, val key: String, var enabled: Boolean)
+
+    private fun renderHudItemsStrip() {
+        if (openSetting != "HUD_ITEMS") return
+        valueRow.removeAllViews()
+
+        fun toggleButton(item: HudToggle): Button = Button(this).apply {
+            text = item.label
+            tag = "value"
+            textSize = 13f
+            isAllCaps = false
+            maxLines = 1
+            minHeight = 0; minimumHeight = 0
+            minWidth = 0; minimumWidth = 0
+            setPadding(30, 16, 30, 16)
+            elevation = 0f
+            stateListAnimator = null
+            highlightValue(this, item.enabled)
+            setOnClickListener {
+                item.enabled = !item.enabled
+                getPreferences(MODE_PRIVATE).edit().putBoolean(item.key, item.enabled).apply()
+                when (item.key) {
+                    "hud_diag" -> hudShowDiag = item.enabled
+                    "hud_iso" -> hudShowIso = item.enabled
+                    "hud_shutter" -> hudShowShutter = item.enabled
+                    "hud_ev" -> hudShowEv = item.enabled
+                    "hud_f" -> hudShowF = item.enabled
+                    "hud_expo_big" -> hudExpoBig = item.enabled
+                }
+                highlightValue(this, item.enabled)
+            }
+        }
+
+        val items = listOf(
+            HudToggle(Strings.t("Diag row"), "hud_diag", hudShowDiag),
+            HudToggle(Strings.t("ISO"), "hud_iso", hudShowIso),
+            HudToggle(Strings.t("Shutter"), "hud_shutter", hudShowShutter),
+            HudToggle(Strings.t("EV"), "hud_ev", hudShowEv),
+            HudToggle(Strings.t("Aperture"), "hud_f", hudShowF),
+            HudToggle(Strings.t("Big values"), "hud_expo_big", hudExpoBig),
+        )
+        items.forEach { item ->
+            valueRow.addView(toggleButton(item), LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { setMargins(6, 8, 6, 8) })
+        }
+        valueStrip.visibility = View.VISIBLE
+    }
+
     /** La compensacion EV va por indices de paso (1/3 o 1/2 EV por paso). */
     private fun toggleEvStrip() {
         if (openSetting == "EV") {
@@ -2154,7 +2320,91 @@ class MainActivity : Activity() {
                     val ssid = ssidInput.text.toString().trim()
                     val pass = passInput.text.toString()
                     prefs.edit().putString("ssid", ssid).putString("pass", pass).apply()
+                    if (ssid.startsWith("DIRECT-00000")) {
+                        // Director-00000… is an internal label that the camera
+                        // uses when it joined an existing Wi-Fi network (STA),
+                        // not a Wi-Fi the phone should join.
+                        showStaDialog()
+                        return@setPositiveButton
+                    }
                     connectDirect(ssid, pass)
+                }
+                .setNegativeButton(Strings.t("Cancel"), null)
+        )
+    }
+
+    /** Warns that DIRECT-00000 names come from STA mode and opens IP entry. */
+    private fun showStaDialog() {
+        val prefs = getPreferences(MODE_PRIVATE)
+        val ipInput = EditText(this).apply {
+            hint = Strings.t("Camera IP shown in password field")
+            inputType = InputType.TYPE_CLASS_TEXT
+            setText(prefs.getString("staIp", ""))
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 8)
+            addView(ipInput)
+        }
+        showTrackedDialog(
+            AlertDialog.Builder(this)
+                .setTitle(Strings.t("Direct LAN connection"))
+                .setMessage(
+                    Strings.t("The camera joined an existing Wi-Fi network (its screens " +
+                    "show DIRECT-00000... as an internal label). Type the IP address that " +
+                    "appears in the password field on the camera screen, or leave the " +
+                    "field empty to search automatically.")
+                )
+                .setView(box)
+                .setPositiveButton(Strings.t("Connect")) { _, _ ->
+                    val ip = ipInput.text.toString().trim()
+                    prefs.edit().putString("staIp", ip).apply()
+                    btnConnect.text = Strings.t("Linking")
+                    apiExecutor.execute {
+                        val ok = if (ip.isEmpty()) {
+                            SonyCamera.locate()
+                        } else {
+                            SonyCamera.useStaHost(ip)
+                            SonyCamera.locate()
+                        }
+                        runOnUiThread {
+                            btnConnect.text = if (ok) Strings.t("Unlink") else Strings.t("Link")
+                            if (!ok) toast(Strings.t("Camera not found"))
+                        }
+                    }
+                }
+                .setNegativeButton(Strings.t("Cancel"), null)
+        )
+    }
+
+    private fun showModeDialog() {
+        val radioGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
+        val rbSta = RadioButton(this).apply {
+            id = 1001
+            text = Strings.t("STA (same Wi-Fi network, enter IP)")
+        }
+        val rbP2p = RadioButton(this).apply {
+            id = 1002
+            text = Strings.t("P2P (join the camera's own Wi-Fi)")
+        }
+        radioGroup.addView(rbSta)
+        radioGroup.addView(rbP2p)
+        rbSta.isChecked = true
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 8)
+            addView(radioGroup)
+        }
+        showTrackedDialog(
+            AlertDialog.Builder(this)
+                .setTitle(Strings.t("Select connection mode"))
+                .setMessage(
+                    Strings.t("Check the camera screen: an IP address in the password " +
+                    "field means LAN mode; a Wi-Fi password means direct mode.")
+                )
+                .setView(box)
+                .setPositiveButton(Strings.t("Connect")) { _, _ ->
+                    if (radioGroup.checkedRadioButtonId == 1002) showConnectDialog() else showStaDialog()
                 }
                 .setNegativeButton(Strings.t("Cancel"), null)
         )
@@ -2278,7 +2528,7 @@ class MainActivity : Activity() {
                 apiExecutor.execute {
                     val ok = SonyCamera.locate()
                     runOnUiThread {
-                        btnConnect.text = if (ok) "Unlink" else "Linking"
+                        btnConnect.text = if (ok) Strings.t("Unlink") else Strings.t("Linking")
                         if (!ok) toast("Connected WiFi, but the camera did not respond")
                     }
                 }
@@ -2378,7 +2628,7 @@ class MainActivity : Activity() {
                 // de verdad se llega a la camara antes de dar el OK.
                 apiExecutor.execute {
                     val ok = SonyCamera.locate()
-                    runOnUiThread { btnConnect.text = if (ok) "Unlink" else "Linking" }
+                    runOnUiThread { btnConnect.text = if (ok) Strings.t("Unlink") else Strings.t("Linking") }
                 }
             }
 
@@ -2572,6 +2822,13 @@ class MainActivity : Activity() {
             return
         }
 
+        // Modo STA (camara en la red local / hotspot del telefono): no hay red
+        // TRANSPORT_WIFI que esperar; la subred local responde sin binding.
+        if (SonyCamera.cameraHost != null) {
+            connectivity.bindProcessToNetwork(null)
+            return
+        }
+
         // Si no, engancharse a la WiFi activa (conexion manual desde Ajustes).
         networkCallback?.let { runCatching { connectivity.unregisterNetworkCallback(it) } }
         networkCallback = null
@@ -2593,7 +2850,7 @@ class MainActivity : Activity() {
             callback,
         )
         if (!latch.await(10, TimeUnit.SECONDS)) {
-            throw IllegalStateException("No WiFi: use the Link button or Settings > WiFi")
+            throw IllegalStateException(Strings.t("No WiFi: use the Link button or Settings > WiFi"))
         }
         connectivity.bindProcessToNetwork(network)
     }
@@ -2849,7 +3106,7 @@ class MainActivity : Activity() {
             } else {
                 hudBase.top + 40f
             }
-            if (hudOn) {
+            if (hudOn && hudShowDiag) {
                 val hud = if (ageMs >= 0) {
                     "%.1f fps | age %d ms | drops %d".format(fps, ageMs, dropped)
                 } else {
@@ -2896,27 +3153,74 @@ class MainActivity : Activity() {
             }
             // Linea de exposicion (ISO/obturador/EV/F) centrada sobre el zoom W/T.
             if (hudOn) {
-                val expoLine = listOfNotNull(
-                    hudIso?.let { "ISO $it" },
-                    hudShutter,
-                    hudEv?.let { "EV $it" },
-                    hudF?.let { "F$it" },
-                ).joinToString("   ")
-                if (expoLine.isNotEmpty()) {
-                    val density = resources.displayMetrics.density
-                    val dockIns = if (dockHeight > 0) dockHeight else (148 * density).toInt()
-                    val zoomH = if (::zoomBar.isInitialized && zoomBar.height > 0) {
-                        zoomBar.height
-                    } else {
-                        (30 * density).toInt()
+                val expoItems = listOfNotNull(
+                    if (hudShowIso) hudIso?.let { "ISO $it" } else null,
+                    if (hudShowShutter) hudShutter else null,
+                    if (hudShowEv) hudEv?.let { "EV $it" } else null,
+                    if (hudShowF) hudF?.let { "F$it" } else null,
+                )
+                val density = resources.displayMetrics.density
+                val dockIns = if (dockHeight > 0) dockHeight else (148 * density).toInt()
+                val zoomH = if (::zoomBar.isInitialized && zoomBar.height > 0) {
+                    zoomBar.height
+                } else {
+                    (30 * density).toInt()
+                }
+                if (hudExpoBig && expoItems.isNotEmpty()) {
+                    drawBigExposure(canvas, expoItems, dockIns, zoomH, density)
+                } else {
+                    val expoLine = expoItems.joinToString("   ")
+                    if (expoLine.isNotEmpty()) {
+                        val y = canvas.height - dockIns - (8 * density).toInt() - zoomH - (14 * density).toInt()
+                        val w = expoPaint.measureText(expoLine)
+                        canvas.drawText(expoLine, canvas.width / 2f - w / 2f, y.toFloat(), expoPaint)
                     }
-                    val y = canvas.height - dockIns - (8 * density).toInt() - zoomH - (6 * density).toInt()
-                    val w = expoPaint.measureText(expoLine)
-                    canvas.drawText(expoLine, canvas.width / 2f - w / 2f, y.toFloat(), expoPaint)
                 }
             }
         } finally {
             holder.unlockCanvasAndPost(canvas)
+        }
+    }
+
+    /**
+     * Selfie-friendly exposure strip: white bold values with a thin dark
+     * outline (no solid boxes), each separated by a gap, centered just above
+     * the W/T bar. Scales down to fit narrow screens while staying legible.
+     */
+    private fun drawBigExposure(
+        canvas: Canvas,
+        items: List<String>,
+        dockIns: Int,
+        zoomH: Int,
+        density: Float,
+    ) {
+        val gap = 20f * density
+        val baseTs = 22f * density
+        val maxW = canvas.width - 24f * density
+
+        fun measure(ts: Float): Pair<List<Float>, Float> {
+            expoBigPaint.textSize = ts
+            val ws = items.map { expoBigPaint.measureText(it) }
+            return ws to (ws.sum() + gap * (items.size - 1))
+        }
+        var (widths, total) = measure(baseTs)
+        if (total > maxW && total > 0f) {
+            val k = maxW / total
+            val ts = (baseTs * k).coerceAtLeast(11f * density)
+            val (w2, t2) = measure(ts)
+            widths = w2; total = t2
+        }
+        expoStrokePaint.textSize = expoBigPaint.textSize
+        expoStrokePaint.strokeWidth = 2f * density
+        // Lift the row above the W/T bar: the bar's own bottom margin is
+        // dockInset + 8dp, so clear it by ~14dp to keep the spacing even.
+        val baseline = canvas.height - dockIns - zoomH - (22f * density)
+        var x = (canvas.width - total) / 2f
+        items.forEachIndexed { i, text ->
+            val cx = x + widths[i] / 2f
+            canvas.drawText(text, cx, baseline, expoStrokePaint)
+            canvas.drawText(text, cx, baseline, expoBigPaint)
+            x += widths[i] + gap
         }
     }
 

@@ -6,6 +6,7 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.HttpURLConnection
 import java.net.InetAddress
+import java.net.NetworkInterface
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.util.concurrent.atomic.AtomicInteger
@@ -106,6 +107,13 @@ object SonyCamera {
         }
     }
 
+    /** Modo STA: el usuario introduce la IP de la camara en la red local. */
+    fun useStaHost(ip: String) {
+        cameraHost = ip
+        cameraEndpoint = "http://$ip:8080/sony/camera"
+        avContentEndpoint = "http://$ip:8080/sony/avContent"
+    }
+
     /**
      * Confirma que hay una camara accesible. Si el endpoint actual no
      * responde, la busca por SSDP (asi funcionan modelos que no usan la
@@ -140,19 +148,42 @@ object SonyCamera {
         }
     }
 
-    /** M-SEARCH SSDP; si la camara responde, actualiza los endpoints. */
+    /** M-SEARCH SSDP por interfaz: en modo hotspot el telefono no tiene Wi-Fi
+     *  conectado y la ruta por defecto es el dato movil, por lo que un socket
+     *  comodin nunca alcanzaria a la camara. Enviamos en cada interfaz valida. */
     private fun discover(timeoutMs: Int = 2500): Boolean {
         val msearch = ("M-SEARCH * HTTP/1.1\r\n" +
                 "HOST: $SSDP_ADDR:$SSDP_PORT\r\n" +
                 "MAN: \"ssdp:discover\"\r\n" +
                 "MX: 2\r\n" +
                 "ST: $SSDP_ST\r\n\r\n").toByteArray(Charsets.US_ASCII)
+        val ifaces = runCatching {
+            NetworkInterface.getNetworkInterfaces().asSequence().toList()
+        }.getOrDefault(emptyList())
+        for (ni in ifaces) {
+            val up = runCatching { ni.isUp && !ni.isLoopback }.getOrDefault(false)
+            if (!up) continue
+            val hasIpv4 = runCatching {
+                ni.inetAddresses.asSequence().any { it is java.net.Inet4Address && !it.isLoopbackAddress }
+            }.getOrDefault(false)
+            if (!hasIpv4) continue
+            val name = ni.name.lowercase()
+            if (name.startsWith("rmnet") || name.startsWith("ccmni") || name.startsWith("pdp") ||
+                name.startsWith("tun") || name.startsWith("usb") || name.startsWith("lo")) continue
+            if (discoverOn(ni, msearch, timeoutMs)) return true
+        }
+        return false
+    }
+
+    private fun discoverOn(ni: NetworkInterface, msearch: ByteArray, timeoutMs: Int): Boolean {
         try {
-            DatagramSocket().use { sock ->
-                sock.soTimeout = timeoutMs
-                sock.send(
-                    DatagramPacket(msearch, msearch.size, InetAddress.getByName(SSDP_ADDR), SSDP_PORT)
-                )
+            java.net.MulticastSocket().use { sock ->
+                sock.reuseAddress = true
+                sock.setNetworkInterface(ni)
+                sock.soTimeout = 400
+                runCatching {
+                    sock.send(DatagramPacket(msearch, msearch.size, InetAddress.getByName(SSDP_ADDR), SSDP_PORT))
+                }
                 val buf = ByteArray(4096)
                 val deadline = System.currentTimeMillis() + timeoutMs
                 while (System.currentTimeMillis() < deadline) {
@@ -160,7 +191,7 @@ object SonyCamera {
                     try {
                         sock.receive(pkt)
                     } catch (_: SocketTimeoutException) {
-                        return false
+                        continue
                     }
                     val resp = String(pkt.data, 0, pkt.length, Charsets.US_ASCII)
                     val location = Regex("(?i)LOCATION:\\s*(\\S+)")
