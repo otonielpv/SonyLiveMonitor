@@ -1,6 +1,6 @@
 # Smart Remote 4.30 AP-mode implementation
 
-Chinese version: [`smartremote-4.30-ap-mode-implementation_ZH.md`](smartremote-4.30-ap-mode-implementation_ZH.md)
+Chinese version: [`smartremote-4.30-ap-mode-implementation_zh.md`](smartremote-4.30-ap-mode-implementation_zh.md) · [Español](smartremote-4.30-ap-mode-implementation_es.md)
 
 ## Scope and result
 

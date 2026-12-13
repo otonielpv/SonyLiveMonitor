@@ -1,6 +1,6 @@
 # Smart Remote 4.30 UI report
 
-Chinese version: [`smartremote-4.30-ui-report_ZH.md`](smartremote-4.30-ui-report_ZH.md)
+Chinese version: [`smartremote-4.30-ui-report_zh.md`](smartremote-4.30-ui-report_zh.md)
 
 This is the compact evidence copy of the original UI/entry-point investigation. The main English report is [`../smartremote-4.30-ui-analysis.md`](../smartremote-4.30-ui-analysis.md).
 

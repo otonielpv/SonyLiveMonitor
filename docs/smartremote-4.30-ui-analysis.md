@@ -1,6 +1,6 @@
 # Smart Remote 4.30 UI / entry-point static analysis
 
-Chinese version: [`smartremote-4.30-ui-analysis_ZH.md`](smartremote-4.30-ui-analysis_ZH.md)
+Chinese version: [`smartremote-4.30-ui-analysis_zh.md`](smartremote-4.30-ui-analysis_zh.md) · [Español](smartremote-4.30-ui-analysis_es.md)
 
 Target: `camera-patches/SmartRemote-a6000-original-v4.30.apk` (unmodified original). The unpacking scripts and pure-Python DEX parser used for this analysis are outside the repository under `analysis_430/ui/`. Manifest: `LAUNCHER=SRCtrl` (`singleInstance`); root state `APP_SRCTRL=SRCtrlRootState` (`Factory$RootStateFactory.init`).
 

@@ -1,4 +1,4 @@
-> English version: [`ap-infrastructure-mode.md`](ap-infrastructure-mode.md)
+> English version: [`ap-infrastructure-mode.md`](ap-infrastructure-mode.md) · [Español](ap-infrastructure-mode_es.md)
 
 # 手机端 AP/基础设施模式（第三方路由器 DHCP）适配
 

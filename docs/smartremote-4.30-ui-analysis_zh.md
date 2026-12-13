@@ -1,4 +1,4 @@
-> English version: [`smartremote-4.30-ui-analysis.md`](smartremote-4.30-ui-analysis.md)
+> English version: [`smartremote-4.30-ui-analysis.md`](smartremote-4.30-ui-analysis.md) · [Español](smartremote-4.30-ui-analysis_es.md)
 
 # Smart Remote 4.30 UI/入口静态分析
 

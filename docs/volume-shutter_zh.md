@@ -1,13 +1,12 @@
-> English version: [`volume-shutter.md`](volume-shutter.md)
+> English version: [`volume-shutter.md`](volume-shutter.md) · Versión en español: [`volume-shutter_es.md`](volume-shutter_es.md)
 
 # 音量键快门（Android）
 
 ## 功能说明
 
-- 在 Android 主界面的设置面板中新增 `App` 分组开关：`Vol shutter`。
-- 默认值：**关闭**（`false`）。
-- 开启后：在实时取景界面按下 **音量加（Volume Up）** 或 **音量减（Volume Down）**，都会执行与屏幕快门按钮相同的拍摄流程。
-- 关闭后：不拦截音量键，系统音量调节行为保持不变。
+- Android 端音量键快门**默认常开**。原 `App` 分组中的 `Vol key` 开关已移除：W/T 变焦是屏幕按钮，硬件音量键在应用内没有其他用途。
+- 在实时取景界面按下 **音量加（Volume Up）** 或 **音量减（Volume Down）**，都会执行与屏幕快门按钮相同的拍摄流程。
+- 旧版本保存过的 `volume_shutter` 偏好会被忽略（`onCreate` 中强制 `volumeShutterEnabled = true`），从旧版升级不会出现快门被关掉的情况。
 
 ## 实际复用的快门调用路径
 
@@ -34,24 +33,19 @@
 
 只有同时满足以下条件才拦截音量键：
 
-- 设置开关已开启；
+- 设置开关已开启（现在恒为开启）；
 - `MainActivity` 处于活动实时取景状态（`active && !openingGallery && !isFinishing`）；
 - 当前焦点不是文本输入框（`currentFocus !is EditText`）；
 - 当前没有受跟踪的模态对话框显示（连接对话框/诊断对话框通过 `showTrackedDialog()` 跟踪）。
 
 不满足条件时，事件交回系统默认处理：
 
-- 开关关闭：保持系统音量行为。
 - 输入框/对话框场景：不抢占音量键。
 - 返回键及其他按键：不拦截。
 
 ## 设置持久化
 
-- 使用现有 `Activity` 私有 `SharedPreferences`（`getPreferences(MODE_PRIVATE)`）持久化。
-- Key：`volume_shutter`（`VolumeShutterSettings.PREF_KEY`）。
-- 默认值：`false`（`VolumeShutterSettings.DEFAULT_ENABLED`）。
-- 读取时机：`MainActivity.onCreate()`。
-- 写入时机：用户在 App 面板切换 `Vol shutter` 时立即 `apply()`。
+- 运行时开关在 `MainActivity.onCreate()` 中强制为 `true`；旧偏好键 `volume_shutter`（`VolumeShutterSettings.PREF_KEY`）仅为 `enabledOrDefault()` 兼容保留，UI 不再读写。
 
 ## iOS 评估结论（Android-only）
 
@@ -67,12 +61,12 @@
 ## 修改文件
 
 - `android/app/src/main/java/com/otoniel/sonylivemonitor/MainActivity.kt`
-  - 新增音量快门设置读取/写入、App 面板开关、`dispatchKeyEvent()` 拦截、对话框跟踪。
+  - 强制开启设置、`dispatchKeyEvent()` 拦截、对话框跟踪；删除 `Vol key` 开关。
 - `android/app/src/main/java/com/otoniel/sonylivemonitor/VolumeShutterController.kt`
-  - 新增设置默认值/Key 常量与纯 Kotlin 按键映射、拦截条件、重复事件抑制逻辑。
+  - 设置默认值（`true`）/Key 常量与纯 Kotlin 按键映射、拦截条件、重复事件抑制逻辑。
 - `android/app/src/test/java/com/otoniel/sonylivemonitor/VolumeShutterControllerTest.kt`
   - 新增 JVM 单元测试。
-- `docs/volume-shutter.md`
+- `docs/volume-shutter.md` / `docs/volume-shutter_es.md` / `docs/volume-shutter_zh.md`
   - 本说明文档。
 
 ## 测试与结果
@@ -90,7 +84,7 @@
 
 ### 新增单元测试覆盖点（已执行）
 
-- 开关默认值为关闭；未配置时使用默认值；已保存值覆盖默认值。
+- 开关默认值为开启；未配置时使用默认值；已保存值覆盖默认值。
 - Volume Up / Volume Down 映射为可触发键；其他按键（如 Back/Enter）不映射。
 - 拦截条件：仅“开关开启 + 实时取景活跃 + 无文本输入焦点 + 无模态对话框”时允许拦截。
 - 重复事件抑制：`repeatCount > 0` 不触发；同一按键按住不重复触发；抬起后可再次触发；`clear()` 可重置状态。

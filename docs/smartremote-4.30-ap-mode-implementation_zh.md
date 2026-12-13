@@ -1,4 +1,4 @@
-> English version: [`smartremote-4.30-ap-mode-implementation.md`](smartremote-4.30-ap-mode-implementation.md)
+> English version: [`smartremote-4.30-ap-mode-implementation.md`](smartremote-4.30-ap-mode-implementation.md) · [Español](smartremote-4.30-ap-mode-implementation_es.md)
 
 # Smart Remote Control 4.30 — STA_KEEP / P2P 双网络模式补丁
 

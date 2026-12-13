@@ -1,6 +1,6 @@
 # Smart Remote 4.30 AP/STA analysis report
 
-Chinese version: [`smartremote-4.30-ap-mode-analysis_ZH.md`](smartremote-4.30-ap-mode-analysis_ZH.md)
+Chinese version: [`smartremote-4.30-ap-mode-analysis_zh.md`](smartremote-4.30-ap-mode-analysis_zh.md) · [Español](smartremote-4.30-ap-mode-analysis_es.md)
 
 > Scope: static analysis only, using local firmware unpack output, two camera APKs, DEX/binary inspection output, and phone-side source. No camera was connected, no firmware was flashed, and no source was modified during the original analysis.
 > Purpose: preserve the conclusions, evidence, and unverified boundaries about whether version 4.30 can keep using a third-party AP (STA/infrastructure network).

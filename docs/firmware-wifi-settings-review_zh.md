@@ -1,4 +1,4 @@
-> English version: [`firmware-wifi-settings-review.md`](firmware-wifi-settings-review.md)
+> English version: [`firmware-wifi-settings-review.md`](firmware-wifi-settings-review.md) · [Español](firmware-wifi-settings-review_es.md)
 
 # a6000 3.21 固件 Wi‑Fi 复核
 

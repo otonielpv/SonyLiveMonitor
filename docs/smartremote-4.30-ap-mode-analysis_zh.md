@@ -1,4 +1,4 @@
-> English version: [`smartremote-4.30-ap-mode-analysis.md`](smartremote-4.30-ap-mode-analysis.md)
+> English version: [`smartremote-4.30-ap-mode-analysis.md`](smartremote-4.30-ap-mode-analysis.md) · [Español](smartremote-4.30-ap-mode-analysis_es.md)
 
 # Smart Remote 4.30 AP/STA 模式分析报告（会话结论汇总）
 

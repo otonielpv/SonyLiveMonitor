@@ -1,13 +1,12 @@
 # Volume-key shutter (Android)
 
-Chinese version: [`volume-shutter_ZH.md`](volume-shutter_ZH.md)
+Chinese version: [`volume-shutter_zh.md`](volume-shutter_zh.md) · Spanish version: [`volume-shutter_es.md`](volume-shutter_es.md)
 
 ## Behavior
 
-- A new `App` section toggle named `Vol shutter` is added to the settings panel of the Android main screen.
-- Default: **off** (`false`).
-- When enabled, pressing **Volume Up** or **Volume Down** while liveview is active runs the same capture flow as the on-screen shutter button.
-- When disabled, volume keys are not intercepted and normal system volume behavior is preserved.
+- Volume-key capture is **always on** on Android. The `Vol key` toggle was removed from the `App` tab: the W/T zoom controls are on-screen buttons, so the hardware volume keys have no other purpose in the app.
+- Pressing **Volume Up** or **Volume Down** while liveview is active runs the same capture flow as the on-screen shutter button.
+- Any previously saved `volume_shutter` preference is ignored (`volumeShutterEnabled = true` in `onCreate`), so installs upgrading from an old build cannot end up with the shutter disabled.
 
 ## Capture path reused
 
@@ -34,24 +33,19 @@ Volume keys and the on-screen shutter therefore share the current `takePicture()
 
 Volume keys are intercepted only when all of the following are true:
 
-- The setting is enabled.
+- The setting is enabled (always true now).
 - `MainActivity` is in an active liveview state (`active && !openingGallery && !isFinishing`).
 - The current focus is not an `EditText`.
 - No tracked modal dialog is showing. Connection and diagnostic dialogs are tracked through `showTrackedDialog()`.
 
 Otherwise the event is returned to the system:
 
-- Setting off: normal system volume behavior.
 - Text input or dialogs: volume keys are not stolen.
 - Back and other keys: never intercepted.
 
 ## Setting persistence
 
-- Stored in the existing activity-private `SharedPreferences` (`getPreferences(MODE_PRIVATE)`).
-- Key: `volume_shutter` (`VolumeShutterSettings.PREF_KEY`).
-- Default: `false` (`VolumeShutterSettings.DEFAULT_ENABLED`).
-- Read in `MainActivity.onCreate()`.
-- Written with `apply()` immediately when the user toggles `Vol shutter`.
+- The runtime flag is forced to `true` in `MainActivity.onCreate()`; the legacy preference key (`volume_shutter`) and `VolumeShutterSettings.PREF_KEY` remain only for `enabledOrDefault()` compatibility and are no longer read or written by the UI.
 
 ## iOS assessment (Android only)
 
@@ -65,12 +59,12 @@ Conclusion: **iOS does not implement volume-key shutter (Android only)**. Public
 ## Files changed
 
 - `android/app/src/main/java/com/otoniel/sonylivemonitor/MainActivity.kt`
-  - Reads/writes the setting, adds the App-panel toggle, adds `dispatchKeyEvent()` interception, and tracks dialogs.
+  - Forces the setting on, adds `dispatchKeyEvent()` interception, and tracks dialogs. The `Vol key` toggle was removed.
 - `android/app/src/main/java/com/otoniel/sonylivemonitor/VolumeShutterController.kt`
-  - Defines the setting key/default and pure Kotlin key mapping, interception conditions, and repeat suppression.
+  - Defines the setting key/default (`true`) and pure Kotlin key mapping, interception conditions, and repeat suppression.
 - `android/app/src/test/java/com/otoniel/sonylivemonitor/VolumeShutterControllerTest.kt`
   - Adds JVM unit tests.
-- `docs/volume-shutter.md` / `docs/volume-shutter_ZH.md`
+- `docs/volume-shutter.md` / `docs/volume-shutter_es.md` / `docs/volume-shutter_zh.md`
   - This documentation.
 
 ## Tests
@@ -93,7 +87,7 @@ Result: `BUILD SUCCESSFUL`; `compileDebugKotlin`, `compileDebugUnitTestKotlin`, 
 
 ### Coverage
 
-- Default is off; an unset preference uses the default; a saved value overrides the default.
+- Default is on; an unset preference uses the default; a saved value overrides the default.
 - Volume Up / Volume Down are trigger keys; other keys such as Back and Enter are not.
 - Interception is allowed only with setting enabled + active liveview + no text input focus + no modal dialog.
 - Repeat suppression: `repeatCount > 0` does not trigger; holding one key does not retrigger; key-up re-enables triggering; `clear()` resets state.

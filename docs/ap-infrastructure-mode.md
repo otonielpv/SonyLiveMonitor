@@ -1,6 +1,6 @@
 # Phone-side AP / infrastructure mode support (third-party router with DHCP)
 
-Chinese version: [`ap-infrastructure-mode_ZH.md`](ap-infrastructure-mode_ZH.md)
+Chinese version: [`ap-infrastructure-mode_zh.md`](ap-infrastructure-mode_zh.md) · [Español](ap-infrastructure-mode_es.md)
 
 ## Problem
 

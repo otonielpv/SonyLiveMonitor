@@ -1,6 +1,6 @@
 # a6000 3.21 firmware Wi-Fi review
 
-Chinese version: [`firmware-wifi-settings-review_ZH.md`](firmware-wifi-settings-review_ZH.md)
+Chinese version: [`firmware-wifi-settings-review_zh.md`](firmware-wifi-settings-review_zh.md) · [Español](firmware-wifi-settings-review_es.md)
 
 Firmware evidence root used for this review:
 
