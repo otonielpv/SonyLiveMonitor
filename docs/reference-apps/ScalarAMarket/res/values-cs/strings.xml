@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="STRID_AMC_STR_00898">Nabídka</string>
+    <string name="STRID_AMC_STR_00943">Nastavení</string>
+    <string name="STRID_AMC_STR_01924">Nedostatečné napájení.</string>
+    <string name="STRID_AMC_STR_02116">Nastavte oblast/datum/čas.</string>
+    <string name="STRID_AMC_STR_04079">Vlastní nastavení kláves</string>
+    <string name="STRID_AMC_STR_06084">Připojuji...</string>
+    <string name="STRID_AMC_STR_06155">Ver. %s</string>
+    <string name="STRID_AMC_STR_06199">Registrován.</string>
+    <string name="STRID_AMC_STR_06827">－</string>
+    <string name="STRID_AMC_STR_06932">Zavřít</string>
+    <string name="STRID_APPMANAGER_ACCOUNT">Informace o účtu</string>
+    <string name="STRID_APPMANAGER_DESC_ACCOUNT">"Je zaregistrovaná následující
+informace o účtu.
+Můžete ji vymazat pomocí kroků
+Nabídka-\"Nastavení\"-\"Inicializovat\"."</string>
+    <string name="STRID_APPMANAGER_DESC_NO_ACCOUNT">Informace o účtu není zaregistrovaná.</string>
+    <string name="STRID_APPMANAGER_MAN_DEL">Správa a odstranění</string>
+    <string name="STRID_APPMANAGER_NAME">"Správa
+aplikace"</string>
+    <string name="STRID_APPMANAGER_OPEN_STORAGE" formatted="false">Dostupný prostor: %s%s</string>
+    <string name="STRID_APPMANAGER_REORDER">Seřadit</string>
+    <string name="STRID_APPMANAGER_SHOW_ACCOUNT">Zobrazit informace o účtu</string>
+    <string name="STRID_APPMANAGER_TITLE">Správa aplikace</string>
+    <string name="STRID_CAU_AP_CANNOT_FIND">Přístupový bod nelze nalézt.</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WEP_FAILED_MANUAL">"Autentizace pomocí WEP není
+možná.
+Heslo není správné nebo není
+správné nastavení IP adresy."</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WPA_FAILED">"Autentizace pomocí WPA/WPA2 není
+možná.
+Zadejte prosím znovu heslo."</string>
+    <string name="STRID_CAU_AP_NO_RESPONSE">Žádná odpověď od přístupového bodu.</string>
+    <string name="STRID_CMN_CANCEL">Zrušit</string>
+    <string name="STRID_CMN_CONNECTED_DSLR">Připojeno.</string>
+    <string name="STRID_CMN_MSG_CANCEL">Zrušit?</string>
+    <string name="STRID_CMN_NOSECURITY">Žádné</string>
+    <string name="STRID_CMN_OK_ALL">OK</string>
+    <string name="STRID_CMN_REGISTERING">Registruji...</string>
+    <string name="STRID_CMN_SEARCHING">Vyhledávání...</string>
+    <string name="STRID_CMN_SSID">SSID</string>
+    <string name="STRID_CMN_WEP">WEP</string>
+    <string name="STRID_CMN_WPA">WPA</string>
+    <string name="STRID_DISCLAIMER_ADD">"Přidejte si do zařízení funkce,
+které se vám líbí."</string>
+    <string name="STRID_DISCLAIMER_COUNTRY">Dostupnost služby</string>
+    <string name="STRID_DISCLAIMER_ENVOLVE">"Služba stažení aplikace, která rozšíří
+funkce vašeho zařízení."</string>
+    <string name="STRID_DISCLAIMER_GOTO">Přejít na</string>
+    <string name="STRID_DISCLAIMER_INTRODUCTION">Představení služby</string>
+    <string name="STRID_DISCLAIMER_TEXT_1">"Služba není distribuována
+v zemích/oblastech, které nejsou
+uvedeny v části \"Dostupnost služby\"."</string>
+    <string name="STRID_DISCLAIMER_TEXT_2">"Služba není distribuována
+v zemích/oblastech, které nejsou
+uvedeny v části \"Service Availability\"."</string>
+    <string name="STRID_DISCLAIMER_TITLE_1">Představení</string>
+    <string name="STRID_DISCLAIMER_TITLE_2">Představení</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE">Režim letadlo</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE_CAM">Režim letadlo</string>
+    <string name="STRID_FUNC_AP_SETTINGS">Nastav. příst. bodu</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_REGIST">Ruční registrace</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING">Ruční nastavení</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING_GUIDE">Nastaví přístupový bod ručně.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_SECURITY">Zabezpečení</string>
+    <string name="STRID_FUNC_AP_SETTINGS_WPS_PIN_MSG">"Do 2 minut zadejte do připojovaného
+zařízení kód PIN."</string>
+    <string name="STRID_FUNC_AP_SETTING_MSG">Nastaví příst. bod, k němuž se má zař. připojit.</string>
+    <string name="STRID_FUNC_AP_WPSPIN">WPS PIN</string>
+    <string name="STRID_FUNC_CUSTOMKEYSETTING_SET_SELECT_APP">Zvolit aplikaci</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_I">Aplikace</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_TITLE">Aplikace</string>
+    <string name="STRID_FUNC_EZREMOTE">Chytré dálk. ovládání</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_EXCEED_NUM_WINDOW">"Není možné otevřít nové okno,
+protože počet otevřených oken
+dosáhl limitu."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_SSL_ERROR">"Bylo zrušeno připojení
+k nedůvěryhodné stránce."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_TIMEOUT">"Čas pro Javascript vypršel.
+Proces byl zrušen."</string>
+    <string name="STRID_FUNC_HOTSPOT_GUIDE">Provede proces autentizace pro hotspot (přístupový bod veřejné bezdrátové sítě LAN).</string>
+    <string name="STRID_FUNC_HOTSPOT_HOTSPOT">Hotspot</string>
+    <string name="STRID_FUNC_INPUT_PASSWORD_MSG">Zadejte heslo.</string>
+    <string name="STRID_FUNC_ONETOUCH_NFC_SHOOTING">Jed. dotykem(NFC)</string>
+    <string name="STRID_FUNC_SETTINGRESETUNIT">Reset nastavení</string>
+    <string name="STRID_FUNC_SETTINGRESET_SET_INITIALIZE">Inicializovat</string>
+    <string name="STRID_FUNC_SRPLUS">Chytré dálk. ovládání+</string>
+    <string name="STRID_FUNC_VIEWONTV_MSG_APCONNECT_1">Vyhledávání přístupového bodu.</string>
+    <string name="STRID_FUNC_WPS_PUSH">Stisk WPS</string>
+    <string name="STRID_FUNC_WPS_PUSH_GUIDE_DSLR">Stisknutím tlačítka WPS přístupového bodu zaregistruje přístupový bod.</string>
+    <string name="STRID_FUNC_WPS_PUSH_MSG_DSLR">"Do 2 minut stiskněte tlačítko
+WPS přístupového bodu."</string>
+    <string name="STRID_INFO_PIN_CODE">Kód PIN</string>
+    <string name="STRID_INSTALLER_INSTALL">Instalace</string>
+    <string name="STRID_INSTALLER_INSTALLING">"Probíhá instalace...
+Fotoaparát nevypínejte."</string>
+    <string name="STRID_INSTALLER_INSTALL_PREP">Příprava instalace...</string>
+    <string name="STRID_INSTALLER_UNINSTALL">Odinstalace</string>
+    <string name="STRID_INSTALLER_UNINSTALLING">"Probíhá odinstalace...
+Fotoaparát nevypínejte."</string>
+    <string name="STRID_INSTALLER_UNINSTALL_CONFIRM">Chcete odinstalovat tuto aplikaci?</string>
+    <string name="STRID_INSTALLER_UNINSTALL_DONE">Odinstalace byla dokončena.</string>
+    <string name="STRID_INSTALLER_UNINSTALL_FAILED">Odinstalace se nezdařila.</string>
+    <string name="STRID_KEYBOARD_NAME">Anglická klávesnice</string>
+    <string name="STRID_LAUNCHER_APP_FAIL_LAUNCH">"Načítání se nezdařilo.
+Zopakujte prosím instalaci."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND">"Aplikace není nastavena, nebo byla
+odinstalována.
+Zkontrolujte prosím \"Vlastní nast.
+kláves\"."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Aplikace byla odinstalována.
+Zkontrolujte prosím nastavení
+funkce \"Jed. dotykem(NFC)\"."</string>
+    <string name="STRID_LAUNCHER_APP_SORT1">Zvolte aplikaci, kterou chcete řadit.</string>
+    <string name="STRID_LAUNCHER_APP_SORT2">Zadejte pro aplikaci pozici řazení.</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_BOTH_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Tato funkce je momentálně vypnuta.
+Nainstalujte \"Chytré dálk. ovládání\"
+nebo \"Chytré dálk. ovládání+\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Tato funkce je momentálně vypnuta.
+Nainstalujte \"Chytré dálk. ovládání\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_PLUS_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Tato funkce je momentálně vypnuta.
+Nainstalujte \"Chytré dálk. ovládání+\""</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_NETWORK">Připojení k serveru se nezdařilo. Zkontrolujte \"Síťová nastavení\".</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_RELOAD">Připojení k serveru se nezdařilo. Chvilku počkejte, potom znovu nahrajte.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION">Připojení selhalo.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION_DESCR">"Nebyl nalezen přístupový bod,
+ke kterému by se bylo možné připojit.
+Proveďte prosím \"Síťová nastavení\"."</string>
+    <string name="STRID_MSG_GUIDE_OK">OK</string>
+    <string name="STRID_SCALARA_DLSYS_AIRPLAIN_MODE_ERROR">"Nepodařilo se načíst aplikaci,
+protože je nastaven režim letadlo."</string>
+    <string name="STRID_SCALARA_DLSYS_BATTERY_PREHEAT_ERROR">"Akci nelze provést, dokud neklesne
+teplota baterie."</string>
+    <string name="STRID_SCALARA_DLSYS_DOWNLOADING">Stahování...</string>
+    <string name="STRID_SCALARA_RELOAD">Nahrát znovu</string>
+    <string name="STRID_SCALAR_PREIN_CANCEL_DOWNLOADING">Zrušit stahování?</string>
+    <string name="STRID_SCALAR_PREIN_DATE_ERROR">Nastavte správnou oblast/datum/čas.</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CLOSE">Ukončit</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CONFIRM">OK</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_CLOSE">"Vymazat  Ukončit"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_RETURN">"Vymazat  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK">"Vybrat  Zadat"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_CLOSE">"Vybrat  Zadat  Ukončit"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_RETURN">"Vybrat  Zadat  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK">Zadat</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_CLOSE">"Zadat  Ukončit"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_RETURN">"Zadat  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE">"Volba  Ukončit"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE_2">"Volba  Ukončit"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN"></string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN_DELETE">"  Vymazat"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK">"Vybrat  Zadat"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_CLOSE">"Vybrat  Zadat  Ukončit"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE">"Vybrat  Zadat  Volba  Ukončit"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE_2">"Vybrat  Zadat  Volba  Ukončit"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN">"Vybrat  Zadat  Volba  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN_2">"Vybrat  Zadat  Volba  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_RETURN">"Vybrat  Zadat  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK">"Vybrat  Zadat"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_CLOSE">"Vybrat  Zadat  Ukončit"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_RETURN">"Vybrat  Zadat  "</string>
+    <string name="STRID_SCALAR_PREIN_MSG_CANCEL">Zrušit?</string>
+    <string name="STRID_SCALAR_PREIN_SERVER_CERT_ERROR">"Připojení k serveru se nezdařilo.
+Nastavte správnou oblast/datum/čas
+a zkontrolujte \"Síťová nastavení\"."</string>
+    <string name="STRID_STRID_APPMANAGER_DESC_ACCOUNT_FULL">"Je zaregistrovaná následující
+informace o účtu.
+Můžete ji vymazat pomocí kroků
+Nabídka-\"Nastavení\"-\"Reset nastavení\"
+-\"Inicializovat\"."</string>
+    <string name="STRID_STRID_MARKET_APP_TITLE">PlayMemories Camera Apps</string>
+    <string name="STRID_STRID_MARKET_NAME">"PlayMemories
+Camera Apps"</string>
+    <string name="STRID_TAB_NETWORK_SETTINGS">Síťová nastavení</string>
+    <string name="STRID_USBDLAPP_TITLE">Stažení aplikace</string>
+    <string name="STRID_USBDLAPP_USB_CONNECTING_MSG">"Připojování pomocí USB...
+Chcete-li změnit režim připojení USB,
+odpojte kabel USB od počítače,
+potom ho znovu připojte."</string>
+    <string name="STRID_U_FUNC_CUSTOM_SETTING">Vlastní nast. kláves</string>
+</resources>

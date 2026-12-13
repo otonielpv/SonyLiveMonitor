@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="STRID_AMC_STR_00898">メニュー</string>
+    <string name="STRID_AMC_STR_00943">セットアップ</string>
+    <string name="STRID_AMC_STR_01924">電池が少ないので実行できません</string>
+    <string name="STRID_AMC_STR_02116">エリア/日付/時刻を設定してください</string>
+    <string name="STRID_AMC_STR_04079">カスタムキー設定</string>
+    <string name="STRID_AMC_STR_06084">接続中</string>
+    <string name="STRID_AMC_STR_06155">Ver. %s</string>
+    <string name="STRID_AMC_STR_06199">登録しました</string>
+    <string name="STRID_AMC_STR_06827">－</string>
+    <string name="STRID_AMC_STR_06932">閉じる</string>
+    <string name="STRID_APPMANAGER_ACCOUNT">アカウント情報</string>
+    <string name="STRID_APPMANAGER_DESC_ACCOUNT">"下記のアカウント情報が
+登録されています
+メニューから「セットアップ」→
+「初期化」で消去できます"</string>
+    <string name="STRID_APPMANAGER_DESC_NO_ACCOUNT">アカウント情報が登録されていません</string>
+    <string name="STRID_APPMANAGER_MAN_DEL">管理と削除</string>
+    <string name="STRID_APPMANAGER_NAME">"アプリケーション
+管理"</string>
+    <string name="STRID_APPMANAGER_OPEN_STORAGE" formatted="false">空き容量: %s%s</string>
+    <string name="STRID_APPMANAGER_REORDER">並べ替え</string>
+    <string name="STRID_APPMANAGER_SHOW_ACCOUNT">アカウント情報表示</string>
+    <string name="STRID_APPMANAGER_TITLE">アプリケーション管理</string>
+    <string name="STRID_CAU_AP_CANNOT_FIND">アクセスポイントが見つかりません</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WEP_FAILED_MANUAL">"WEP認証できません
+パスワードが間違っているか、もしくは
+IPアドレス設定が間違っています"</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WPA_FAILED">"WPA/WPA2認証できません
+パスワードを入力しなおしてください"</string>
+    <string name="STRID_CAU_AP_NO_RESPONSE">アクセスポイントからの応答がありません</string>
+    <string name="STRID_CMN_CANCEL">キャンセル</string>
+    <string name="STRID_CMN_CONNECTED_DSLR">接続しました</string>
+    <string name="STRID_CMN_MSG_CANCEL">中止しますか？</string>
+    <string name="STRID_CMN_NOSECURITY">なし</string>
+    <string name="STRID_CMN_OK_ALL">OK</string>
+    <string name="STRID_CMN_REGISTERING">登録中</string>
+    <string name="STRID_CMN_SEARCHING">検索中</string>
+    <string name="STRID_CMN_SSID">SSID</string>
+    <string name="STRID_CMN_WEP">WEP</string>
+    <string name="STRID_CMN_WPA">WPA</string>
+    <string name="STRID_DISCLAIMER_ADD">"お好みの機能をあなたのカメラに
+追加できます"</string>
+    <string name="STRID_DISCLAIMER_COUNTRY">サービス展開国</string>
+    <string name="STRID_DISCLAIMER_ENVOLVE">"あなたのカメラが進化する
+アプリケーション
+ダウンロードサービス"</string>
+    <string name="STRID_DISCLAIMER_GOTO">いますぐアクセス</string>
+    <string name="STRID_DISCLAIMER_INTRODUCTION">サービス紹介</string>
+    <string name="STRID_DISCLAIMER_TEXT_1">"“サービス展開国”で
+表示されない国/地域では、
+サービス提供
+されておりません"</string>
+    <string name="STRID_DISCLAIMER_TEXT_2">"“サービス展開国”で
+表示されない国/地域では、
+サービス提供
+されておりません"</string>
+    <string name="STRID_DISCLAIMER_TITLE_1">サービス紹介</string>
+    <string name="STRID_DISCLAIMER_TITLE_2">サービス紹介</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE">飛行機モード</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE_CAM">飛行機モード</string>
+    <string name="STRID_FUNC_AP_SETTINGS">ｱｸｾｽﾎﾟｲﾝﾄ手動登録</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_REGIST">手動登録</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING">手動設定</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING_GUIDE">アクセスポイントを手動で設定します</string>
+    <string name="STRID_FUNC_AP_SETTINGS_SECURITY">セキュリティ方式</string>
+    <string name="STRID_FUNC_AP_SETTINGS_WPS_PIN_MSG">"2分以内に、PINコードを相手機器に入
+力してください"</string>
+    <string name="STRID_FUNC_AP_SETTING_MSG">接続するアクセスポイントを設定します</string>
+    <string name="STRID_FUNC_AP_WPSPIN">WPS PIN方式</string>
+    <string name="STRID_FUNC_CUSTOMKEYSETTING_SET_SELECT_APP">アプリ選択</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_I">"アプリ
+ケーション"</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_TITLE">アプリケーション</string>
+    <string name="STRID_FUNC_EZREMOTE">スマートリモコン</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_EXCEED_NUM_WINDOW">"既にウィンドウの数が最大なので
+新しいウィンドウを開けません"</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_SSL_ERROR">"信頼できないサイトへの接続を
+中断しました"</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_TIMEOUT">"Javascriptの実行タイムアウトが
+発生しました
+処理を中断しました"</string>
+    <string name="STRID_FUNC_HOTSPOT_GUIDE">ホットスポット（公衆無線LAN）の認証を行います</string>
+    <string name="STRID_FUNC_HOTSPOT_HOTSPOT">ホットスポット</string>
+    <string name="STRID_FUNC_INPUT_PASSWORD_MSG">パスワードを入力してください</string>
+    <string name="STRID_FUNC_ONETOUCH_NFC_SHOOTING">ワンタッチ(NFC)</string>
+    <string name="STRID_FUNC_SETTINGRESETUNIT">設定リセット</string>
+    <string name="STRID_FUNC_SETTINGRESET_SET_INITIALIZE">初期化</string>
+    <string name="STRID_FUNC_SRPLUS">スマートリモコン＋</string>
+    <string name="STRID_FUNC_VIEWONTV_MSG_APCONNECT_1">アクセスポイントを検索中</string>
+    <string name="STRID_FUNC_WPS_PUSH">ｱｸｾｽﾎﾟｲﾝﾄ簡単登録</string>
+    <string name="STRID_FUNC_WPS_PUSH_GUIDE_DSLR">アクセスポイントのWPSプッシュボタンを押すことでアクセスポイントを登録します</string>
+    <string name="STRID_FUNC_WPS_PUSH_MSG_DSLR">"2分以内に、アクセスポイントのWPSボタ
+ンを押してください"</string>
+    <string name="STRID_INFO_PIN_CODE">PINコード</string>
+    <string name="STRID_INSTALLER_INSTALL">インストール</string>
+    <string name="STRID_INSTALLER_INSTALLING">"インストール中
+電源を切らないでください"</string>
+    <string name="STRID_INSTALLER_INSTALL_PREP">インストール準備中</string>
+    <string name="STRID_INSTALLER_UNINSTALL">アンインストール</string>
+    <string name="STRID_INSTALLER_UNINSTALLING">"アンインストール中
+電源を切らないでください"</string>
+    <string name="STRID_INSTALLER_UNINSTALL_CONFIRM">"このアプリケーションを
+アンインストールしますか？"</string>
+    <string name="STRID_INSTALLER_UNINSTALL_DONE">アンインストールが完了しました</string>
+    <string name="STRID_INSTALLER_UNINSTALL_FAILED">アンインストールできませんでした</string>
+    <string name="STRID_KEYBOARD_NAME">英数キーボード</string>
+    <string name="STRID_LAUNCHER_APP_FAIL_LAUNCH">"起動に失敗しました
+再インストールしてください"</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND">"アプリケーションが未設定か
+アンインストールされています
+「カスタムキー設定」を
+確認してください"</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"アプリケーションが
+アンインストールされています
+「ワンタッチ(NFC)」の設定を
+確認してください"</string>
+    <string name="STRID_LAUNCHER_APP_SORT1">並べ替えたいアプリを選択してください</string>
+    <string name="STRID_LAUNCHER_APP_SORT2">アプリの移動位置を指定してください</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_BOTH_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"現在この機能は無効です
+「スマートリモコン」か
+「スマートリモコン+」
+をインストールしてください"</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"現在この機能は無効です
+「スマートリモコン」を
+インストールしてください"</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_PLUS_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"現在この機能は無効です
+「スマートリモコン+」を
+インストールしてください"</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_NETWORK">サーバーに接続できませんでした。「ネットワーク設定」を確認してください</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_RELOAD">サーバーに接続できませんでした。しばらくたってから、再読み込みしてください</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION">接続に失敗しました</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION_DESCR">"接続が可能なアクセスポイントが
+見つかりません
+「ネットワーク設定」を行ってください"</string>
+    <string name="STRID_MSG_GUIDE_OK">決定</string>
+    <string name="STRID_SCALARA_DLSYS_AIRPLAIN_MODE_ERROR">"飛行機モードのため
+アプリケーションを
+起動できません"</string>
+    <string name="STRID_SCALARA_DLSYS_BATTERY_PREHEAT_ERROR">電池の温度が下がるまで実行できません</string>
+    <string name="STRID_SCALARA_DLSYS_DOWNLOADING">ダウンロード中</string>
+    <string name="STRID_SCALARA_RELOAD">再読み込み</string>
+    <string name="STRID_SCALAR_PREIN_CANCEL_DOWNLOADING">ダウンロードを中止しますか？</string>
+    <string name="STRID_SCALAR_PREIN_DATE_ERROR">エリア/日付/時刻を正しく設定してください</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CLOSE">終了</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CONFIRM">確認</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_CLOSE">"削除  終了"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_RETURN">"削除  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK">"選択  決定"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_CLOSE">"選択  決定  終了"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_RETURN">"選択  決定  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK">決定</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_CLOSE">"決定  終了"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_RETURN">"決定  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE">"オプション  終了"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE_2">"オプション  終了"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN"></string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN_DELETE">"  削除"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK">"選択  決定"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_CLOSE">"選択  決定  終了"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE">"選択  決定  オプション  終了"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE_2">"選択  決定  オプション  終了"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN">"選択  決定  オプション  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN_2">"選択  決定  オプション  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_RETURN">"選択  決定  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK">"選択  決定"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_CLOSE">"選択  決定  終了"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_RETURN">"選択  決定  "</string>
+    <string name="STRID_SCALAR_PREIN_MSG_CANCEL">中止しますか？</string>
+    <string name="STRID_SCALAR_PREIN_SERVER_CERT_ERROR">"サーバーに接続できませんでした
+エリア/日付/時刻を正しく設定し
+「ネットワーク設定」
+を確認してください"</string>
+    <string name="STRID_STRID_APPMANAGER_DESC_ACCOUNT_FULL">"下記のアカウント情報が
+登録されています
+メニューから「セットアップ」→
+「設定リセット」→「初期化」
+で消去できます"</string>
+    <string name="STRID_STRID_MARKET_APP_TITLE">PlayMemories Camera Apps</string>
+    <string name="STRID_STRID_MARKET_NAME">"PlayMemories
+Camera Apps"</string>
+    <string name="STRID_TAB_NETWORK_SETTINGS">ネットワーク設定</string>
+    <string name="STRID_USBDLAPP_TITLE">アプリケーションダウンロード</string>
+    <string name="STRID_USBDLAPP_USB_CONNECTING_MSG">"USB接続中
+USB接続モードを変更するには
+パソコンからUSBケーブルを抜いて
+再び接続し直してください"</string>
+    <string name="STRID_U_FUNC_CUSTOM_SETTING">カスタムキー設定</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animation-list android:oneshot="false"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:duration="200" android:drawable="@drawable/s_16_dd_parts_169_scalar_prin_processing1" />
+    <item android:duration="200" android:drawable="@drawable/s_16_dd_parts_169_scalar_prin_processing2" />
+    <item android:duration="200" android:drawable="@drawable/s_16_dd_parts_169_scalar_prin_processing3" />
+    <item android:duration="200" android:drawable="@drawable/s_16_dd_parts_169_scalar_prin_processing4" />
+    <item android:duration="200" android:drawable="@drawable/s_16_dd_parts_169_scalar_prin_processing5" />
+    <item android:duration="200" android:drawable="@drawable/s_16_dd_parts_169_scalar_prin_processing6" />
+    <item android:duration="200" android:drawable="@drawable/s_16_dd_parts_169_scalar_prin_processing7" />
+    <item android:duration="200" android:drawable="@drawable/s_16_dd_parts_169_scalar_prin_processing8" />
+</animation-list>

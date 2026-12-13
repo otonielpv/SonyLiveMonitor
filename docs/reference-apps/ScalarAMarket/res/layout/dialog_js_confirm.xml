@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:background="@drawable/s_16_dd_parts_scalar_prin_dialog_b_base" android:padding="0.0px" android:layout_width="600.0px" android:layout_height="428.0px" android:layout_marginLeft="20.0px" android:layout_marginTop="0.0px">
+        <TextView android:textSize="36.0px" android:gravity="center" android:id="@id/dialog_message" android:layout_width="484.0px" android:layout_height="224.0px" android:layout_marginLeft="58.0px" android:layout_marginTop="28.0px" android:lineSpacingExtra="20.0px" style="@style/BrowserText" />
+        <Button android:textSize="36.0px" android:textColor="#ffdddddd" android:gravity="center" android:id="@id/dialog_button_ok" android:background="@drawable/cmn_button_68" android:padding="0.0px" android:focusableInTouchMode="true" android:layout_width="258.0px" android:layout_height="74.0px" android:layout_marginLeft="171.0px" android:layout_marginTop="252.0px" android:text="@string/STRID_CMN_OK_ALL" style="@style/BrowserText" />
+        <Button android:textSize="36.0px" android:textColor="#ffdddddd" android:gravity="center" android:id="@id/dialog_button_cancel" android:background="@drawable/cmn_button_68" android:padding="0.0px" android:focusableInTouchMode="true" android:layout_width="258.0px" android:layout_height="74.0px" android:layout_marginLeft="171.0px" android:layout_marginTop="326.0px" android:text="@string/STRID_CMN_CANCEL" style="@style/BrowserText" />
+    </RelativeLayout>
+    <include android:id="@id/footer" layout="@layout/parts_footer" />
+</RelativeLayout>

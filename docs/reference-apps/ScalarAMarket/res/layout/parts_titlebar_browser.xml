@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@drawable/s_16_dd_parts_scalar_prin_header_background_webview" android:layout_width="640.0px" android:layout_height="66.0px"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="32.0px" android:gravity="center_vertical" android:id="@id/title_text" android:layout_width="496.0px" android:layout_height="40.0px" android:layout_marginLeft="15.0px" android:layout_marginTop="13.0px" android:singleLine="true" style="@style/BrowserText" />
+    <ImageView android:id="@id/battery_icon" android:layout_width="37.0px" android:layout_height="32.0px" android:layout_marginLeft="602.0px" android:layout_marginTop="17.0px" android:src="@drawable/icon_battery" />
+    <ImageView android:id="@id/wifi_icon" android:layout_width="48.0px" android:layout_height="32.0px" android:layout_marginLeft="552.0px" android:layout_marginTop="17.0px" android:src="@drawable/s_16_dd_parts_169_scalar_prin_wifi_header" />
+    <ImageView android:id="@id/wifi_status_icon" android:layout_width="24.0px" android:layout_height="32.0px" android:layout_marginLeft="526.0px" android:layout_marginTop="17.0px" android:src="@drawable/icon_wifi" />
+</RelativeLayout>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@drawable/background" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include android:id="@id/titlebar" layout="@layout/parts_titlebar_error" />
+    <ImageView android:id="@id/icon" android:layout_width="78.0px" android:layout_height="104.0px" android:layout_marginLeft="281.0px" android:layout_marginTop="78.0px" android:src="@drawable/s_16_dd_parts_scalar_prin_caution_exclamation_l" />
+    <TextView android:gravity="center" android:id="@id/text" android:layout_width="522.0px" android:layout_height="180.0px" android:layout_marginLeft="59.0px" android:layout_marginTop="192.0px" android:text="@string/STRID_SCALARA_DLSYS_AIRPLAIN_MODE_ERROR" style="@android:style/Widget.Holo.ImageButton" />
+    <Button android:textColor="#ffdddddd" android:gravity="center" android:id="@id/button_ok" android:background="@drawable/cmn_button_68" android:padding="0.0px" android:focusableInTouchMode="true" android:layout_width="258.0px" android:layout_height="82.0px" android:layout_marginTop="387.0px" android:text="@string/STRID_CMN_OK_ALL" android:maxLines="1" android:layout_centerHorizontal="true" style="@android:style/Widget.Holo.Button.Small" />
+</RelativeLayout>

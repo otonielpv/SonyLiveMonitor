@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="STRID_AMC_STR_00898">Menü</string>
+    <string name="STRID_AMC_STR_00943">Einstellung</string>
+    <string name="STRID_AMC_STR_01924">Energiestand niedrig.</string>
+    <string name="STRID_AMC_STR_02116">Gebiet/Datum/Zeit einstellen.</string>
+    <string name="STRID_AMC_STR_04079">Key-Benutzereinstellungen</string>
+    <string name="STRID_AMC_STR_06084">Verbindet...</string>
+    <string name="STRID_AMC_STR_06155">Ver. %s</string>
+    <string name="STRID_AMC_STR_06199">Registriert.</string>
+    <string name="STRID_AMC_STR_06827">－</string>
+    <string name="STRID_AMC_STR_06932">Schließen</string>
+    <string name="STRID_APPMANAGER_ACCOUNT">Kontoinformationen</string>
+    <string name="STRID_APPMANAGER_DESC_ACCOUNT">"Die folgenden Kontoinformationen sind
+registriert. Diese können wie folgt
+gelöscht werden:
+Menü-\"Einstellung\"-\"Initialisieren\"."</string>
+    <string name="STRID_APPMANAGER_DESC_NO_ACCOUNT">"Die Kontoinformationen sind nicht
+registriert."</string>
+    <string name="STRID_APPMANAGER_MAN_DEL">Verwalten und entfernen</string>
+    <string name="STRID_APPMANAGER_NAME">"Applikations-
+management"</string>
+    <string name="STRID_APPMANAGER_OPEN_STORAGE" formatted="false">Verfügbarer Speicher: %s%s</string>
+    <string name="STRID_APPMANAGER_REORDER">Sortieren</string>
+    <string name="STRID_APPMANAGER_SHOW_ACCOUNT">Kontoinformat. anzeigen</string>
+    <string name="STRID_APPMANAGER_TITLE">Applikationsmanagement</string>
+    <string name="STRID_CAU_AP_CANNOT_FIND">"Zugriffspunkt konnte nicht gefunden
+werden."</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WEP_FAILED_MANUAL">"Authentifizierung mit WEP nicht
+möglich. Das Passwort ist falsch oder
+die IP-Adresseneinstellung ist falsch."</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WPA_FAILED">"Authentifizierung mit WPA/WPA2
+nicht möglich.
+Bitte das Passwort
+erneut eingeben."</string>
+    <string name="STRID_CAU_AP_NO_RESPONSE">Keine Antwort vom Zugriffspunkt.</string>
+    <string name="STRID_CMN_CANCEL">Abbrechen</string>
+    <string name="STRID_CMN_CONNECTED_DSLR">Verbunden.</string>
+    <string name="STRID_CMN_MSG_CANCEL">Abbrechen?</string>
+    <string name="STRID_CMN_NOSECURITY">Keine</string>
+    <string name="STRID_CMN_OK_ALL">OK</string>
+    <string name="STRID_CMN_REGISTERING">Registriert...</string>
+    <string name="STRID_CMN_SEARCHING">Sucht...</string>
+    <string name="STRID_CMN_SSID">SSID</string>
+    <string name="STRID_CMN_WEP">WEP</string>
+    <string name="STRID_CMN_WPA">WPA</string>
+    <string name="STRID_DISCLAIMER_ADD">"Ihrem Gerät neue gewünschte
+Funktionen hinzufügen."</string>
+    <string name="STRID_DISCLAIMER_COUNTRY">Service-Verfügbarkeit</string>
+    <string name="STRID_DISCLAIMER_ENVOLVE">"Applikationsdownload-Service,
+welches Ihr Gerät weiterentwickelt."</string>
+    <string name="STRID_DISCLAIMER_GOTO">Gehe zu</string>
+    <string name="STRID_DISCLAIMER_INTRODUCTION">Service-Einführung</string>
+    <string name="STRID_DISCLAIMER_TEXT_1">"Service wird nicht in Ländern/
+Regionen außer den unter
+\"Service-Verfügbarkeit\" angezeigten
+vertrieben."</string>
+    <string name="STRID_DISCLAIMER_TEXT_2">"Service wird nicht in Ländern/
+Regionen außer den unter
+\"Service Availability\" angezeigten
+vertrieben."</string>
+    <string name="STRID_DISCLAIMER_TITLE_1">Einführung</string>
+    <string name="STRID_DISCLAIMER_TITLE_2">Einführung</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE">Flugzeug-Modus</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE_CAM">Flugzeug-Modus</string>
+    <string name="STRID_FUNC_AP_SETTINGS">Zugriffspkt.-Einstlg.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_REGIST">Manuelle Registrierung</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING">Manuelle Einstellung</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING_GUIDE">Zugriffspunkt manuell zurücksetzen.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_SECURITY">Sicherheit</string>
+    <string name="STRID_FUNC_AP_SETTINGS_WPS_PIN_MSG">"PIN-Code in das Verbindungsgerät
+innerhalb von 2 Minuten eingeben."</string>
+    <string name="STRID_FUNC_AP_SETTING_MSG">Den zu verbindenden Zugriffspkt. einstellen.</string>
+    <string name="STRID_FUNC_AP_WPSPIN">WPS PIN</string>
+    <string name="STRID_FUNC_CUSTOMKEYSETTING_SET_SELECT_APP">Applikation auswählen</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_I">Applikation</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_TITLE">Applikation</string>
+    <string name="STRID_FUNC_EZREMOTE">Smart-Fernbedienung</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_EXCEED_NUM_WINDOW">"Ein neues Fenster kann nicht geöffnet
+werden, da die Anzahl der geöffneten
+Fenster das Limit erreicht hat."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_SSL_ERROR">"Verbindung zu der nicht
+vertrauenswürdigen Seite wurde
+abgebrochen."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_TIMEOUT">"Javascript-Unterbrechung aufgetreten.
+Vorgang wurde abgebrochen."</string>
+    <string name="STRID_FUNC_HOTSPOT_GUIDE">Authentifizierungsvorgang für Hotspot (öffentlicher drahtloser LAN-Zugriffspunkt).</string>
+    <string name="STRID_FUNC_HOTSPOT_HOTSPOT">Hotspot</string>
+    <string name="STRID_FUNC_INPUT_PASSWORD_MSG">Passwort eingeben.</string>
+    <string name="STRID_FUNC_ONETOUCH_NFC_SHOOTING">One-Touch(NFC)</string>
+    <string name="STRID_FUNC_SETTINGRESETUNIT">Einstlg zurücksetzen</string>
+    <string name="STRID_FUNC_SETTINGRESET_SET_INITIALIZE">Initialisieren</string>
+    <string name="STRID_FUNC_SRPLUS">Smart-Fernbedienung+</string>
+    <string name="STRID_FUNC_VIEWONTV_MSG_APCONNECT_1">Sucht nach einem Zugriffspunkt.</string>
+    <string name="STRID_FUNC_WPS_PUSH">WPS-Tastendruck</string>
+    <string name="STRID_FUNC_WPS_PUSH_GUIDE_DSLR">Zugriffspunkt durch Drücken der WPS-Drucktaste des Zugriffspunkts registrieren.</string>
+    <string name="STRID_FUNC_WPS_PUSH_MSG_DSLR">"Die WPS-Taste des Zugriffspunkts
+innerhalb von 2 Minuten drücken."</string>
+    <string name="STRID_INFO_PIN_CODE">PIN-Code</string>
+    <string name="STRID_INSTALLER_INSTALL">Installieren</string>
+    <string name="STRID_INSTALLER_INSTALLING">"Installiert...
+Bitte nicht ausschalten."</string>
+    <string name="STRID_INSTALLER_INSTALL_PREP">Installation wird vorbereitet...</string>
+    <string name="STRID_INSTALLER_UNINSTALL">Deinstallieren</string>
+    <string name="STRID_INSTALLER_UNINSTALLING">"Deinstalliert...
+Bitte nicht ausschalten."</string>
+    <string name="STRID_INSTALLER_UNINSTALL_CONFIRM">Diese Applikation deinstallieren?</string>
+    <string name="STRID_INSTALLER_UNINSTALL_DONE">Deinstallieren abgeschlossen.</string>
+    <string name="STRID_INSTALLER_UNINSTALL_FAILED">Deinstallation fehlgeschlagen.</string>
+    <string name="STRID_KEYBOARD_NAME">Englische Tastatur</string>
+    <string name="STRID_LAUNCHER_APP_FAIL_LAUNCH">"Starten fehlgeschlagen.
+Bitte erneut installieren."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND">"Die Applikation ist entweder nicht
+eingestellt oder wurde deinstalliert.
+Bitte die \"Key-Benutzereinstlg.\"
+überprüfen."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Die Applikation wurde deinstalliert.
+Bitte die Einstellung von
+\"One-Touch(NFC)\" überprüfen."</string>
+    <string name="STRID_LAUNCHER_APP_SORT1">Die zu sortierende Applik. auswählen.</string>
+    <string name="STRID_LAUNCHER_APP_SORT2">Sortierposition der Applik. bestimmen.</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_BOTH_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Diese Funktion ist derzeit deaktiviert.
+Bitte \"Smart-Fernbedienung\" oder
+\"Smart-Fernbedienung+\" installieren"</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Diese Funktion ist derzeit deaktiviert.
+Bitte \"Smart-Fernbedienung\"
+installieren"</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_PLUS_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Diese Funktion ist derzeit deaktiviert.
+Bitte \"Smart-Fernbedienung+\"
+installieren"</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_NETWORK">Keine Verbind. zum Server möglich. \"Netzwerkeinstlg.\" überprüfen.</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_RELOAD">Keine Verbindung zum Server möglich. Eine Weile warten, dann neu laden.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION">Verbindung fehlgeschlagen.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION_DESCR">"Kein verbindbarer Zugriffspunkt konnte
+gefunden werden.
+Bitte \"Netzwerkeinstlg.\" ausführen."</string>
+    <string name="STRID_MSG_GUIDE_OK">OK</string>
+    <string name="STRID_SCALARA_DLSYS_AIRPLAIN_MODE_ERROR">"Applikation kann nicht gestartet
+werden, da der Flugzeug-Modus
+eingestellt ist."</string>
+    <string name="STRID_SCALARA_DLSYS_BATTERY_PREHEAT_ERROR">"Ausführung nicht möglich solange,
+bis die Batterietemperatur fällt."</string>
+    <string name="STRID_SCALARA_DLSYS_DOWNLOADING">Downloadvorgang...</string>
+    <string name="STRID_SCALARA_RELOAD">Neu laden</string>
+    <string name="STRID_SCALAR_PREIN_CANCEL_DOWNLOADING">Downloadvorgang abbrechen?</string>
+    <string name="STRID_SCALAR_PREIN_DATE_ERROR">Korrekte(s) Gebiet/Datum/Zeit einstellen.</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CLOSE">Ende</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CONFIRM">OK</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_CLOSE">"Löschen  Ende"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_RETURN">"Löschen  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK">"Auswahl  Eingabe"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_CLOSE">"Auswahl  Eingabe  Ende"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_RETURN">"Auswahl  Eingabe  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK">Eingabe</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_CLOSE">"Eingabe  Ende"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_RETURN">"Eingabe  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE">"Option  Ende"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE_2">"Option  Ende"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN"></string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN_DELETE">"  Löschen"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK">"Auswahl  Eingabe"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_CLOSE">"Auswahl  Eingabe  Ende"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE">"Auswahl  Eingabe  Option  Ende"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE_2">"Auswahl  Eingabe  Option  Ende"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN">"Auswahl  Eingabe  Option  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN_2">"Auswahl  Eingabe  Option  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_RETURN">"Auswahl  Eingabe  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK">"Auswahl  Eingabe"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_CLOSE">"Auswahl  Eingabe  Ende"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_RETURN">"Auswahl  Eingabe  "</string>
+    <string name="STRID_SCALAR_PREIN_MSG_CANCEL">Abbrechen?</string>
+    <string name="STRID_SCALAR_PREIN_SERVER_CERT_ERROR">"Keine Verbindung zum Server
+möglich.
+Korrekte(s) Gebiet/Datum/Zeit einstellen
+und \"Netzwerkeinstlg.\" überprüfen."</string>
+    <string name="STRID_STRID_APPMANAGER_DESC_ACCOUNT_FULL">"Die folgenden Kontoinformationen sind
+registriert. Diese können wie folgt
+gelöscht werden:
+Menü-\"Einstellung\"-\"Einstlg
+zurücksetzen\"-\"Initialisieren\"."</string>
+    <string name="STRID_STRID_MARKET_APP_TITLE">PlayMemories Camera Apps</string>
+    <string name="STRID_STRID_MARKET_NAME">"PlayMemories
+Camera Apps"</string>
+    <string name="STRID_TAB_NETWORK_SETTINGS">Netzwerkeinstlg.</string>
+    <string name="STRID_USBDLAPP_TITLE">Applikationsdownload</string>
+    <string name="STRID_USBDLAPP_USB_CONNECTING_MSG">"Verbindet via USB...
+Um den USB-Verbindungsmodus zu
+ändern, das USB-Kabel vom Computer
+abtrennen und erneut verbinden."</string>
+    <string name="STRID_U_FUNC_CUSTOM_SETTING">Key-Benutzereinstlg.</string>
+</resources>

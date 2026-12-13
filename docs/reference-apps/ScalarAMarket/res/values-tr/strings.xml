@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="STRID_AMC_STR_00898">Menü</string>
+    <string name="STRID_AMC_STR_00943">Kurulum</string>
+    <string name="STRID_AMC_STR_01924">Güç yetersiz.</string>
+    <string name="STRID_AMC_STR_02116">Alan/Tarih/Saat ayarı.</string>
+    <string name="STRID_AMC_STR_04079">Varsayılan Tuş Ayarları</string>
+    <string name="STRID_AMC_STR_06084">Bağlanıyor...</string>
+    <string name="STRID_AMC_STR_06155">Ver. %s</string>
+    <string name="STRID_AMC_STR_06199">Kaydedildi.</string>
+    <string name="STRID_AMC_STR_06827">－</string>
+    <string name="STRID_AMC_STR_06932">Kapat</string>
+    <string name="STRID_APPMANAGER_ACCOUNT">Hesap Bilgileri</string>
+    <string name="STRID_APPMANAGER_DESC_ACCOUNT">"Aşağıdaki hesap bilgileri kayıtlıdır.
+\"Kurulum\"-\"Başlat\" menü adımlarını
+izleyerek silebilirsiniz."</string>
+    <string name="STRID_APPMANAGER_DESC_NO_ACCOUNT">Hesap bilgileri kayıtlı değil.</string>
+    <string name="STRID_APPMANAGER_MAN_DEL">Yönet ve Kaldır</string>
+    <string name="STRID_APPMANAGER_NAME">"Uygulama
+Yöneticisi"</string>
+    <string name="STRID_APPMANAGER_OPEN_STORAGE" formatted="false">Kullanılabilir Alan: %s%s</string>
+    <string name="STRID_APPMANAGER_REORDER">Sırala</string>
+    <string name="STRID_APPMANAGER_SHOW_ACCOUNT">Hesap Bilgilerini Görüntüle</string>
+    <string name="STRID_APPMANAGER_TITLE">Uygulama Yöneticisi</string>
+    <string name="STRID_CAU_AP_CANNOT_FIND">Erişim noktası bulunamıyor.</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WEP_FAILED_MANUAL">"WEP ile kimlik doğrulanamıyor.
+Parola yanlış veya IP adresi
+ayarı yanlış."</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WPA_FAILED">"WPA/WPA2 ile kimlik doğrulanamıyor.
+Lütfen parolanızı tekrar girin."</string>
+    <string name="STRID_CAU_AP_NO_RESPONSE">Erişim noktası yanıt vermiyor.</string>
+    <string name="STRID_CMN_CANCEL">İptal</string>
+    <string name="STRID_CMN_CONNECTED_DSLR">Bağlandı.</string>
+    <string name="STRID_CMN_MSG_CANCEL">İptal edilsin mi?</string>
+    <string name="STRID_CMN_NOSECURITY">Yok</string>
+    <string name="STRID_CMN_OK_ALL">OK</string>
+    <string name="STRID_CMN_REGISTERING">Kaydediliyor...</string>
+    <string name="STRID_CMN_SEARCHING">Aranıyor...</string>
+    <string name="STRID_CMN_SSID">SSID</string>
+    <string name="STRID_CMN_WEP">WEP</string>
+    <string name="STRID_CMN_WPA">WPA</string>
+    <string name="STRID_DISCLAIMER_ADD">Aygıtınıza yeni özellikler ekleyin.</string>
+    <string name="STRID_DISCLAIMER_COUNTRY">Hizmet Kullanılabilirliği</string>
+    <string name="STRID_DISCLAIMER_ENVOLVE">Aygıtınıza uygulama indirme hizmeti.</string>
+    <string name="STRID_DISCLAIMER_GOTO">Şu sayfaya gidin</string>
+    <string name="STRID_DISCLAIMER_INTRODUCTION">Hizmet Girişi</string>
+    <string name="STRID_DISCLAIMER_TEXT_1">"\"Hizmet Kullanılabilirliği\" sayfasında
+belirtilen Ülkeler/Bölgeler
+dışında hizmet
+verilmemektedir."</string>
+    <string name="STRID_DISCLAIMER_TEXT_2">"\"Service Availability\" sayfasında
+belirtilen Ülkeler/Bölgeler
+dışında hizmet
+verilmemektedir."</string>
+    <string name="STRID_DISCLAIMER_TITLE_1">Giriş</string>
+    <string name="STRID_DISCLAIMER_TITLE_2">Giriş</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE">Uçak modu</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE_CAM">Uçak modu</string>
+    <string name="STRID_FUNC_AP_SETTINGS">Erişim Nokt. Ayarları</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_REGIST">Manuel Kayıt</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING">Manuel Ayar</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING_GUIDE">Erişim noktasını manuel olarak ayarlar.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_SECURITY">Güvenlik</string>
+    <string name="STRID_FUNC_AP_SETTINGS_WPS_PIN_MSG">"PIN kodunu bağlanılan aygıta
+2 dakika içinde girin."</string>
+    <string name="STRID_FUNC_AP_SETTING_MSG">Bağlanılacak erişim noktasını ayarlar.</string>
+    <string name="STRID_FUNC_AP_WPSPIN">WPS PIN</string>
+    <string name="STRID_FUNC_CUSTOMKEYSETTING_SET_SELECT_APP">Uygulama Seç</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_I">Uygulama</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_TITLE">Uygulama</string>
+    <string name="STRID_FUNC_EZREMOTE">Akıllı Uzaktan Kumanda</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_EXCEED_NUM_WINDOW">"Açılan pencere sayısı sınıra ulaştığı
+için yeni pencere açılamıyor."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_SSL_ERROR">"Güvenilmeyen siteye bağlantı iptal
+edildi."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_TIMEOUT">"Javascript zaman aşımı oluştu.
+İşlem iptal edildi."</string>
+    <string name="STRID_FUNC_HOTSPOT_GUIDE">Etkin nokta için kimlik doğrulama prosedürünü gerçekleştirin (ortak kablosuz LAN erişim noktası).</string>
+    <string name="STRID_FUNC_HOTSPOT_HOTSPOT">Etkin nokta</string>
+    <string name="STRID_FUNC_INPUT_PASSWORD_MSG">Parolayı girin.</string>
+    <string name="STRID_FUNC_ONETOUCH_NFC_SHOOTING">Tek dokunuş (NFC)</string>
+    <string name="STRID_FUNC_SETTINGRESETUNIT">Ayarları Sıfırla</string>
+    <string name="STRID_FUNC_SETTINGRESET_SET_INITIALIZE">Başlat</string>
+    <string name="STRID_FUNC_SRPLUS">Akıllı Uzaktan Kumanda+</string>
+    <string name="STRID_FUNC_VIEWONTV_MSG_APCONNECT_1">Bir erişim noktası aranıyor.</string>
+    <string name="STRID_FUNC_WPS_PUSH">WPS Zorla</string>
+    <string name="STRID_FUNC_WPS_PUSH_GUIDE_DSLR">Erişim noktasının WPS basma düğmesine basarak erişim noktasını kaydeder.</string>
+    <string name="STRID_FUNC_WPS_PUSH_MSG_DSLR">"2 dakika içinde erişim noktasının
+WPS düğmesine basın."</string>
+    <string name="STRID_INFO_PIN_CODE">PIN kodu</string>
+    <string name="STRID_INSTALLER_INSTALL">Yükle</string>
+    <string name="STRID_INSTALLER_INSTALLING">"Yükleniyor...
+Kapatmayın."</string>
+    <string name="STRID_INSTALLER_INSTALL_PREP">Yükleme Hazırlanıyor...</string>
+    <string name="STRID_INSTALLER_UNINSTALL">Kaldır</string>
+    <string name="STRID_INSTALLER_UNINSTALLING">"Kaldırılıyor...
+Kapatmayın."</string>
+    <string name="STRID_INSTALLER_UNINSTALL_CONFIRM">Uygulama kaldırılsın mı?</string>
+    <string name="STRID_INSTALLER_UNINSTALL_DONE">Kaldırma tamamlandı.</string>
+    <string name="STRID_INSTALLER_UNINSTALL_FAILED">Kaldırma başarısız oldu.</string>
+    <string name="STRID_KEYBOARD_NAME">İngilizce Klavye</string>
+    <string name="STRID_LAUNCHER_APP_FAIL_LAUNCH">"Önyükleme başarısız oldu.
+Lütfen yeniden yükleyin."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND">"Uygulama ayarlanmadı veya kaldırıldı.
+Lütfen \"Vrsylan Tuş Ayarları\"nı
+doğrulayın."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Bu uygulama kaldırıldı.
+Lütfen \"Tek dokunuş (NFC)\" ayarını
+doğrulayın."</string>
+    <string name="STRID_LAUNCHER_APP_SORT1">Sıralanacak uygulamayı seçin.</string>
+    <string name="STRID_LAUNCHER_APP_SORT2">Uygulamanın srlma konumunu belirtin.</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_BOTH_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Bu işlev şu anda devre dışıdır.
+Lütfen \"Akıllı Uzaktan Kumanda\" veya
+\"Akıllı Uzaktan Kumanda+\" yükleyin"</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Bu işlev şu anda devre dışıdır.
+Lütfen \"Akıllı Uzaktan Kumanda\"
+yükleyin"</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_PLUS_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Bu işlev şu anda devre dışıdır.
+Lütfen \"Akıllı Uzaktan Kumanda+\"
+yükleyin"</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_NETWORK">Sunucuya bağlanılamadı. \"Ağ Ayarları\"nı doğrulayın.</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_RELOAD">"Sunucuya bağlanılamadı.
+Bir süre bekleyin, sonra yeniden yükleyin."</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION">Bağlantı başarısız oldu.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION_DESCR">"Bağlanılabilir erişim noktası
+bulunamadı.
+Lütfen \"Ağ Ayarları\"nı yapın."</string>
+    <string name="STRID_MSG_GUIDE_OK">OK</string>
+    <string name="STRID_SCALARA_DLSYS_AIRPLAIN_MODE_ERROR">"Uçak modu ayarlandığı için
+uygulama önyüklenemiyor."</string>
+    <string name="STRID_SCALARA_DLSYS_BATTERY_PREHEAT_ERROR">"Pil sıcaklığı düşene kadar
+gerçekleştirilemez."</string>
+    <string name="STRID_SCALARA_DLSYS_DOWNLOADING">İndiriliyor...</string>
+    <string name="STRID_SCALARA_RELOAD">Ynden yükle</string>
+    <string name="STRID_SCALAR_PREIN_CANCEL_DOWNLOADING">İndirme iptal edilsin mi?</string>
+    <string name="STRID_SCALAR_PREIN_DATE_ERROR">Doğru Alan/Tarih/Saat ayarın yapın.</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CLOSE">Çıkış</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CONFIRM">OK</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_CLOSE">"Sil  Çıkış"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_RETURN">"Sil  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK">"Seç  Gir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_CLOSE">"Seç  Gir  Çıkış"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_RETURN">"Seç  Gir  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK">Gir</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_CLOSE">"Gir  Çıkış"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_RETURN">"Gir  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE">"Seçenek  Çıkış"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE_2">"Seçenek  Çıkış"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN"></string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN_DELETE">"  Sil"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK">"Seç  Gir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_CLOSE">"Seç  Gir  Çıkış"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE">"Seç  Gir  Seçenek  Çıkış"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE_2">"Seç  Gir  Seçenek  Çıkış"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN">"Seç  Gir  Seçenek  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN_2">"Seç  Gir  Seçenek  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_RETURN">"Seç  Gir  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK">"Seç  Gir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_CLOSE">"Seç  Gir  Çıkış"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_RETURN">"Seç  Gir  "</string>
+    <string name="STRID_SCALAR_PREIN_MSG_CANCEL">İptal edilsin mi?</string>
+    <string name="STRID_SCALAR_PREIN_SERVER_CERT_ERROR">"Sunucuya bağlanılamadı.
+Doğru Alan/Tarih/Saat ayarını yapın ve
+\"Ağ Ayarları\"nı doğrulayın."</string>
+    <string name="STRID_STRID_APPMANAGER_DESC_ACCOUNT_FULL">"Aşağıdaki hesap bilgileri kayıtlıdır.
+\"Kurulum\"-\"Ayarları Sıfırla\"-\"Başlat\"
+menü adımlarını izleyerek silebilirsiniz."</string>
+    <string name="STRID_STRID_MARKET_APP_TITLE">PlayMemories Camera Apps</string>
+    <string name="STRID_STRID_MARKET_NAME">"PlayMemories
+Camera Apps"</string>
+    <string name="STRID_TAB_NETWORK_SETTINGS">Ağ Ayarları</string>
+    <string name="STRID_USBDLAPP_TITLE">Uygulama İndirme</string>
+    <string name="STRID_USBDLAPP_USB_CONNECTING_MSG">"USB ile bağlanıyor...
+USB bağlantı modunu değiştirmek
+için USB kablosunu bilgisayardan
+çıkarın ve tekrar takın."</string>
+    <string name="STRID_U_FUNC_CUSTOM_SETTING">Vrsylan Tuş Ayarları</string>
+</resources>

@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="STRID_AMC_STR_00898">Menu</string>
+    <string name="STRID_AMC_STR_00943">Instellingen</string>
+    <string name="STRID_AMC_STR_01924">Onvoldoende acculading.</string>
+    <string name="STRID_AMC_STR_02116">Gebied/datum/tijd instellen</string>
+    <string name="STRID_AMC_STR_04079">Eigen toetsinstellingen</string>
+    <string name="STRID_AMC_STR_06084">Verbinden...</string>
+    <string name="STRID_AMC_STR_06155">Ver. %s</string>
+    <string name="STRID_AMC_STR_06199">Geregistreerd.</string>
+    <string name="STRID_AMC_STR_06827">－</string>
+    <string name="STRID_AMC_STR_06932">Sluiten</string>
+    <string name="STRID_APPMANAGER_ACCOUNT">Accountgegevens</string>
+    <string name="STRID_APPMANAGER_DESC_ACCOUNT">"De volgende accountgegevens zijn
+geregistreerd. U kunt die verwijderen
+door de stappen menu-\"Instellingen\"-
+\"Initialiseren\" te volgen."</string>
+    <string name="STRID_APPMANAGER_DESC_NO_ACCOUNT">"De accountgegevens zijn niet
+geregistreerd."</string>
+    <string name="STRID_APPMANAGER_MAN_DEL">Beheren en verwijderen</string>
+    <string name="STRID_APPMANAGER_NAME">"Applicatie-
+beheer"</string>
+    <string name="STRID_APPMANAGER_OPEN_STORAGE" formatted="false">Beschikbare ruimte: %s%s</string>
+    <string name="STRID_APPMANAGER_REORDER">Sorteren</string>
+    <string name="STRID_APPMANAGER_SHOW_ACCOUNT">Accountgegevens weergevn</string>
+    <string name="STRID_APPMANAGER_TITLE">Applicatiebeheer</string>
+    <string name="STRID_CAU_AP_CANNOT_FIND">Kan toegangspunt niet terugvinden.</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WEP_FAILED_MANUAL">"Kan niet verifiëren met WEP.
+Het wachtwoord is verkeerd of de
+IP-adres instelling is verkeerd."</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WPA_FAILED">"Kan niet verifiëren met WPA/WPA2.
+Gelieve uw wachtwoord opnieuw in te
+voeren."</string>
+    <string name="STRID_CAU_AP_NO_RESPONSE">Geen antwoord van het toegangspunt.</string>
+    <string name="STRID_CMN_CANCEL">Annuleren</string>
+    <string name="STRID_CMN_CONNECTED_DSLR">Verbonden.</string>
+    <string name="STRID_CMN_MSG_CANCEL">Annuleren?</string>
+    <string name="STRID_CMN_NOSECURITY">Geen</string>
+    <string name="STRID_CMN_OK_ALL">OK</string>
+    <string name="STRID_CMN_REGISTERING">Bezig met registreren...</string>
+    <string name="STRID_CMN_SEARCHING">Bezig met zoeken...</string>
+    <string name="STRID_CMN_SSID">SSID</string>
+    <string name="STRID_CMN_WEP">WEP</string>
+    <string name="STRID_CMN_WPA">WPA</string>
+    <string name="STRID_DISCLAIMER_ADD">"Voeg nieuwe functies die u leuk
+vindt toe aan uw apparaat."</string>
+    <string name="STRID_DISCLAIMER_COUNTRY">Beschikbaarheid van dienst</string>
+    <string name="STRID_DISCLAIMER_ENVOLVE">"Applicatie download dienst die uw
+apparaat doet evolueren."</string>
+    <string name="STRID_DISCLAIMER_GOTO">Ga naar</string>
+    <string name="STRID_DISCLAIMER_INTRODUCTION">Dienst-introductie</string>
+    <string name="STRID_DISCLAIMER_TEXT_1">"De dienst wordt niet verdeeld in
+landen/regio's die niet worden
+weergegeven bij \"Beschikbaarheid van
+dienst\"."</string>
+    <string name="STRID_DISCLAIMER_TEXT_2">"De dienst wordt niet verdeeld in
+landen/regio's die niet worden
+weergegeven bij \"Service Availability\"."</string>
+    <string name="STRID_DISCLAIMER_TITLE_1">Introductie</string>
+    <string name="STRID_DISCLAIMER_TITLE_2">Introductie</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE">Vliegtuig-stand</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE_CAM">Vliegtuig-stand</string>
+    <string name="STRID_FUNC_AP_SETTINGS">Toegangspunt instel.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_REGIST">Handmatig registreren</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING">Handmatige instelling</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING_GUIDE">Stelt het toegangspunt handmatig in.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_SECURITY">Beveiliging</string>
+    <string name="STRID_FUNC_AP_SETTINGS_WPS_PIN_MSG">"Voer de PIN-code in in het
+verbindingsapparaat binnen 2 minuten."</string>
+    <string name="STRID_FUNC_AP_SETTING_MSG">Stelt toegngspt in w. u verbndng mee w. mak.</string>
+    <string name="STRID_FUNC_AP_WPSPIN">WPS PIN</string>
+    <string name="STRID_FUNC_CUSTOMKEYSETTING_SET_SELECT_APP">Applicatie selecteren</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_I">Applicatie</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_TITLE">Applicatie</string>
+    <string name="STRID_FUNC_EZREMOTE">Intelligente afstandsbed.</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_EXCEED_NUM_WINDOW">"Kan geen nieuw venster openen
+aangezien het aantal geopende
+vensters het limiet heeft bereikt."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_SSL_ERROR">"Verbinding met de niet-vertrouwde
+site geannuleerd."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_TIMEOUT">"Er is een Javascript time-out
+opgetreden.
+Uitvoer geannuleerd."</string>
+    <string name="STRID_FUNC_HOTSPOT_GUIDE">Verificatie-procedure uitvoeren voor hotspot (publiek draadloos LAN toegangspunt).</string>
+    <string name="STRID_FUNC_HOTSPOT_HOTSPOT">Hotspot</string>
+    <string name="STRID_FUNC_INPUT_PASSWORD_MSG">Voer het wachtwoord in.</string>
+    <string name="STRID_FUNC_ONETOUCH_NFC_SHOOTING">One-touch (NFC)</string>
+    <string name="STRID_FUNC_SETTINGRESETUNIT">Instelling herstellen</string>
+    <string name="STRID_FUNC_SETTINGRESET_SET_INITIALIZE">Initialiseren</string>
+    <string name="STRID_FUNC_SRPLUS">Intelligente afstandsbed.+</string>
+    <string name="STRID_FUNC_VIEWONTV_MSG_APCONNECT_1">Toegangspunt aan het opzoeken.</string>
+    <string name="STRID_FUNC_WPS_PUSH">WPS-Push</string>
+    <string name="STRID_FUNC_WPS_PUSH_GUIDE_DSLR">Registreert het toegangspunt door op de WPS-drukknop van het toegangspunt te drukken.</string>
+    <string name="STRID_FUNC_WPS_PUSH_MSG_DSLR">"Druk op de WPS-knop van het
+toegangspunt binnen 2 minuten."</string>
+    <string name="STRID_INFO_PIN_CODE">PIN-code</string>
+    <string name="STRID_INSTALLER_INSTALL">Installeren</string>
+    <string name="STRID_INSTALLER_INSTALLING">"Bezig met installeren...
+Niet uitschakelen."</string>
+    <string name="STRID_INSTALLER_INSTALL_PREP">Installatie voorbereiden...</string>
+    <string name="STRID_INSTALLER_UNINSTALL">Installatie ongedaan maken</string>
+    <string name="STRID_INSTALLER_UNINSTALLING">"Bezig met installatie ongedaan maken...
+Niet uitschakelen."</string>
+    <string name="STRID_INSTALLER_UNINSTALL_CONFIRM">"De installatie van deze applicatie
+ongedaan maken?"</string>
+    <string name="STRID_INSTALLER_UNINSTALL_DONE">Installatie ongedaan maken is voltooid.</string>
+    <string name="STRID_INSTALLER_UNINSTALL_FAILED">Installatie ongedaan maken is mislukt.</string>
+    <string name="STRID_KEYBOARD_NAME">Engels toetsenbord</string>
+    <string name="STRID_LAUNCHER_APP_FAIL_LAUNCH">"Opstarten is mislukt.
+Herinstalleer."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND">"De applicatie is niet ingesteld of zijn
+installatie werd ongedaan gemaakt.
+Controleer de \"Eigen toetsinstelling.\"."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"De installatie van de applicatie werd
+ongedaan gemaakt.
+Controleer de instelling van
+\"One-touch (NFC)\"."</string>
+    <string name="STRID_LAUNCHER_APP_SORT1">Selecteer de te sorteren applicatie.</string>
+    <string name="STRID_LAUNCHER_APP_SORT2">Geef sorteerpositie van applicatie op.</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_BOTH_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Deze functie is momenteel
+uitgeschakeld.
+Installeer \"Intelligente afstandsbed.\" of
+\"Intelligente afstandsbed.+\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Deze functie is momenteel
+uitgeschakeld.
+Installeer \"Intelligente afstandsbed.\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_PLUS_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Deze functie is momenteel
+uitgeschakeld.
+Installeer \"Intelligente afstandsbed.+\""</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_NETWORK">Kon geen verbinding maken met de server. Controleer \"Netwerkinstellingn\".</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_RELOAD">Kon geen verbinding maken met de server. Wacht even en laad dan opnieuw.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION">Verbinding is mislukt.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION_DESCR">"Kon geen toegangspunt vinden die
+men kan verbinden.
+Voer \"Netwerkinstellingn\" uit."</string>
+    <string name="STRID_MSG_GUIDE_OK">OK</string>
+    <string name="STRID_SCALARA_DLSYS_AIRPLAIN_MODE_ERROR">"Kan de applicatie niet opstarten
+aangezien de vliegtuig-stand ingesteld
+is."</string>
+    <string name="STRID_SCALARA_DLSYS_BATTERY_PREHEAT_ERROR">"Kan niet uitvoeren tot de temperatuur
+van de accu daalt."</string>
+    <string name="STRID_SCALARA_DLSYS_DOWNLOADING">Bezig met downloaden...</string>
+    <string name="STRID_SCALARA_RELOAD">Opnw laden</string>
+    <string name="STRID_SCALAR_PREIN_CANCEL_DOWNLOADING">Het downloaden annuleren?</string>
+    <string name="STRID_SCALAR_PREIN_DATE_ERROR">Stel het juiste gebied/datum/tijd in.</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CLOSE">Sluiten</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CONFIRM">OK</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_CLOSE">"Verwijderen  Sluiten"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_RETURN">"Verwijderen  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK">"Selecteren  Invoeren"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_CLOSE">"Selecteren  Invoeren  Sluiten"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_RETURN">"Selecteren  Invoeren  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK">Invoeren</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_CLOSE">"Invoeren  Sluiten"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_RETURN">"Invoeren  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE">"Optie  Sluiten"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE_2">"Optie  Sluiten"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN"></string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN_DELETE">"  Verwijderen"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK">"Selecteren  Invoeren"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_CLOSE">"Selecteren  Invoeren  Sluiten"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE">"Selecteren  Invoeren  Optie  Sluiten"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE_2">"Selecteren  Invoeren  Optie  Sluiten"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN">"Selecteren  Invoeren  Optie  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN_2">"Selecteren  Invoeren  Optie  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_RETURN">"Selecteren  Invoeren  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK">"Selecteren  Invoeren"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_CLOSE">"Selecteren  Invoeren  Sluiten"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_RETURN">"Selecteren  Invoeren  "</string>
+    <string name="STRID_SCALAR_PREIN_MSG_CANCEL">Annuleren?</string>
+    <string name="STRID_SCALAR_PREIN_SERVER_CERT_ERROR">"Kon geen verbinding maken met de server.
+Stel het juiste gebied/datum/tijd in en
+controleer de \"Netwerkinstellingn\"."</string>
+    <string name="STRID_STRID_APPMANAGER_DESC_ACCOUNT_FULL">"De volgende accountgegevens zijn
+geregistreerd. U kunt die verwijderen
+door de stappen menu-\"Instellingen\"-
+\"Instelling herstellen\"-\"Initialiseren\" te
+volgen."</string>
+    <string name="STRID_STRID_MARKET_APP_TITLE">PlayMemories Camera Apps</string>
+    <string name="STRID_STRID_MARKET_NAME">"PlayMemories
+Camera Apps"</string>
+    <string name="STRID_TAB_NETWORK_SETTINGS">Netwerkinstellingn</string>
+    <string name="STRID_USBDLAPP_TITLE">Applicatie download</string>
+    <string name="STRID_USBDLAPP_USB_CONNECTING_MSG">"Aansluiting via USB... Om de
+USB-aansluitmodus te veranderen,
+moet u de USB-kabel van de computer
+ontkoppelen en opnieuw aansluiten."</string>
+    <string name="STRID_U_FUNC_CUSTOM_SETTING">Eigen toetsinstelling.</string>
+</resources>

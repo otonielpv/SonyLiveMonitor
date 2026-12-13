@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<bitmap android:gravity="fill" android:src="@drawable/s_16_dd_parts_scalar_prin_menu_background" android:antialias="true" android:filter="false" android:dither="false" android:tileMode="repeat"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

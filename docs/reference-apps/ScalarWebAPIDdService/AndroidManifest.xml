@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest android:versionCode="1" android:versionName="1.0" package="com.sony.scalar.lib.webapiddservice"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <service android:name="com.sony.scalar.lib.webapiddservice.WebApiDdService">
+            <intent-filter>
+                <action android:name="com.sony.scalar.lib.webapiddservice.aidl.IDdService" />
+            </intent-filter>
+        </service>
+    </application>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+</manifest>

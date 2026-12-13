@@ -1,0 +1,12 @@
+Manifest-Version: 1.0
+Created-By: 1.6.0_26 (Sun Microsystems Inc.)
+
+Name: lib/armeabi-v7a/libssdpdevice.so
+SHA1-Digest: SdnCntGKWdOgu02rV9ZQPBzhYDY=
+
+Name: AndroidManifest.xml
+SHA1-Digest: 0ISas8Lyxj0GT4ebbBXr6Jn1Vsc=
+
+Name: classes.dex
+SHA1-Digest: niUiavAQuTRcIS/9E5DGBXuMiTc=
+

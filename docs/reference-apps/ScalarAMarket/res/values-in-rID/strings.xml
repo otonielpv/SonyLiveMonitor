@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="STRID_AMC_STR_00898">Menu</string>
+    <string name="STRID_AMC_STR_00943">Pengaturan</string>
+    <string name="STRID_AMC_STR_01924">Daya tidak cukup.</string>
+    <string name="STRID_AMC_STR_02116">Atur Area/Tanggal/Waktu.</string>
+    <string name="STRID_AMC_STR_04079">Pengaturan Tombol Kustom</string>
+    <string name="STRID_AMC_STR_06084">Sedang menyambungkan...</string>
+    <string name="STRID_AMC_STR_06155">Ver. %s</string>
+    <string name="STRID_AMC_STR_06199">Telah terdaftar.</string>
+    <string name="STRID_AMC_STR_06827">－</string>
+    <string name="STRID_AMC_STR_06932">Tutup</string>
+    <string name="STRID_APPMANAGER_ACCOUNT">Informasi Akun</string>
+    <string name="STRID_APPMANAGER_DESC_ACCOUNT">"Informasi akun berikut telah terdaftar.
+Anda dapat menghapusnya dengan
+mengikuti langkah-langkah berikut
+menu-\"Pengaturan\"-\"Inisialisasi\"."</string>
+    <string name="STRID_APPMANAGER_DESC_NO_ACCOUNT">Informasi akun tidak terdaftar.</string>
+    <string name="STRID_APPMANAGER_MAN_DEL">Mengelola dan Menghapus</string>
+    <string name="STRID_APPMANAGER_NAME">"Pengelolaan
+Aplikasi"</string>
+    <string name="STRID_APPMANAGER_OPEN_STORAGE" formatted="false">Ruang Tersedia: %s%s</string>
+    <string name="STRID_APPMANAGER_REORDER">Urutkan</string>
+    <string name="STRID_APPMANAGER_SHOW_ACCOUNT">Tampilkan Informasi Akun</string>
+    <string name="STRID_APPMANAGER_TITLE">Pengelolaan Aplikasi</string>
+    <string name="STRID_CAU_AP_CANNOT_FIND">Tidak dapat menemukan titik akses.</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WEP_FAILED_MANUAL">"Tidak dapat mengotentikasi
+dengan WEP.
+Password salah atau pengaturan
+alamat IP salah."</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WPA_FAILED">"Tidak dapat mengotentikasi
+dengan WPA/WPA2.
+Silakan masukkan password lagi."</string>
+    <string name="STRID_CAU_AP_NO_RESPONSE">Tidak ada respon dari titik akses.</string>
+    <string name="STRID_CMN_CANCEL">Batal</string>
+    <string name="STRID_CMN_CONNECTED_DSLR">Tersambung.</string>
+    <string name="STRID_CMN_MSG_CANCEL">Batalkan?</string>
+    <string name="STRID_CMN_NOSECURITY">Tidak ada</string>
+    <string name="STRID_CMN_OK_ALL">OK</string>
+    <string name="STRID_CMN_REGISTERING">Sedang mendaftar...</string>
+    <string name="STRID_CMN_SEARCHING">Sedang mencari...</string>
+    <string name="STRID_CMN_SSID">SSID</string>
+    <string name="STRID_CMN_WEP">WEP</string>
+    <string name="STRID_CMN_WPA">WPA</string>
+    <string name="STRID_DISCLAIMER_ADD">"Tambahkan fitur baru yang Anda sukai
+ke perangkat Anda."</string>
+    <string name="STRID_DISCLAIMER_COUNTRY">Ketersediaan Layanan</string>
+    <string name="STRID_DISCLAIMER_ENVOLVE">"Layanan unduh aplikasi yang
+mengembangkan perangkat Anda."</string>
+    <string name="STRID_DISCLAIMER_GOTO">Pergi ke</string>
+    <string name="STRID_DISCLAIMER_INTRODUCTION">Pengenalan Layanan</string>
+    <string name="STRID_DISCLAIMER_TEXT_1">"Layanan tidak didistribusikan di
+Negara/Daerah selain yang
+ditampilkan di \"Ketersediaan Layanan\"."</string>
+    <string name="STRID_DISCLAIMER_TEXT_2">"Layanan tidak didistribusikan di
+Negara/Daerah selain yang
+ditampilkan di \"Service Availability\"."</string>
+    <string name="STRID_DISCLAIMER_TITLE_1">Pengenalan</string>
+    <string name="STRID_DISCLAIMER_TITLE_2">Pengenalan</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE">Mode airplane</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE_CAM">Mode Airplane</string>
+    <string name="STRID_FUNC_AP_SETTINGS">"P'aturn Mnl Ttk Akss"</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_REGIST" />
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING">Pengaturan Manual</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING_GUIDE">Atur titik akses secara manual.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_SECURITY">Keamanan</string>
+    <string name="STRID_FUNC_AP_SETTINGS_WPS_PIN_MSG">"Masukkan kode PIN ke dalam
+perangkat terhubung dalam 2 menit."</string>
+    <string name="STRID_FUNC_AP_SETTING_MSG">Atur titik akses untuk tersambung ke.</string>
+    <string name="STRID_FUNC_AP_WPSPIN">WPS PIN</string>
+    <string name="STRID_FUNC_CUSTOMKEYSETTING_SET_SELECT_APP">Pilih Aplikasi</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_I">Aplikasi</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_TITLE">Aplikasi</string>
+    <string name="STRID_FUNC_EZREMOTE">Kontrol Jarak Jauh Pintar</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_EXCEED_NUM_WINDOW">"Tidak dapat membuka jendela baru
+karena jumlah jendela yang dibuka
+telah mencapai batas."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_SSL_ERROR">"Membatalkan sambungan ke situs
+yang tidak terpercaya."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_TIMEOUT">"Telah terjadi habis waktu Javascript.
+Proses dibatalkan."</string>
+    <string name="STRID_FUNC_HOTSPOT_GUIDE">Melakukan prosedur otentikasi untuk hotspot (titik akses LAN nirkabel umum).</string>
+    <string name="STRID_FUNC_HOTSPOT_HOTSPOT">Hotspot</string>
+    <string name="STRID_FUNC_INPUT_PASSWORD_MSG">Masukkan password.</string>
+    <string name="STRID_FUNC_ONETOUCH_NFC_SHOOTING" />
+    <string name="STRID_FUNC_SETTINGRESETUNIT">Atur ulang Pngaturn</string>
+    <string name="STRID_FUNC_SETTINGRESET_SET_INITIALIZE">Inisialisasi</string>
+    <string name="STRID_FUNC_SRPLUS">Kontrol Jarak Jauh Pintar+</string>
+    <string name="STRID_FUNC_VIEWONTV_MSG_APCONNECT_1">Sedang mencari titik akses.</string>
+    <string name="STRID_FUNC_WPS_PUSH">Tekan WPS</string>
+    <string name="STRID_FUNC_WPS_PUSH_GUIDE_DSLR">Daftarkan titik akses dengan menekan tombol tekan WPS dari titik akses.</string>
+    <string name="STRID_FUNC_WPS_PUSH_MSG_DSLR">"Tekan tombol WPS dari titik akses
+dalam 2 menit."</string>
+    <string name="STRID_INFO_PIN_CODE">Kode PIN</string>
+    <string name="STRID_INSTALLER_INSTALL">Install</string>
+    <string name="STRID_INSTALLER_INSTALLING">"Sedang menginstall...
+Jangan dimatikan."</string>
+    <string name="STRID_INSTALLER_INSTALL_PREP">Sedang menyiapkan Installasi...</string>
+    <string name="STRID_INSTALLER_UNINSTALL">Uninstall</string>
+    <string name="STRID_INSTALLER_UNINSTALLING">"Sedang menguninstall...
+Jangan dimatikan."</string>
+    <string name="STRID_INSTALLER_UNINSTALL_CONFIRM">Uninstall aplikasi ini?</string>
+    <string name="STRID_INSTALLER_UNINSTALL_DONE">Uninstall selesai.</string>
+    <string name="STRID_INSTALLER_UNINSTALL_FAILED">Uninstall gagal.</string>
+    <string name="STRID_KEYBOARD_NAME">Papan tik Inggris</string>
+    <string name="STRID_LAUNCHER_APP_FAIL_LAUNCH">"Booting gagal.
+Silakan install ulang."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND">"Aplikasi tidak diatur atau telah
+di uninstall.
+Silakan verifikasi \"P'aturan Key
+Kustom\"."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Aplikasi telah di uninstall.
+Silakan verifikasi pengaturan
+\"Sekali-sentuh(NFC)\"."</string>
+    <string name="STRID_LAUNCHER_APP_SORT1">Pilih aplikasi untuk pengurutan.</string>
+    <string name="STRID_LAUNCHER_APP_SORT2">Tentukan posisi pengurutan aplikasi.</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_BOTH_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Fungsi ini sedang dimatikan.
+Silakan install
+\"Kontrol Jarak Jauh Pintar\" atau
+\"Kontrol Jarak Jauh Pintar+\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Fungsi ini sedang dimatikan.
+Silakan install
+\"Kontrol Jarak Jauh Pintar\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_PLUS_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Fungsi ini sedang dimatikan.
+Silakan install
+\"Kontrol Jarak Jauh Pintar+\""</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_NETWORK">Tidak dapat tersambung ke server. Verifikasi \"Pengaturan Network\".</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_RELOAD">"Tidak dapat tersambung ke server.
+Tunggu beberapa saat lalu muat ulang."</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION">Sambungan gagal.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION_DESCR">"Tidak ada titik akses yang bisa
+tersambung yang ditemukan.
+Silakan lakukan \"Pengaturan Network\"."</string>
+    <string name="STRID_MSG_GUIDE_OK">OK</string>
+    <string name="STRID_SCALARA_DLSYS_AIRPLAIN_MODE_ERROR">"Tidak dapat mem-boot aplikasi karena
+pengaturan sedang di mode airplane."</string>
+    <string name="STRID_SCALARA_DLSYS_BATTERY_PREHEAT_ERROR">"Tidak dapat dilakukan sampai suhu
+baterai turun."</string>
+    <string name="STRID_SCALARA_DLSYS_DOWNLOADING">Sedang mengunduh...</string>
+    <string name="STRID_SCALARA_RELOAD">Muat ulang</string>
+    <string name="STRID_SCALAR_PREIN_CANCEL_DOWNLOADING">Batalkan pengunduhan?</string>
+    <string name="STRID_SCALAR_PREIN_DATE_ERROR">Atur Area/Tanggal/Waktu yang benar.</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CLOSE">Keluar</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CONFIRM">OK</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_CLOSE">"Hapus  Keluar"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_RETURN">"Hapus  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK">"Pilih  Enter"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_CLOSE">"Pilih  Enter  Keluar"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_RETURN">"Pilih  Enter  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK">Enter</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_CLOSE">"Enter  Keluar"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_RETURN">"Enter  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE">"Tambahan  Keluar"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE_2">"Tambahan  Keluar"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN"></string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN_DELETE">"  Hapus"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK">"Pilih  Enter"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_CLOSE">"Pilih  Enter  Keluar"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE">"Pilih  Enter  Tambahan  Keluar"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE_2">"Pilih  Enter  Tambahan  Keluar"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN">"Pilih  Enter  Tambahan  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN_2">"Pilih  Enter  Tambahan  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_RETURN">"Pilih  Enter  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK">"Pilih  Enter"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_CLOSE">"Pilih  Enter  Keluar"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_RETURN">"Pilih  Enter  "</string>
+    <string name="STRID_SCALAR_PREIN_MSG_CANCEL">Batalkan?</string>
+    <string name="STRID_SCALAR_PREIN_SERVER_CERT_ERROR">"Tidak dapat tersambung ke server.
+Atur Area/Tanggal/Waktu yang benar dan
+verifikasi \"Pengaturan Network\"."</string>
+    <string name="STRID_STRID_APPMANAGER_DESC_ACCOUNT_FULL">"Informasi akun berikut telah terdaftar.
+Anda dapat menghapusnya dengan
+mengikuti langkah-langkah berikut
+menu-\"Pengaturan\"-\"Atur ulang
+Pngaturn\"-\"Inisialisasi\"."</string>
+    <string name="STRID_STRID_MARKET_APP_TITLE">PlayMemories Camera Apps</string>
+    <string name="STRID_STRID_MARKET_NAME">"PlayMemories
+Camera Apps"</string>
+    <string name="STRID_TAB_NETWORK_SETTINGS">Pengaturan Network</string>
+    <string name="STRID_USBDLAPP_TITLE">Unduh Aplikasi</string>
+    <string name="STRID_USBDLAPP_USB_CONNECTING_MSG">"Sedang menyambungkan via USB...
+Untuk mengubah mode sambungan
+USB, lepaskan kabel USB dari
+komputer lalu sambungkan lagi."</string>
+    <string name="STRID_U_FUNC_CUSTOM_SETTING">"P'aturan Key Kustom"</string>
+</resources>

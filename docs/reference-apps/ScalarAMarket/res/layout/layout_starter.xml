@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@drawable/background" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include android:id="@id/titlebar" layout="@layout/parts_titlebar" />
+    <ViewSwitcher android:id="@id/switcher" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_below="@id/titlebar">
+        <RelativeLayout android:id="@id/wifi_status_view" android:layout_width="fill_parent" android:layout_height="fill_parent">
+            <TextView android:gravity="center" android:id="@id/wifi_status" android:layout_width="522.0px" android:layout_height="46.0px" android:layout_marginTop="68.0px" android:maxLines="1" android:layout_centerHorizontal="true" style="@android:style/Widget.Holo.Button" />
+            <TextView android:gravity="center" android:id="@id/wifi_ssid" android:layout_width="522.0px" android:layout_height="46.0px" android:layout_marginTop="124.0px" android:singleLine="true" android:layout_centerHorizontal="true" style="@android:style/Widget.Holo" />
+            <ProgressBar android:gravity="center" android:id="@id/progress" android:layout_width="78.0px" android:layout_height="104.0px" android:layout_marginTop="190.0px" android:indeterminateDrawable="@drawable/progress_animation" android:layout_centerHorizontal="true" />
+        </RelativeLayout>
+        <RelativeLayout android:id="@id/wifi_error_view" android:layout_width="fill_parent" android:layout_height="fill_parent">
+            <ImageView android:layout_width="46.0px" android:layout_height="60.0px" android:layout_marginTop="12.0px" android:src="@drawable/s_16_dd_parts_scalar_prin_caution_exclamation_s" android:layout_centerHorizontal="true" />
+            <TextView android:gravity="center" android:id="@id/wifi_error_text" android:layout_width="522.0px" android:layout_height="180.0px" android:layout_marginTop="74.0px" android:text="@string/STRID_MARKET_WIFI_FAIL_CONNECTION_DESCR" android:layout_centerHorizontal="true" style="@android:style/Widget.Holo.ImageButton" />
+            <Button android:textColor="#ffdddddd" android:gravity="center" android:id="@id/wifi_settings_button" android:background="@drawable/cmn_button_68" android:padding="0.0px" android:focusableInTouchMode="true" android:layout_width="456.0px" android:layout_height="82.0px" android:layout_marginTop="269.0px" android:text="@string/STRID_TAB_NETWORK_SETTINGS" android:maxLines="1" android:layout_centerHorizontal="true" style="@android:style/Widget.Holo.Button.Small" />
+        </RelativeLayout>
+    </ViewSwitcher>
+    <include android:id="@id/footer" layout="@layout/parts_footer" />
+</RelativeLayout>

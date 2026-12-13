@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="STRID_AMC_STR_00898">Menú</string>
+    <string name="STRID_AMC_STR_00943">Ajustes</string>
+    <string name="STRID_AMC_STR_01924">Carga insuficiente.</string>
+    <string name="STRID_AMC_STR_02116">Ajustar área/fecha/hora.</string>
+    <string name="STRID_AMC_STR_04079">Ajuste tecla personalizado</string>
+    <string name="STRID_AMC_STR_06084">Conectando...</string>
+    <string name="STRID_AMC_STR_06155">Ver. %s</string>
+    <string name="STRID_AMC_STR_06199">Registrado.</string>
+    <string name="STRID_AMC_STR_06827">－</string>
+    <string name="STRID_AMC_STR_06932">Cerrar</string>
+    <string name="STRID_APPMANAGER_ACCOUNT">Información de cuenta</string>
+    <string name="STRID_APPMANAGER_DESC_ACCOUNT">"La información de cuenta siguiente
+está registrada. La puede eliminar
+siguiendo los pasos menú-\"Ajustes\"-
+\"Inicializar\"."</string>
+    <string name="STRID_APPMANAGER_DESC_NO_ACCOUNT">"La información de cuenta no está
+registrada."</string>
+    <string name="STRID_APPMANAGER_MAN_DEL">Administrar y quitar</string>
+    <string name="STRID_APPMANAGER_NAME">"Administrac
+aplicaciones"</string>
+    <string name="STRID_APPMANAGER_OPEN_STORAGE" formatted="false">Espacio disponible: %s%s</string>
+    <string name="STRID_APPMANAGER_REORDER">Ordenar</string>
+    <string name="STRID_APPMANAGER_SHOW_ACCOUNT">Mostrar información cuenta</string>
+    <string name="STRID_APPMANAGER_TITLE">Administrac aplicaciones</string>
+    <string name="STRID_CAU_AP_CANNOT_FIND">"No puede encontrar el punto de
+acceso."</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WEP_FAILED_MANUAL">"No puede autenticar con WEP.
+La contraseña es incorrecta o el ajuste
+de dirección IP es incorrecto."</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WPA_FAILED">"No puede autenticar con WPA/WPA2.
+Por favor, introduzca su contraseña
+de nuevo."</string>
+    <string name="STRID_CAU_AP_NO_RESPONSE">Ninguna reacción del punto de acceso.</string>
+    <string name="STRID_CMN_CANCEL">Cancelar</string>
+    <string name="STRID_CMN_CONNECTED_DSLR">Conexión establecida.</string>
+    <string name="STRID_CMN_MSG_CANCEL">¿Cancelar?</string>
+    <string name="STRID_CMN_NOSECURITY">Ninguna</string>
+    <string name="STRID_CMN_OK_ALL">OK</string>
+    <string name="STRID_CMN_REGISTERING">Registrando...</string>
+    <string name="STRID_CMN_SEARCHING">Buscando...</string>
+    <string name="STRID_CMN_SSID">SSID</string>
+    <string name="STRID_CMN_WEP">WEP</string>
+    <string name="STRID_CMN_WPA">WPA</string>
+    <string name="STRID_DISCLAIMER_ADD">"Agregar nuevas características que le
+gusten a su dispositivo."</string>
+    <string name="STRID_DISCLAIMER_COUNTRY">Disponibilidad del servicio</string>
+    <string name="STRID_DISCLAIMER_ENVOLVE">"Servicio para descargar aplicaciones
+que hace evolucionar su dispositivo."</string>
+    <string name="STRID_DISCLAIMER_GOTO">Ir a</string>
+    <string name="STRID_DISCLAIMER_INTRODUCTION">Introducción al servicio</string>
+    <string name="STRID_DISCLAIMER_TEXT_1">"Servicio no distribuido en
+países/regiones distintos a los que
+están mostrados en \"Disponibilidad
+del servicio\"."</string>
+    <string name="STRID_DISCLAIMER_TEXT_2">"Servicio no distribuido en
+países/regiones distintos a los que
+están mostrados en
+\"Service Availability\"."</string>
+    <string name="STRID_DISCLAIMER_TITLE_1">Introducción</string>
+    <string name="STRID_DISCLAIMER_TITLE_2">Introducción</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE">Modo avión</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE_CAM">Modo avión</string>
+    <string name="STRID_FUNC_AP_SETTINGS">Conf. punto acceso</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_REGIST">Registro manual</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING">Ajuste manual</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING_GUIDE">Define el punto de acceso manualmente.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_SECURITY">Seguridad</string>
+    <string name="STRID_FUNC_AP_SETTINGS_WPS_PIN_MSG">"Introduzca código PIN en disp que se
+conecta en los 2 minutos siguientes."</string>
+    <string name="STRID_FUNC_AP_SETTING_MSG">Define punto acceso al que desea conectarse.</string>
+    <string name="STRID_FUNC_AP_WPSPIN">WPS PIN</string>
+    <string name="STRID_FUNC_CUSTOMKEYSETTING_SET_SELECT_APP">Seleccionar aplicación</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_I">Aplicación</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_TITLE">Aplicación</string>
+    <string name="STRID_FUNC_EZREMOTE">Mando a dist. inteligente</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_EXCEED_NUM_WINDOW">"No se puede abrir una nueva ventana
+ya que el número de ventanas abiertas
+ha alcanzado el límite."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_SSL_ERROR">"Se ha cancelado la conexión al sitio
+que no es de confianza."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_TIMEOUT">"Tiempo de espera Javascript agotado.
+Proceso cancelado."</string>
+    <string name="STRID_FUNC_HOTSPOT_GUIDE">Ejecutar el procedimiento de autenticación para hotspot (punto de acceso LAN inalámbrica pública).</string>
+    <string name="STRID_FUNC_HOTSPOT_HOTSPOT">Hotspot</string>
+    <string name="STRID_FUNC_INPUT_PASSWORD_MSG">Introducir la contraseña.</string>
+    <string name="STRID_FUNC_ONETOUCH_NFC_SHOOTING">Un solo toque (NFC)</string>
+    <string name="STRID_FUNC_SETTINGRESETUNIT">Restablecer ajuste</string>
+    <string name="STRID_FUNC_SETTINGRESET_SET_INITIALIZE">Inicializar</string>
+    <string name="STRID_FUNC_SRPLUS">Mando a dist. intelig.+</string>
+    <string name="STRID_FUNC_VIEWONTV_MSG_APCONNECT_1">Buscando punto de acceso.</string>
+    <string name="STRID_FUNC_WPS_PUSH">WPS Push</string>
+    <string name="STRID_FUNC_WPS_PUSH_GUIDE_DSLR">Registra el punto de acceso pulsando el botón pulsador WPS del punto de acceso.</string>
+    <string name="STRID_FUNC_WPS_PUSH_MSG_DSLR">"Pulse el botón WPS del punto de
+acceso en menos de 2 minutos."</string>
+    <string name="STRID_INFO_PIN_CODE">Código PIN</string>
+    <string name="STRID_INSTALLER_INSTALL">Instalar</string>
+    <string name="STRID_INSTALLER_INSTALLING">"Instalando...
+No apague la cámara."</string>
+    <string name="STRID_INSTALLER_INSTALL_PREP">Preparando la instalación...</string>
+    <string name="STRID_INSTALLER_UNINSTALL">Desinstalar</string>
+    <string name="STRID_INSTALLER_UNINSTALLING">"Desinstalando...
+No apague la cámara."</string>
+    <string name="STRID_INSTALLER_UNINSTALL_CONFIRM">¿Desinstalar esta aplicación?</string>
+    <string name="STRID_INSTALLER_UNINSTALL_DONE">Desinstalación finalizada.</string>
+    <string name="STRID_INSTALLER_UNINSTALL_FAILED">Error de desinstalación.</string>
+    <string name="STRID_KEYBOARD_NAME">Teclado en inglés</string>
+    <string name="STRID_LAUNCHER_APP_FAIL_LAUNCH">"Error de arranque.
+Reinstale."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND">"La aplicación no ha sido definida o ha
+sido desinstalada.
+Compruebe el \"Ajuste tecla person.\"."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"La aplicación ha sido desinstalada.
+Compruebe el ajuste de
+\"Un solo toque (NFC)\"."</string>
+    <string name="STRID_LAUNCHER_APP_SORT1">Seleccione la aplic. que desea ordenar.</string>
+    <string name="STRID_LAUNCHER_APP_SORT2">Especifique posición orden aplicación.</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_BOTH_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Función desactivada actualmente.
+Instale
+\"Mando a dist. inteligente\" o
+\"Mando a dist. inteligente+\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Función desactivada actualmente.
+Instale
+\"Mando a dist. inteligente\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_PLUS_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Función desactivada actualmente.
+Instale
+\"Mando a dist. inteligente+\""</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_NETWORK">No se pudo conectar con el servidor. Compruebe la \"Configuración Red\".</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_RELOAD">No se pudo conectar con el servidor. Espere un moment. y entonc. recargue.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION">Error de conexión.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION_DESCR">"No se ha podido encontrar ningún
+punto de acceso conectable.
+Ejecute \"Configuración Red\"."</string>
+    <string name="STRID_MSG_GUIDE_OK">OK</string>
+    <string name="STRID_SCALARA_DLSYS_AIRPLAIN_MODE_ERROR">"La aplicación no puede arrancar ya que
+el modo avión está ajustado."</string>
+    <string name="STRID_SCALARA_DLSYS_BATTERY_PREHEAT_ERROR">"No se puede ejecutar hasta que la
+temperatura de la batería baje."</string>
+    <string name="STRID_SCALARA_DLSYS_DOWNLOADING">Descargando...</string>
+    <string name="STRID_SCALARA_RELOAD">Recargar</string>
+    <string name="STRID_SCALAR_PREIN_CANCEL_DOWNLOADING">¿Cancelar la descarga?</string>
+    <string name="STRID_SCALAR_PREIN_DATE_ERROR">Ajuste el área/fecha/hora correcta.</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CLOSE">Salir</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CONFIRM">Aceptar</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_CLOSE">"Eliminar  Salir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_RETURN">"Eliminar  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK">"Seleccionar  Introducir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_CLOSE">"Seleccionar  Introducir  Salir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_RETURN">"Seleccionar  Introducir  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK">Introducir</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_CLOSE">"Introducir  Salir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_RETURN">"Introducir  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE">"Opción  Salir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE_2">"Opción  Salir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN"></string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN_DELETE">"  Eliminar"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK">"Seleccionar  Introducir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_CLOSE">"Seleccionar  Introducir  Salir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE">"Seleccionar  Introducir  Opción  Salir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE_2">"Seleccionar  Introducir  Opción  Salir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN">"Seleccionar  Introducir  Opción  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN_2">"Seleccionar  Introducir  Opción  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_RETURN">"Seleccionar  Introducir  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK">"Seleccionar  Introducir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_CLOSE">"Seleccionar  Introducir  Salir"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_RETURN">"Seleccionar  Introducir  "</string>
+    <string name="STRID_SCALAR_PREIN_MSG_CANCEL">¿Cancelar?</string>
+    <string name="STRID_SCALAR_PREIN_SERVER_CERT_ERROR">"No se pudo conectar con el servidor.
+Ajuste el área/fecha/hora correcta y
+compruebe la \"Configuración Red\"."</string>
+    <string name="STRID_STRID_APPMANAGER_DESC_ACCOUNT_FULL">"La información de cuenta siguiente
+está registrada.
+La puede eliminar siguiendo los pasos
+menú-\"Ajustes\"-\"Restablecer ajuste\"-
+\"Inicializar\"."</string>
+    <string name="STRID_STRID_MARKET_APP_TITLE">PlayMemories Camera Apps</string>
+    <string name="STRID_STRID_MARKET_NAME">"PlayMemories
+Camera Apps"</string>
+    <string name="STRID_TAB_NETWORK_SETTINGS">Configuración Red</string>
+    <string name="STRID_USBDLAPP_TITLE">Descargar Aplicación</string>
+    <string name="STRID_USBDLAPP_USB_CONNECTING_MSG">"Conectando por USB...
+Para cambiar el modo de conexión
+USB, desconecte el cable USB del
+ordenador y vuelva a conectar."</string>
+    <string name="STRID_U_FUNC_CUSTOM_SETTING">Ajuste tecla person.</string>
+</resources>

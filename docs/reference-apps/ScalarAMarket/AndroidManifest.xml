@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?><manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.sony.scalar.dlsys.scalaramarket">
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
+    <application android:icon="@drawable/s_16_dd_parts_app_icon_market" android:label="@string/STRID_STRID_MARKET_NAME">
+        <uses-library android:name="com.sony.scalar.sysutil.Property"/>
+        <uses-library android:name="com.sony.scalar.sysutil.didep.Gpelibrary"/>
+        <uses-library android:name="com.sony.scalar.sysutil.TimeUtil"/>
+        <activity android:label="@string/STRID_STRID_MARKET_NAME" android:name="com.sony.scalar.dlsys.scalaramarket.ScalarAMarketStarter" android:theme="@style/ScalarATheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="com.sony.scalar.dlsys.scalaralauncher.DONT_FINISH_LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.android.server.DAConnectionManagerService.action.FINISH_ACTIVITY_ON_EXIT"/>
+                <category android:name="com.android.server.DAConnectionManagerService.category.FINISH_ACTIVITY_ON_EXIT"/>
+            </intent-filter>
+        </activity>
+        <activity android:label="@string/STRID_STRID_MARKET_NAME" android:name="com.sony.scalar.dlsys.scalaramarket.ScalarAAirplaneModeActivity" android:theme="@style/ScalarATheme">
+            <intent-filter>
+                <action android:name="com.sony.scalar.ScalarAAirplaneModeActivity.AIRPLANEMODE_ACTIVITY"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <activity android:label="@string/STRID_STRID_MARKET_NAME" android:name="com.sony.scalar.dlsys.scalaramarket.ScalarAClockErrorActivity" android:theme="@style/ScalarATheme"/>
+        <activity android:label="@string/STRID_STRID_MARKET_NAME" android:name="com.sony.scalar.dlsys.scalaramarket.ScalarAMarketBrowser" android:theme="@style/ScalarATheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <action android:name="android.net.wifi.WIFI_STATE_CHANGED"/>
+                <action android:name="android.net.wifi.RSSI_CHANGED"/>
+                <action android:name="android.net.wifi.STATE_CHANGE"/>
+                <action android:name="android.net.wifi.supplicant.CONNECTION_CHANGE"/>
+            </intent-filter>
+        </activity>
+        <activity android:exported="false" android:label="@string/STRID_STRID_MARKET_NAME" android:name="com.sony.scalar.dlsys.scalaramarket.ScalarADownloader" android:theme="@style/ScalarATheme">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="http"/>
+                <data android:scheme="https"/>
+                <data android:mimeType="application/x-pmca-wifi-dstartup"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

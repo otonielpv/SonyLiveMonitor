@@ -1,0 +1,220 @@
+Manifest-Version: 1.0
+Created-By: 1.6.0_26 (Sun Microsystems Inc.)
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_buttery1.png
+SHA1-Digest: eP/+Z7oqI+6031W7fjF3zRKgRSQ=
+
+Name: res/layout/layout_browser.xml
+SHA1-Digest: lsZ6t8TqH243X+Et+uJZPSsKzVA=
+
+Name: res/drawable-nodpi/progressupdates.png
+SHA1-Digest: j0pjDDPBctZ22EKxV5TTv3oaoFE=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_header_background.p
+ ng
+SHA1-Digest: 0SZp8OsoRaoFl0MOC42uLTTK4Yc=
+
+Name: res/layout/dialog_js_confirm.xml
+SHA1-Digest: WgebIrUjbqXiCHx272XKm5KEi1M=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_wifi_level2.png
+SHA1-Digest: Y4opnhGNzInMTOrATHxONEN6DLg=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_buttery3.png
+SHA1-Digest: aza1C9FLbAzJHWImwsoZNpCYiwY=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_wifi_header.png
+SHA1-Digest: dG93dWtDdZQ6oqkfaf+HltqMvXU=
+
+Name: res/layout/parts_footer.xml
+SHA1-Digest: seSz30ygRhiFZB5kdjJJMVbnYRU=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_processing3.png
+SHA1-Digest: bFRQPekEWOsP6d3y1HV0k/mrCNo=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_caution_exclamation
+ _s.png
+SHA1-Digest: fcy4glm/uwpB0L9eE+2odZNxy78=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_buttery4.png
+SHA1-Digest: XJcMzMS6RMn/XptaiAISZChAUvE=
+
+Name: res/drawable/browser_progress.xml
+SHA1-Digest: OXdY5jF9GzBt64sSbqj1UL428YU=
+
+Name: res/layout/layout_downloader.xml
+SHA1-Digest: ouOUdabcPp37J5qPin3y0he9hxo=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_scrollbar_vertical_
+ divi.png
+SHA1-Digest: yOAkPglqsUyVL3CT+dukxB1zbn8=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_processing1.png
+SHA1-Digest: lKj5sTu79UI3Udr9scO7JuPIDv4=
+
+Name: res/drawable/icon_wifi.xml
+SHA1-Digest: GaWGWnSGLjR7+rTKG0w0vpHqYkY=
+
+Name: assets/settings.properties
+SHA1-Digest: vd9xHMHGwKPWTHTtEOW3utkDfMk=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_processing2.png
+SHA1-Digest: bwqn/gHH3u2dugRsrUQcgpJaz4g=
+
+Name: res/drawable-nodpi/s_16_dd_parts_progress_bar_divi_cg2.png
+SHA1-Digest: IXTT5oEaPBMCcU+5+uaLoc/aH7g=
+
+Name: res/layout/dialog_js_alert.xml
+SHA1-Digest: 6cJgTpx5Ot/xyo+qwHQjQPwQerk=
+
+Name: res/layout/parts_titlebar.xml
+SHA1-Digest: 1kVaaX5vmiCNA49kFlqyVswIQ7I=
+
+Name: res/drawable/state_prompt_dialog_edit_text.xml
+SHA1-Digest: KAdq/jTExahBi+xo6rnc0peUwCQ=
+
+Name: res/drawable/progress_animation.xml
+SHA1-Digest: Pz6AycYSNhNry88JJYhILPZmjos=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_processing6.png
+SHA1-Digest: bls2wKk4cvFJpoDCm+V1zNsEqp4=
+
+Name: res/layout/layout_clock_error.xml
+SHA1-Digest: olm8F7CPzQpqNkoyLrgPitoIroY=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_wifi_level1.png
+SHA1-Digest: UNKmbKMzzZIROvMc/jrimWTna/0=
+
+Name: lib/armeabi-v7a/libscalaramarket-jni.so
+SHA1-Digest: MUndTs8AdXp4Xk7HlJlYNYqWuss=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_dialog_b_base.9.png
+SHA1-Digest: IT4SMI88K51YtWHYMWHPMAdT1HY=
+
+Name: res/layout/parts_titlebar_browser.xml
+SHA1-Digest: xnmbF+QuDkg3r9vqKlWJW0+eELs=
+
+Name: res/layout/dialog_js_prompt.xml
+SHA1-Digest: DqNhqktJhxu6RTkgmiZU0BYeLlI=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_wifi_level3.png
+SHA1-Digest: LDHzZDLVmunUv2XnAs0EqK8Sejk=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_scrollbar_horizonta
+ l_base.png
+SHA1-Digest: 3puO9ITOt8mOW+FxiQzztgv0oQ0=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_scrollbar_vertical_
+ base.png
+SHA1-Digest: BTHbz0PQTBxdWqfQn9LqZ4+Blgc=
+
+Name: res/layout/layout_airplane_error.xml
+SHA1-Digest: eayjy9JH+8pIMM/rr4H28Xwxy3k=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_dialog_textbox_norm
+ al.9.png
+SHA1-Digest: XG4X3vGU6E0R9G8qejsMbciYiBo=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_dialog_textbox_focu
+ s.9.png
+SHA1-Digest: HGGE1VvxA1qhm0S2ykA4TJDYwWM=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_dialog_textbox_push
+ .9.png
+SHA1-Digest: HrZ/XAjzeyk175bvqSuoT+4yogc=
+
+Name: resources.arsc
+SHA1-Digest: hqDHWQHnwbiUCMUlVv+FwEopxFA=
+
+Name: res/layout/layout_starter.xml
+SHA1-Digest: H7CgliC5JENAghPSDfHIUie8NtM=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_buttery2.png
+SHA1-Digest: qtNmhsMYjg73y1Q3s34Abpr0XZA=
+
+Name: AndroidManifest.xml
+SHA1-Digest: 8/r1Plk1YHra3ZVmkQSbZhtJolY=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_cmn_button_68_focus
+ .9.png
+SHA1-Digest: HG9SJjeM3jkPErwSRUllpwIdSxI=
+
+Name: res/drawable-nodpi/progressupdates_bg.png
+SHA1-Digest: HvZ14/ixllgg+rR0/jlehWw/ksk=
+
+Name: res/drawable-nodpi/s_16_dd_parts_app_icon_market.png
+SHA1-Digest: zqMr+WF0VeaFy90w60wQ44E5uh4=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_processing7.png
+SHA1-Digest: I4O9XEWV1X2UG4dH8XTfTBDaHF8=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_footer_background.p
+ ng
+SHA1-Digest: 8o/MYf9STufn2JnVK7Ko0TxWp0A=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_header_background_w
+ ebview.png
+SHA1-Digest: 3IdtAzGuFAxUBYIHPuQUfH38kGg=
+
+Name: res/drawable/background.xml
+SHA1-Digest: K0hTEARbv0LVsqay5nN+gYj4cwg=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_cmn_button_68_push.
+ 9.png
+SHA1-Digest: NHbQXN+xSkF0u5UWVTRILLSBZjo=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_wifi_level0.png
+SHA1-Digest: Wgc62iWPmElz0/OlxZJ5eWNllqE=
+
+Name: res/drawable/icon_battery.xml
+SHA1-Digest: cXnnynK+4X+bzi+kRW3pfWYsoy8=
+
+Name: res/drawable/download_progress.xml
+SHA1-Digest: Ngvb0gxfMnDil43nJQzapNTUqHk=
+
+Name: res/layout/dialog_error.xml
+SHA1-Digest: 5iZXjI3e4j3qJBd7kvzgNCwnGiw=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_processing4.png
+SHA1-Digest: VeDBs6sdvQe3qpK5/k2qInB2PTk=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_scrollbar_horizonta
+ l_divi.png
+SHA1-Digest: wOaO8du2KgzCBBKJOOCT8zzLksk=
+
+Name: res/drawable/cmn_button_68.xml
+SHA1-Digest: DP0jPTAfRrP8/wLluqq/Uk7fRMQ=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_processing5.png
+SHA1-Digest: K26Attb/WvXwCG++9zZ+MjvfO9Q=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_caution_exclamation
+ _l.png
+SHA1-Digest: EV9D69/ZvozylL0JwUpVQtD/6KY=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_processing8.png
+SHA1-Digest: PiA1tFKIS156MwX+8WnkxNhLvfU=
+
+Name: classes.dex
+SHA1-Digest: p5+kRYw2jaVdmkZmPB6KC4EB7EY=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_cmn_button_68_norma
+ l.9.png
+SHA1-Digest: nPi6UQn0fks/tfVeuCbX3Qql2OU=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_wifi_level4.png
+SHA1-Digest: FEHJWjCvdI1BklEcJ6e8w4/smZM=
+
+Name: res/drawable-nodpi/s_16_dd_parts_169_scalar_prin_buttery_error.p
+ ng
+SHA1-Digest: wYwvYwbeN5/7wW9xQilM7EQu6+w=
+
+Name: res/drawable-nodpi/s_16_dd_parts_progress_base_divi_cg2.9.png
+SHA1-Digest: m6iBSHo20xX1OjewDCbIW5VwbRY=
+
+Name: res/layout/parts_titlebar_error.xml
+SHA1-Digest: xfLnzLA3fp4hdF8L3FL5Jh99g6c=
+
+Name: res/drawable-nodpi/s_16_dd_parts_scalar_prin_menu_background.png
+SHA1-Digest: Ds5nnRLuIrfsDGJxL8ezhFOaLJw=
+

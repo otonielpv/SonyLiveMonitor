@@ -3,7 +3,7 @@
 Monitor en vivo de baja latencia para Sony a6000 (y otras camaras con la
 Sony Camera Remote API), pensado como alternativa ligera a Imaging Edge.
 
-*[Read this in English](README.md)*
+*[English](README.md) · [中文](README_zh.md)*
 
 ## Instalacion rapida
 
@@ -17,21 +17,22 @@ conecta la camara por USB y pulsa un boton. Sin linea de comandos ni Python.
 | macOS | `SonyLiveMonitor-Installer-vX.Y-macos.dmg` |
 | Linux | `SonyLiveMonitor-Installer-vX.Y-linux` |
 
-Guia: **[docs/installer-guide.md](docs/installer-guide.md)**. El metodo manual,
-paso a paso, sigue en [docs/a6000-live-monitor-guide.md](docs/a6000-live-monitor-guide.md).
+Guia de instalacion rapida: **[docs/getting-started/installer-guide_es.md](docs/getting-started/installer-guide_es.md)** —
+empieza por aqui. El metodo manual, paso a paso, sigue en
+[docs/getting-started/a6000-live-monitor-guide_es.md](docs/getting-started/a6000-live-monitor-guide_es.md)
+y es la referencia si algo falla. Indice de documentacion:
+**[docs/README_es.md](docs/README_es.md)** — documentos de ingenieria inversa de la
+app, el parche y el firmware, en ingles, espanol y chino.
 
 Componentes:
 
-- **App Android nativa** (`android/`) — el monitor definitivo para el movil.
-  Validada en una a6000 real: ~25 fps con ~5 ms de edad de frame.
-- **App iOS** (`ios/`, SwiftUI) — port completo de la app Android para iPhone.
-- **Prototipo de escritorio en Python** (raiz) — util para diagnostico y
-  desarrollo desde el PC.
-- **Instalador de un clic** (`installer/`) — aplicacion de escritorio para
-  Windows, macOS y Linux que detecta la camara por USB e instala el Smart
-  Remote parcheado sin tocar la linea de comandos. Guia de uso:
-  [docs/installer-guide.md](docs/installer-guide.md); detalles tecnicos en
-  [installer/README.md](installer/README.md).
+| Pieza | Donde corre | Que es |
+|---|---|---|
+| **Instalador de escritorio** (`installer/`) | Windows / macOS / Linux | Detecta la camara por USB e instala el Smart Remote parcheado sin tocar la linea de comandos. Guia de uso: [docs/getting-started/installer-guide_es.md](docs/getting-started/installer-guide_es.md); detalles tecnicos en [installer/README.md](installer/README.md) |
+| **Smart Remote parcheado** (`camera-patches/`) | En la camara | Smart Remote con `avContent` activado y un nuevo **dialogo de seleccion de modo de red** al arrancar — Wi-Fi Direct (P2P, hotspot de fabrica) o STA (la camara se une a tu router) — gracias al cual funcionan la galeria de la tarjeta y la descarga de RAW |
+| **App Android** (`android/`) | Movil Android | El monitor principal. Validada en una a6000 real: ~25 fps, ~5 ms de edad de frame |
+| **App iOS** (`ios/`, SwiftUI) | iPhone | Port completo de la app Android |
+| **Prototipo Python** (raiz) | Escritorio | Util para diagnostico y desarrollo |
 
 ## App Android ("Sony Live Monitor")
 
@@ -65,6 +66,38 @@ Componentes:
 La vista `Camera card` incluye las fotos tomadas tanto desde la app como con el
 obturador fisico y evita duplicarlas automaticamente en el almacenamiento del
 movil. La descarga de JPEG/ARW es siempre una accion explicita del usuario.
+
+Android guarda en `Download/SonyLiveMonitor`; iOS guarda en la app Archivos bajo
+*Sony Live Monitor*. Ambos pueden apuntar a la carpeta que elijas.
+
+### Modo STA — la camara se une a tu red WiFi
+
+Al arrancar, el Smart Remote parcheado ofrece un dialogo de modo de red: **Wi-Fi
+Direct (P2P)** — el comportamiento de fabrica, la camara emite su propio hotspot
+`DIRECT-xxxx` — o **Mantener el WiFi actual (STA)**, donde la camara se une a un
+router existente como cliente y el movil le habla a traves de esa red. El modo
+STA es lo que hace posibles los montajes exigentes:
+
+- **Combatir la interferencia urbana.** El hotspot interno de la camara es debil
+  y, en zonas de ciudad densas, la banda de 2.4 GHz esta saturada: el liveview
+  remoto va a tirones o no conecta. Pon un router de banda dual entre camara y
+  movil: la camara conecta en 2.4G (mejor alcance y penetracion) y el movil en
+  5.8G (limpio y rapido). El router desacopla los dos enlaces y cada lado usa la
+  banda que mejor le va.
+- **Camaras en grua y aeromodelos.** La camara puede ir montada en una grua de
+  camara (jib) o en un aeromodelo donde el movil no puede acompanarla, y el
+  enlace lo transporta una estacion base Wi-Fi de alta potencia — imposible con
+  el hotspot de fabrica.
+- **Rodajes con varias camaras.** Un solo router de alta potencia cubre todo el
+  plato; cada camara ejecuta el Smart Remote parcheado en modo STA y cada movil
+  de la misma red gestiona su propia camara — una red, todas las camaras bajo
+  control unificado.
+
+> ⚠️ **Importante:** el modo STA exige que la camara ya este conectada al router.
+> Primero anade el punto de acceso en los **ajustes WiFi de la propia camara** y
+> despues lanza el Smart Remote parcheado eligiendo STA. Si eliges STA antes de
+> que la camara se haya unido a la red, se queda atascada en la pantalla de
+> conexion.
 
 ### Conexion mediante capturadora HDMI
 
@@ -148,8 +181,12 @@ Compilar e instalar en un iPhone:
 
 ## Como funciona
 
-La camara, en modo **Ctrl. con smartphone** (Smart Remote Control), crea un
-punto de acceso WiFi y expone una API JSON-RPC. Esta app:
+En modo **Smart Remote Control** (Ctrl. con smartphone), la app de camara
+parcheada expone una API JSON-RPC, tanto desde su propio punto de acceso
+Wi-Fi Direct como — en modo STA — desde la red de router a la que se unio.
+El descubrimiento SSDP devuelve la direccion real de la camara y la app
+reescribe el host legado `192.168.122.1` (ver
+[ap-infrastructure-mode_es.md](docs/app/ap-infrastructure-mode_es.md)). Esta app:
 
 1. Descubre el endpoint por SSDP (o usa `http://192.168.122.1:8080/sony/camera`).
 2. Llama a `startRecMode` + `startLiveview` para obtener la URL del stream.

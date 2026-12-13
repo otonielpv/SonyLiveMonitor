@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="STRID_AMC_STR_00898">Μενού</string>
+    <string name="STRID_AMC_STR_00943">Διαμόρφωση</string>
+    <string name="STRID_AMC_STR_01924">Ανεπαρκής ισχύς.</string>
+    <string name="STRID_AMC_STR_02116">"Ορισμός περιοχής/
+ημερομηνίας/ώρας."</string>
+    <string name="STRID_AMC_STR_04079">Προσαρμ. ρυθμ. πλήκτρου</string>
+    <string name="STRID_AMC_STR_06084">Σύνδεση...</string>
+    <string name="STRID_AMC_STR_06155">Ver. %s</string>
+    <string name="STRID_AMC_STR_06199">Καταχωρήθηκε.</string>
+    <string name="STRID_AMC_STR_06827">－</string>
+    <string name="STRID_AMC_STR_06932">Κλείσιμο</string>
+    <string name="STRID_APPMANAGER_ACCOUNT">Πληροφορίες λογαριασμού</string>
+    <string name="STRID_APPMANAGER_DESC_ACCOUNT">"Καταχωρήθηκαν οι εξής πληροφορίες
+λογαριασμού. Μπορείτε να τις διαγρά-
+ψετε με τα βήματα του μενού-
+\"Διαμόρφωση\"-\"Αρχικοποίηση\"."</string>
+    <string name="STRID_APPMANAGER_DESC_NO_ACCOUNT">"Οι πληροφορίες λογαριασμού δεν
+καταχωρήθηκαν."</string>
+    <string name="STRID_APPMANAGER_MAN_DEL">Διαχείριση και κατάργηση</string>
+    <string name="STRID_APPMANAGER_NAME">"Διαχείριση
+εφαρμογής"</string>
+    <string name="STRID_APPMANAGER_OPEN_STORAGE" formatted="false">Διαθέσιμος χώρος: %s%s</string>
+    <string name="STRID_APPMANAGER_REORDER">Ταξινόμηση</string>
+    <string name="STRID_APPMANAGER_SHOW_ACCOUNT">Προβολή πληρ. λογαριασμού</string>
+    <string name="STRID_APPMANAGER_TITLE">Διαχείριση εφαρμογής</string>
+    <string name="STRID_CAU_AP_CANNOT_FIND">"Δεν είναι δυνατή η εύρεση του σημείου
+πρόσβασης."</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WEP_FAILED_MANUAL">"Αδύνατος ο έλεγχος ταυτότητας με
+WEP. Ο κωδικός πρόσβασης είναι
+λάθος ή η ρύθμιση της διεύθυνσης IP
+είναι λάθος."</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WPA_FAILED">"Αδύνατος ο έλεγχος ταυτότητας με
+WPA/WPA2.
+Εισαγάγετε ξανά τον
+κωδικό πρόσβασης."</string>
+    <string name="STRID_CAU_AP_NO_RESPONSE">"Καμία απόκριση από το σημείο
+πρόσβασης."</string>
+    <string name="STRID_CMN_CANCEL">Ακύρωση</string>
+    <string name="STRID_CMN_CONNECTED_DSLR">Συνδέθηκε.</string>
+    <string name="STRID_CMN_MSG_CANCEL">Ακύρωση;</string>
+    <string name="STRID_CMN_NOSECURITY">Καμία</string>
+    <string name="STRID_CMN_OK_ALL">OK</string>
+    <string name="STRID_CMN_REGISTERING">Καταχώρηση...</string>
+    <string name="STRID_CMN_SEARCHING">Αναζήτηση...</string>
+    <string name="STRID_CMN_SSID">SSID</string>
+    <string name="STRID_CMN_WEP">WEP</string>
+    <string name="STRID_CMN_WPA">WPA</string>
+    <string name="STRID_DISCLAIMER_ADD">"Προσθέστε στη συσκευή σας νέες
+δυνατότητες που σας αρέσουν."</string>
+    <string name="STRID_DISCLAIMER_COUNTRY">Διαθεσιμότητα υπηρεσίας</string>
+    <string name="STRID_DISCLAIMER_ENVOLVE">"Υπηρεσία λήψης εφαρμογής
+για την αναβάθμιση της συσκευής σας."</string>
+    <string name="STRID_DISCLAIMER_GOTO">Μετάβαση στο</string>
+    <string name="STRID_DISCLAIMER_INTRODUCTION">Εισαγωγή υπηρεσίας</string>
+    <string name="STRID_DISCLAIMER_TEXT_1">"Η υπηρεσία δεν διανέμεται σε άλλες
+χώρες/περιοχές εκτός από αυτές που
+εμφανίζονται στη \"Διαθεσιμότητα
+υπηρεσίας\"."</string>
+    <string name="STRID_DISCLAIMER_TEXT_2">"Η υπηρεσία δεν διανέμεται σε άλλες
+χώρες/περιοχές εκτός από αυτές που
+εμφανίζονται στο \"Service Availability\"."</string>
+    <string name="STRID_DISCLAIMER_TITLE_1">Εισαγωγή</string>
+    <string name="STRID_DISCLAIMER_TITLE_2">Εισαγωγή</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE">Λειτ. αεροπλάνου</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE_CAM">Λειτ. αεροπλάνου</string>
+    <string name="STRID_FUNC_AP_SETTINGS">Ρυθ. σημείου πρόσβ.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_REGIST">Χειροκίνητη καταχώρησ.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING">Χειροκίνητη ρύθμιση</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING_GUIDE">Ορίζει το σημείο πρόσβασης χειροκίνητα.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_SECURITY">Ασφάλεια</string>
+    <string name="STRID_FUNC_AP_SETTINGS_WPS_PIN_MSG">"Εισαγάγετε τον κωδικό PIN στη
+συσκευή σύνδεσης εντός 2 λεπτών."</string>
+    <string name="STRID_FUNC_AP_SETTING_MSG">Ορίστε το σημείο πρόσβασης προς σύνδεση.</string>
+    <string name="STRID_FUNC_AP_WPSPIN">WPS PIN</string>
+    <string name="STRID_FUNC_CUSTOMKEYSETTING_SET_SELECT_APP">Επιλογή εφαρμογής</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_I">Εφαρμογή</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_TITLE">Εφαρμογή</string>
+    <string name="STRID_FUNC_EZREMOTE">Έξυπνο τηλεχειριστ.</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_EXCEED_NUM_WINDOW">"Δεν είναι δυνατό το άνοιγμα ενός νέου
+παραθύρου, επειδή ο αριθμός των
+ανοιχτών παραθύρων έχει φτάσει στο
+μέγιστο όριο."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_SSL_ERROR">"Η σύνδεση στη μη αξιόπιστη τοποθεσία
+ακυρώθηκε."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_TIMEOUT">"Προέκυψε λήξη του χρονικού ορίου του
+Javascript.
+Η διαδικασία ακυρώθηκε."</string>
+    <string name="STRID_FUNC_HOTSPOT_GUIDE">Εκτελέστε τη διαδικασία ελέγχου ταυτότητας για το ενεργό σημείο (σημείο πρόσβασης δημόσιου ασύρματου LAN).</string>
+    <string name="STRID_FUNC_HOTSPOT_HOTSPOT">Ενεργό σημείο</string>
+    <string name="STRID_FUNC_INPUT_PASSWORD_MSG">Εισαγάγετε τον κωδικό πρόσβασης.</string>
+    <string name="STRID_FUNC_ONETOUCH_NFC_SHOOTING">Με ένα άγγιγμ.(NFC)</string>
+    <string name="STRID_FUNC_SETTINGRESETUNIT">Επαναφορά ρυθμίσ.</string>
+    <string name="STRID_FUNC_SETTINGRESET_SET_INITIALIZE">Αρχικοποίηση</string>
+    <string name="STRID_FUNC_SRPLUS">Έξυπνο τηλεχειριστ.+</string>
+    <string name="STRID_FUNC_VIEWONTV_MSG_APCONNECT_1">Αναζήτηση σημείου πρόσβασης.</string>
+    <string name="STRID_FUNC_WPS_PUSH">Πάτημα WPS</string>
+    <string name="STRID_FUNC_WPS_PUSH_GUIDE_DSLR">Καταχωρεί το σημείο πρόσβασης με το πάτημα του κουμπιού WPS του σημείου πρόσβασης.</string>
+    <string name="STRID_FUNC_WPS_PUSH_MSG_DSLR">"Πατήστε το κουμπί WPS του σημείου
+πρόσβασης εντός 2 λεπτών."</string>
+    <string name="STRID_INFO_PIN_CODE">Κωδικός PIN</string>
+    <string name="STRID_INSTALLER_INSTALL">Εγκατάσταση</string>
+    <string name="STRID_INSTALLER_INSTALLING">"Εγκατάσταση...
+Μην απενεργοποιήσετε."</string>
+    <string name="STRID_INSTALLER_INSTALL_PREP">Προετοιμασία εγκατάστασης...</string>
+    <string name="STRID_INSTALLER_UNINSTALL">Κατάργηση εγκατάστασης</string>
+    <string name="STRID_INSTALLER_UNINSTALLING">"Κατάργηση εγκατάστασης...
+Μην απενεργοποιήσετε."</string>
+    <string name="STRID_INSTALLER_UNINSTALL_CONFIRM">"Κατάργηση εγκατάστασης αυτής της
+εφαρμογής;"</string>
+    <string name="STRID_INSTALLER_UNINSTALL_DONE">"Η κατάργηση εγκατάστασης
+ολοκληρώθηκε."</string>
+    <string name="STRID_INSTALLER_UNINSTALL_FAILED">Η κατάργηση εγκατάστασης απέτυχε.</string>
+    <string name="STRID_KEYBOARD_NAME">Αγγλικό πληκτρολ.</string>
+    <string name="STRID_LAUNCHER_APP_FAIL_LAUNCH">"Η εκκίνηση απέτυχε.
+Εγκαταστήστε ξανά."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND">"Η εφαρμογή δεν έχει αντιστοιχιστεί ή
+έχει καταργηθεί η εγκατάστασή της.
+Επαληθεύστε τις \"Προσαρ. ρυθμ.
+πλήκ.\"."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Η εφαρμογή έχει απεγκατασταθεί.
+Επαληθεύστε τη ρύθμιση του στοιχείου
+\"Με ένα άγγιγμ.(NFC)\"."</string>
+    <string name="STRID_LAUNCHER_APP_SORT1">Επιλέξτε εφαρμογή προς ταξινόμηση.</string>
+    <string name="STRID_LAUNCHER_APP_SORT2">Ορίστε θέση ταξινόμησης εφαρμογής.</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_BOTH_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Αυτή τη στιγμή, αυτή η λειτουργία
+είναι απενεργοποιημένη.
+Εγκαταστήστε το \"Έξυπνο τηλεχειριστ.\"
+ή το \"Έξυπνο τηλεχειριστ.+\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Αυτή τη στιγμή, αυτή η λειτουργία
+είναι απενεργοποιημένη.
+Εγκαταστήστε το \"Έξυπνο τηλεχειριστ.\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_PLUS_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Αυτή τη στιγμή, αυτή η λειτουργία
+είναι απενεργοποιημένη.
+Εγκαταστήστε το \"Έξυπνο
+τηλεχειριστ.+\""</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_NETWORK">Αδύνατη η σύνδεση στο διακομιστή. Επαληθεύστε τις \"Ρυθμίσεις δικτύου\".</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_RELOAD">Αδύνατη η σύνδεση στο διακομιστή. Περιμένετε λίγο και κάντε επαναφόρτωση.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION">Η σύνδεση απέτυχε.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION_DESCR">"Δεν ήταν δυνατή η εύρεση σημείου
+πρόσβασης με δυνατότητα σύνδεσης.
+Εκτελέστε \"Ρυθμίσεις δικτύου\"."</string>
+    <string name="STRID_MSG_GUIDE_OK">OK</string>
+    <string name="STRID_SCALARA_DLSYS_AIRPLAIN_MODE_ERROR">"Δεν είναι δυνατή η εκκίνηση της
+εφαρμογής, επειδή έχει οριστεί η
+λειτουργία αεροπλάνου."</string>
+    <string name="STRID_SCALARA_DLSYS_BATTERY_PREHEAT_ERROR">"Δεν είναι δυνατή η εκτέλεση μέχρι να
+μειωθεί η θερμοκρασία της μπαταρίας."</string>
+    <string name="STRID_SCALARA_DLSYS_DOWNLOADING">Λήψη...</string>
+    <string name="STRID_SCALARA_RELOAD">Επαναφόρτ.</string>
+    <string name="STRID_SCALAR_PREIN_CANCEL_DOWNLOADING">Ακύρωση λήψης;</string>
+    <string name="STRID_SCALAR_PREIN_DATE_ERROR">"Ορίστε τη σωστή περιοχή/ημερομηνία/
+ώρα."</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CLOSE">Έξοδος</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CONFIRM">OK</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_CLOSE">"Διαγραφή  Έξοδος"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_RETURN">"Διαγραφή  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK">"Επιλογή  Εισαγωγή"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_CLOSE">"Επιλογή  Εισαγωγή  Έξοδος"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_RETURN">"Επιλογή  Εισαγωγή  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK">Εισαγωγή</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_CLOSE">"Εισαγωγή  Έξοδος"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_RETURN">"Εισαγωγή  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE">"Επιλογή  Έξοδος"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE_2">"Επιλογή  Έξοδος"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN"></string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN_DELETE">"  Διαγραφή"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK">"Επιλογή  Εισαγωγή"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_CLOSE">"Επιλογή  Εισαγωγή  Έξοδος"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE">"Επιλογή  Εισαγωγή  Επιλογή  Έξοδος"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE_2">"Επιλογή  Εισαγωγή  Επιλογή  Έξοδος"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN">"Επιλογή  Εισαγωγή  Επιλογή  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN_2">"Επιλογή  Εισαγωγή  Επιλογή  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_RETURN">"Επιλογή  Εισαγωγή  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK">"Επιλογή  Εισαγωγή"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_CLOSE">"Επιλογή  Εισαγωγή  Έξοδος"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_RETURN">"Επιλογή  Εισαγωγή  "</string>
+    <string name="STRID_SCALAR_PREIN_MSG_CANCEL">Ακύρωση;</string>
+    <string name="STRID_SCALAR_PREIN_SERVER_CERT_ERROR">"Αδύνατη η σύνδεση στο διακομιστή.
+Ορίστε τη σωστή περιοχή/ημερομηνία/
+ώρα και επαληθεύστε τις \"Ρυθμίσεις
+δικτύου\"."</string>
+    <string name="STRID_STRID_APPMANAGER_DESC_ACCOUNT_FULL">"Καταχωρήθηκαν οι εξής πληροφορίες
+λογαριασμού. Μπορείτε να τις διαγρά-
+ψετε με τα βήματα του μενού-
+\"Διαμόρφωση\"-\"Επαναφορά ρυθμίσ.\"-
+\"Αρχικοποίηση\"."</string>
+    <string name="STRID_STRID_MARKET_APP_TITLE">PlayMemories Camera Apps</string>
+    <string name="STRID_STRID_MARKET_NAME">"PlayMemories
+Camera Apps"</string>
+    <string name="STRID_TAB_NETWORK_SETTINGS">Ρυθμίσεις δικτύου</string>
+    <string name="STRID_USBDLAPP_TITLE">Λήψη εφαρμογής</string>
+    <string name="STRID_USBDLAPP_USB_CONNECTING_MSG">"Σύνδεση μέσω USB... Για να αλλάξετε
+τη λειτουργία σύνδεσης USB,
+αποσυνδέστε το καλώδιο USB από τον
+υπολογιστή και συνδέστε το ξανά."</string>
+    <string name="STRID_U_FUNC_CUSTOM_SETTING">Προσαρ. ρυθμ. πλήκ.</string>
+</resources>

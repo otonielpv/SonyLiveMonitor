@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="STRID_AMC_STR_00898">Meny</string>
+    <string name="STRID_AMC_STR_00943">Installation</string>
+    <string name="STRID_AMC_STR_01924">Batteriladdningen för låg.</string>
+    <string name="STRID_AMC_STR_02116">Ställ in område/datum/tid.</string>
+    <string name="STRID_AMC_STR_04079">Specialknappinställningar</string>
+    <string name="STRID_AMC_STR_06084">Ansluter...</string>
+    <string name="STRID_AMC_STR_06155">Ver. %s</string>
+    <string name="STRID_AMC_STR_06199">Registrerat</string>
+    <string name="STRID_AMC_STR_06827">－</string>
+    <string name="STRID_AMC_STR_06932">Stäng</string>
+    <string name="STRID_APPMANAGER_ACCOUNT">Kontoinformation</string>
+    <string name="STRID_APPMANAGER_DESC_ACCOUNT">"Följande kontoinformation har
+registrerats. Du kan radera genom
+att följa stegen i menyn-\"Installation\"
+-\"Initiera\"."</string>
+    <string name="STRID_APPMANAGER_DESC_NO_ACCOUNT">Kontoinformationen registrerades inte.</string>
+    <string name="STRID_APPMANAGER_MAN_DEL">Hantera och ta bort</string>
+    <string name="STRID_APPMANAGER_NAME">"Program-
+hantering"</string>
+    <string name="STRID_APPMANAGER_OPEN_STORAGE" formatted="false">Tillgängligt utrymme: %s%s</string>
+    <string name="STRID_APPMANAGER_REORDER">Sortera</string>
+    <string name="STRID_APPMANAGER_SHOW_ACCOUNT">Visa kontoinformation</string>
+    <string name="STRID_APPMANAGER_TITLE">Programhantering</string>
+    <string name="STRID_CAU_AP_CANNOT_FIND">Kan inte hitta åtkomstpunkten.</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WEP_FAILED_MANUAL">"Kan inte verifiera med WEP.
+Lösenordet är
+felaktigt eller IP-adressinställningen
+är felaktig."</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WPA_FAILED">"Kan inte verifiera med WPA/WPA2.
+Ange lösenordet igen."</string>
+    <string name="STRID_CAU_AP_NO_RESPONSE">Inget svar från åtkomstpunkten.</string>
+    <string name="STRID_CMN_CANCEL">Avbryt</string>
+    <string name="STRID_CMN_CONNECTED_DSLR">Ansluten.</string>
+    <string name="STRID_CMN_MSG_CANCEL">Avbryt?</string>
+    <string name="STRID_CMN_NOSECURITY">Ingen</string>
+    <string name="STRID_CMN_OK_ALL">OK</string>
+    <string name="STRID_CMN_REGISTERING">Registrerar...</string>
+    <string name="STRID_CMN_SEARCHING">Söker...</string>
+    <string name="STRID_CMN_SSID">SSID</string>
+    <string name="STRID_CMN_WEP">WEP</string>
+    <string name="STRID_CMN_WPA">WPA</string>
+    <string name="STRID_DISCLAIMER_ADD">"Lägg till nya funktioner som
+du vill att din enhet ska ha."</string>
+    <string name="STRID_DISCLAIMER_COUNTRY">Servicetillgänglighet</string>
+    <string name="STRID_DISCLAIMER_ENVOLVE">"Tjänsten för nerladdning av
+program som gäller för din enhet."</string>
+    <string name="STRID_DISCLAIMER_GOTO">Gå till</string>
+    <string name="STRID_DISCLAIMER_INTRODUCTION">Serviceintroduktion</string>
+    <string name="STRID_DISCLAIMER_TEXT_1">"Service tillhandahålls endast
+i de länder/regioner som
+visas under \"Servicetillgänglighet\"."</string>
+    <string name="STRID_DISCLAIMER_TEXT_2">"Service tillhandahålls endast
+i de länder/regioner som
+visas under \"Service Availability\"."</string>
+    <string name="STRID_DISCLAIMER_TITLE_1">Introduktion</string>
+    <string name="STRID_DISCLAIMER_TITLE_2">Introduktion</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE">Flygplansläge</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE_CAM">Flygplansläge</string>
+    <string name="STRID_FUNC_AP_SETTINGS">Inst. åtkomstpunkt</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_REGIST">Manuell registrering</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING">Manuell inställning</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING_GUIDE">Ställer in åtkomstpunkten manuellt.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_SECURITY">Säkerhet</string>
+    <string name="STRID_FUNC_AP_SETTINGS_WPS_PIN_MSG">"Ange PIN-kod för
+anslutningsenheten inom 2 minuter."</string>
+    <string name="STRID_FUNC_AP_SETTING_MSG">Ställer in åtkomstpunkt att ansluta till.</string>
+    <string name="STRID_FUNC_AP_WPSPIN">WPS PIN</string>
+    <string name="STRID_FUNC_CUSTOMKEYSETTING_SET_SELECT_APP">Välj program</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_I">Program</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_TITLE">Program</string>
+    <string name="STRID_FUNC_EZREMOTE">Smart-fjärrkontroll</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_EXCEED_NUM_WINDOW">"Kan inte öppna ett nytt fönster
+eftersom begränsningen för
+antalet öppnade fönster
+har överskridits."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_SSL_ERROR">"Anslutningen avbröts
+på grund av osäker plats."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_TIMEOUT">"Javascript tidsutlöstes.
+Processen avbröts."</string>
+    <string name="STRID_FUNC_HOTSPOT_GUIDE">Utför verifieringsförfarande för hotspot (allmän åtkomstpunkt för trådlöst LAN).</string>
+    <string name="STRID_FUNC_HOTSPOT_HOTSPOT">Hotspot</string>
+    <string name="STRID_FUNC_INPUT_PASSWORD_MSG">Ange lösenord.</string>
+    <string name="STRID_FUNC_ONETOUCH_NFC_SHOOTING">One-touch(NFC)</string>
+    <string name="STRID_FUNC_SETTINGRESETUNIT">Återställ inställning</string>
+    <string name="STRID_FUNC_SETTINGRESET_SET_INITIALIZE">Initiera</string>
+    <string name="STRID_FUNC_SRPLUS">Smart-fjärrkontroll+</string>
+    <string name="STRID_FUNC_VIEWONTV_MSG_APCONNECT_1">Söker efter en åtkomstpunkt.</string>
+    <string name="STRID_FUNC_WPS_PUSH">Tryck på WPS</string>
+    <string name="STRID_FUNC_WPS_PUSH_GUIDE_DSLR">Registrerar åtkomstpunkten genom att trycka på åtkomstpunktens WPS-knapp.</string>
+    <string name="STRID_FUNC_WPS_PUSH_MSG_DSLR">"Tryck på åtkomstpunktens
+WPS-knapp inom 2 minuter."</string>
+    <string name="STRID_INFO_PIN_CODE">PIN-kod</string>
+    <string name="STRID_INSTALLER_INSTALL">Installera</string>
+    <string name="STRID_INSTALLER_INSTALLING">"Installerar...
+Stäng inte av."</string>
+    <string name="STRID_INSTALLER_INSTALL_PREP">Förbereder installation...</string>
+    <string name="STRID_INSTALLER_UNINSTALL">Avinstallera</string>
+    <string name="STRID_INSTALLER_UNINSTALLING">"Avinstallerar...
+Stäng inte av."</string>
+    <string name="STRID_INSTALLER_UNINSTALL_CONFIRM">Avinstallera detta program?</string>
+    <string name="STRID_INSTALLER_UNINSTALL_DONE">Avinstallering slutförd.</string>
+    <string name="STRID_INSTALLER_UNINSTALL_FAILED">Avinstallering misslyckades.</string>
+    <string name="STRID_KEYBOARD_NAME">Eng. tangentbord</string>
+    <string name="STRID_LAUNCHER_APP_FAIL_LAUNCH">"Uppstart misslyckades.
+Installera igen."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND">"Programmet är inte inställt eller
+har inte avinstallerats.
+Verifiera \"Specialknappinst.\"."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Programmet har avinstallerats.
+Verifiera inställningen för
+\"One-touch(NFC)\"."</string>
+    <string name="STRID_LAUNCHER_APP_SORT1">Välj vilket program som ska sorteras.</string>
+    <string name="STRID_LAUNCHER_APP_SORT2">Ange sorteringsläge för programmet.</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_BOTH_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Den här funktionen är för
+tillfället inaktiverad. Installera
+\"Smart-fjärrkontroll\" eller
+\"Smart-fjärrkontroll+\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Den här funktionen är för
+tillfället inaktiverad. Installera
+\"Smart-fjärrkontroll\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_PLUS_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Den här funktionen är för
+tillfället inaktiverad. Installera
+\"Smart-fjärrkontroll+\""</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_NETWORK">Kunde inte ansluta till servern. Bekräfta \"Nätverksinställ.\".</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_RELOAD">Kunde inte ansluta till servern. Vänta en stund och ladda sedan igen.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION">Anslutning misslyckades.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION_DESCR">"Ingen anslutningsbar åtkomstpunkt
+kunde hittas.
+Utför \"Nätverksinställ.\"."</string>
+    <string name="STRID_MSG_GUIDE_OK">OK</string>
+    <string name="STRID_SCALARA_DLSYS_AIRPLAIN_MODE_ERROR">"Kan inte starta programmet
+eftersom flygplansläge är inställt."</string>
+    <string name="STRID_SCALARA_DLSYS_BATTERY_PREHEAT_ERROR">"Går ej att utföra förrän
+batteritemperaturen har sjunkit."</string>
+    <string name="STRID_SCALARA_DLSYS_DOWNLOADING">Laddar ner...</string>
+    <string name="STRID_SCALARA_RELOAD">Ladda igen</string>
+    <string name="STRID_SCALAR_PREIN_CANCEL_DOWNLOADING">Avbryt nerladdning?</string>
+    <string name="STRID_SCALAR_PREIN_DATE_ERROR">Ställ in korrekt område/datum/tid.</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CLOSE">Avsluta</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CONFIRM">OK</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_CLOSE">"Radera  Avsluta"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_RETURN">"Radera  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK">"Välj  Enter"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_CLOSE">"Välj  Enter  Avsluta"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_RETURN">"Välj  Enter  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK">Enter</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_CLOSE">"Enter  Avsluta"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_RETURN">"Enter  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE">"Alternativ  Avsluta"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE_2">"Alternativ  Avsluta"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN"></string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN_DELETE">"  Radera"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK">"Välj  Enter"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_CLOSE">"Välj  Enter  Avsluta"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE">"Välj  Enter  Alternativ  Avsluta"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE_2">"Välj  Enter  Alternativ  Avsluta"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN">"Välj  Enter  Alternativ  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN_2">"Välj  Enter  Alternativ  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_RETURN">"Välj  Enter  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK">"Välj  Enter"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_CLOSE">"Välj  Enter  Avsluta"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_RETURN">"Välj  Enter  "</string>
+    <string name="STRID_SCALAR_PREIN_MSG_CANCEL">Avbryt?</string>
+    <string name="STRID_SCALAR_PREIN_SERVER_CERT_ERROR">"Kunde inte ansluta till servern.
+Ställ in korrekt område/datum/tid
+och verifiera \"Nätverksinställ.\"."</string>
+    <string name="STRID_STRID_APPMANAGER_DESC_ACCOUNT_FULL">"Följande kontoinformation har
+registrerats.
+Du kan radera genom att följa
+stegen i menyn-\"Installation\"-
+\"Återställ inställning\"-\"Initiera\"."</string>
+    <string name="STRID_STRID_MARKET_APP_TITLE">PlayMemories Camera Apps</string>
+    <string name="STRID_STRID_MARKET_NAME">"PlayMemories
+Camera Apps"</string>
+    <string name="STRID_TAB_NETWORK_SETTINGS">Nätverksinställ.</string>
+    <string name="STRID_USBDLAPP_TITLE">Ladda ner program</string>
+    <string name="STRID_USBDLAPP_USB_CONNECTING_MSG">"Ansluter via USB...
+Om du vill ändra USB-anslutningsläget
+ska du koppla bort USB-kabeln från
+datorn och återansluta."</string>
+    <string name="STRID_U_FUNC_CUSTOM_SETTING">Specialknappinst.</string>
+</resources>

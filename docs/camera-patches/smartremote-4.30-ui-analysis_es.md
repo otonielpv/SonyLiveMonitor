@@ -1,0 +1,15 @@
+# Análisis estático de la UI y punto de entrada de Smart Remote 4.30
+
+[English](smartremote-4.30-ui-analysis.md) · [中文](smartremote-4.30-ui-analysis_zh.md)
+
+Objetivo: `camera-patches/SmartRemote-a6000-original-v4.30.apk` (original sin modificar). Los scripts de desempaquetado y el parser DEX en Python puro usados para este análisis están fuera del repositorio, bajo `analysis_430/ui/`. Manifest: `LAUNCHER=SRCtrl` (`singleInstance`); estado raíz `APP_SRCTRL=SRCtrlRootState` (`Factory$RootStateFactory.init`).
+
+Evidencia clave, toda trazada al bytecode:
+
+1. `SRCtrlRootState.onResume()` registra `WIFI_STATE_CHANGED`, `DIRECT_STATE_CHANGED` y `GROUP_CREATE_*`. Cuando Wi-Fi no está `DISABLED`, registra `Disable Wi-Fi for initialization` y llama a `WifiManager.setWifiEnabled(false)`. Cuando Wi-Fi ya está `DISABLED`, registra `Clean start Wi-Fi` y llama a `setWifiEnabled(true)`. La rama `WIFI_STATE_DISABLED` registra `Restarting Wi-Fi` y publica `SRCtrlRootState$1`, cuyo `run()` vuelve a llamar a `setWifiEnabled(true)`. Por tanto, el arranque reinicia Wi-Fi y necesariamente derriba una conexión STA existente.
+2. `handleWifiStateChanged(I)`: el estado `3` (`ENABLED`) llama a `IWifiP2pManager.setDirectEnabled(true)` (`WifiP2pManagerJb` → `WifiP2pExtManager.setDirectEnabled`).
+3. `handleDirectStateChanged(I,I)`: el switch empaquetado para el estado `3` (`ENABLED`) llama a `startGroupOwner()`. Ese método llama a `setSsidPostfix()` y luego a `startGo(networkId)` → `WifiP2pManagerJb.startGo` → `WifiP2pExtManager.createGroup(channel, listener)`. La ruta de reintento ante fallo de creación de grupo, `handleGroupCreateFailure`, también llama a `startGroupOwner()`. El arranque crea automáticamente un Group Owner P2P.
+4. No existe ningún punto de entrada para **unirse a una red Wi-Fi existente / seleccionar una red / convertirse en cliente AP**. El DEX completo no contiene llamadas a `WifiManager.addNetwork`, `startScan`, `getScanResults` ni `WifiConfiguration`. WPS PBC/PIN solo se accede desde `NwWaitingState.handleProvisioningRequest` (`Provisioning Request: WPS PUSH BUTTON/PIN`) y lleva a `ID_WPS_PBC` / `ID_WPS_PIN`; esto es el GO aceptando a un par en el grupo. `startWpsPbc/Pin` llama a `WifiP2pExtManager.connect`. No hay ningún botón de UI aparte para crear el GO; la cadena de ciclo de vida más broadcasts lo dispara automáticamente.
+5. Evidencia solo de cadenas: `DIRECT-`, `createGroup` y `startGroupOwner` están presentes. `com.sony.wifi.*` son clases de sistema del fabricante fuera de este APK, así que su comportamiento interno no puede determinarse a partir del APK por sí solo.
+
+Conclusión: la observación del usuario es correcta. La versión 4.30 reinicia Wi-Fi a la fuerza al arrancar y crea automáticamente un Group Owner P2P; no se encontró ninguna ruta de UI que haga de la cámara un cliente STA de un AP existente. Sigue sin saberse si el `createGroup` privado del fabricante reutiliza o preserva una conexión existente; eso requiere evidencia del lado del firmware.

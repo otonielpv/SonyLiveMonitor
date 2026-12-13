@@ -1,0 +1,4 @@
+01-01 00:13:41.855  1274  1302 I SR      : 01-01 00:14:58.647 [slog-heartbeat] heartbeat alive #52
+01-01 00:13:46.864  1274  1302 I SR      : 01-01 00:15:03.656 [slog-heartbeat] heartbeat alive #53
+01-01 00:13:51.877  1274  1302 I SR      : 01-01 00:15:08.669 [slog-heartbeat] heartbeat alive #54
+01-01 00:13:55.734  1274  1274 D AppRoot : onKeyDown 232

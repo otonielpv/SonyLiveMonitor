@@ -1,0 +1,1140 @@
+01-01 00:00:03.044   435   442 V NativeSyncAndroid: SyncAndroid_notify_cb: Res(8)
+01-01 00:00:03.044   435   442 V SyncAndroidService: :Resume: im_type=8
+01-01 00:00:03.049   435   442 D SettingsProvider: waiting for setting version changed...
+01-01 00:00:03.049   435   442 D SettingsProvider: waited for 0 ms
+01-01 00:00:03.054   435   442 D PackageManager: The following path will be sync !!: /data/app /data/app-private
+01-01 00:00:03.214   435   443 V BatteryService: BS_notify_cb: from 9241c2
+01-01 00:00:03.217   435   460 V BatteryService: BS_notify_update_thread: CMD: Update  qid:9260f1, count=12
+01-01 00:00:03.217   435   460 V BATT    : update()
+01-01 00:00:03.217   435   460 V BatteryService: android_server_BatteryService_update: Begin
+01-01 00:00:03.217   435   460 V BatteryService: android_server_BatteryService_update: End
+01-01 00:00:03.220   435   443 V BatteryService: BS_notify_cb: from 924126
+01-01 00:00:03.224   435   443 V BatteryService: BS_notify_cb: from 924126
+01-01 00:00:03.297   435   466 I WindowManager: Aspect: 169
+01-01 00:00:03.317   435   466 I ActivityManager: Config changed: { scale=1.0 imsi=0/0 loc=md_US touch=3 keys=1/1/2 nav=2/1 orien=2 layout=17 uiMode=17 seq=5}
+01-01 00:00:03.345   507   507 D ScalarALauncher: onConfigurationChanged S:newConfig={ scale=1.0 imsi=0/0 loc=md_US touch=3 keys=1/1/2 nav=2/1 orien=2 layout=17 uiMode=17 seq=5}
+01-01 00:00:03.346   507   507 D ScalarALauncher: onConfigurationChanged oldLocale=md_US, newLocale=md_US
+01-01 00:00:03.346   507   507 D ScalarALauncher: onConfigurationChanged E
+01-01 00:00:03.427   435   450 D InputManagerService: don't storeSettings because android don't display yet
+01-01 00:00:03.550   435   442 D PackageManager: Removing package com.sony.imaging.app.srctrl
+01-01 00:00:03.637   435   443 V BatteryService: BS_notify_cb: from 9241c2
+01-01 00:00:03.644   435   443 V BatteryService: BS_notify_cb: from 9241c2
+01-01 00:00:03.649   435   460 W BatteryStatsImpl: Couldn't get kernel wake lock stats
+01-01 00:00:03.722   435   442 D PackageManager:   Services: com.sony.imaging.app.srctrl.webapi.service.OrbAndroidServiceEx
+01-01 00:00:03.723   435   442 D PackageManager:   Activities: com.sony.imaging.app.srctrl.SRCtrl
+01-01 00:00:03.770   435   442 W PackageManager: Not granting permission android.permission.ACCESS_SURFACE_FLINGER to package com.sony.imaging.app.srctrl (protectionLevel=2 flags=0x8bec5)
+01-01 00:00:03.771   435   442 D PackageManager: New apk found! name:com.sony.imaging.app.srctrl
+01-01 00:00:03.844   435   442 I PackageManager: /data/app/mod.sony.imaging.app.srctrl-2.apk changed; collecting certs
+01-01 00:00:04.485   435   460 V BatteryService: BS_notify_update_thread: CMD: Update  qid:9260f1, count=13
+01-01 00:00:04.485   435   460 V BATT    : update()
+01-01 00:00:04.485   435   460 V BatteryService: android_server_BatteryService_update: Begin
+01-01 00:00:04.485   435   460 V BatteryService: android_server_BatteryService_update: End
+01-01 00:00:04.504   435   460 V BatteryService: BS_notify_update_thread: CMD: Update  qid:9260f1, count=14
+01-01 00:00:04.504   435   460 V BATT    : update()
+01-01 00:00:04.504   435   460 V BatteryService: android_server_BatteryService_update: Begin
+01-01 00:00:04.505   435   460 V BatteryService: android_server_BatteryService_update: End
+01-01 00:00:04.505   435   460 V BatteryService: BS_notify_update_thread: CMD: Update  qid:9260f1, count=15
+01-01 00:00:04.505   435   460 V BATT    : update()
+01-01 00:00:04.505   435   460 V BatteryService: android_server_BatteryService_update: Begin
+01-01 00:00:04.505   435   460 V BatteryService: android_server_BatteryService_update: End
+01-01 00:00:04.505   435   460 V BatteryService: BS_notify_update_thread: CMD: Update  qid:9260f1, count=16
+01-01 00:00:04.505   435   460 V BATT    : update()
+01-01 00:00:04.505   435   460 V BatteryService: android_server_BatteryService_update: Begin
+01-01 00:00:04.505   435   460 V BatteryService: android_server_BatteryService_update: End
+01-01 00:00:09.450   435   442 I PackageManager: Package mod.sony.imaging.app.srctrl codePath changed from /data/app/mod.sony.imaging.app.srctrl-1.apk to /data/app/mod.sony.imaging.app.srctrl-2.apk; Retaining data and using new
+01-01 00:00:09.462   435   442 W PackageManager: Code path for pkg : mod.sony.imaging.app.srctrl changing from /data/app/mod.sony.imaging.app.srctrl-1.apk to /data/app/mod.sony.imaging.app.srctrl-2.apk
+01-01 00:00:09.463   435   442 W PackageManager: Resource path for pkg : mod.sony.imaging.app.srctrl changing from /data/app/mod.sony.imaging.app.srctrl-1.apk to /data/app/mod.sony.imaging.app.srctrl-2.apk
+01-01 00:00:09.470   435   442 W PackageManager: Not granting permission android.permission.ACCESS_SURFACE_FLINGER to package mod.sony.imaging.app.srctrl (protectionLevel=2 flags=0x8be44)
+01-01 00:00:09.474   435   442 D PackageManager: New apk found! name:mod.sony.imaging.app.srctrl
+01-01 00:00:09.602   435   442 D PackageManager: New apk found! name:com.github.ma1co.openmemories.tweak
+01-01 00:00:09.631   435   442 D PackageManager: New apk found! name:com.voxivoid.recipelab
+01-01 00:00:09.633   435   442 I PackageManager: No files under this dir: /data/app-private
+01-01 00:00:09.644   435   442 D PackageManager: broadcasting ACTION_PACKAGE_ADDED continueously for: com.sony.imaging.app.srctrl
+01-01 00:00:09.650   435   442 D PackageManager: broadcasting ACTION_PACKAGE_ADDED continueously for: mod.sony.imaging.app.srctrl
+01-01 00:00:09.655   435   442 D PackageManager: broadcasting ACTION_PACKAGE_ADDED continueously for: com.github.ma1co.openmemories.tweak
+01-01 00:00:09.660   435   442 D PackageManager: broadcasting ACTION_PACKAGE_ADDED continueously for: com.voxivoid.recipelab
+01-01 00:00:09.660   435   442 D PackageManager: End in syncAppsFromFilesystemToRam!
+01-01 00:00:09.661   435   442 V SyncAndroidService: syncAppsFromFilesystemToRam OK
+01-01 00:00:09.661   435   442 V NativeSyncAndroid: SyncAndroid_notify_cb: Res(8) done.
+01-01 00:00:10.010   507   507 D ScalarALauncher.Model: onReceive intent=Intent { act=PackageManagerService.intent.action.ACTION_PACKAGE_LIST_ADDED flg=0x10000000 (has extras) }
+01-01 00:00:10.018   507   507 D ScalarALauncher.Model: startLoader isLaunching=true
+01-01 00:00:10.019   507   547 D ScalarALauncher.Model: LoaderTask#run start:63914
+01-01 00:00:10.019   507   547 D ScalarALauncher.Model: loadAndBindAllApps mAllAppsLoaded=false
+01-01 00:00:10.019   507   547 D ScalarALauncher.Model: call queryIntentActivities 63914
+01-01 00:00:10.019   507   507 D ScalarALauncher.Model: Posting rendering request for adding now size: 4
+01-01 00:00:10.043   507   507 D ScalarALauncher.Model: onReceive intent=Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.sony.imaging.app.srctrl flg=0x10000000 (has extras) }
+01-01 00:00:10.043   507   507 D ScalarALauncher.Model: Skipping the installed icon for apk: com.sony.imaging.app.srctrlnum: 4
+01-01 00:00:10.051   507   507 D ScalarALauncher.Model: onReceive intent=Intent { act=android.intent.action.PACKAGE_ADDED dat=package:mod.sony.imaging.app.srctrl flg=0x10000000 (has extras) }
+01-01 00:00:10.051   507   507 D ScalarALauncher.Model: Skipping the installed icon for apk: mod.sony.imaging.app.srctrlnum: 3
+01-01 00:00:10.070   507   547 D ScalarALauncher.Model: called queryIntentActivities 63966
+01-01 00:00:10.073   507   507 D ScalarALauncher.Model: onReceive intent=Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.github.ma1co.openmemories.tweak flg=0x10000000 (has extras) }
+01-01 00:00:10.073   507   507 D ScalarALauncher.Model: Skipping the installed icon for apk: com.github.ma1co.openmemories.tweaknum: 2
+01-01 00:00:10.076   507   547 D ScalarALauncher.Model: queryIntentActivities got 6 apps
+01-01 00:00:10.076   507   547 D ScalarALauncher.Model: start loading icon:63971
+01-01 00:00:10.079   507   507 D ScalarALauncher.Model: onReceive intent=Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.voxivoid.recipelab flg=0x10000000 (has extras) }
+01-01 00:00:10.084   507   507 D ScalarALauncher.Model: Skipping the installed icon for apk: com.voxivoid.recipelabnum: 1
+01-01 00:00:10.084   507   507 D ScalarALauncher.Model: notifySSBComplete
+01-01 00:00:10.084   507   507 D ScalarALauncher: onSSBCompleted
+01-01 00:00:10.109   435   451 I ActivityManager: Force stopping package com.sony.imaging.app.srctrl uid=10005
+01-01 00:00:10.120   507   547 D IconCahce: activityLabel = SonyLiveMonitor     
+01-01 00:00:10.120   507   547 D IconCahce: ActivityLabel is used
+01-01 00:00:10.120   507   547 D IconCahce: entry.title = SonyLiveMonitor     
+01-01 00:00:10.277   507   547 W ResourceType: No package identifier when getting value for resource number 0x00000000
+01-01 00:00:10.294   435   450 W RecognitionManagerService: no available voice recognition services found
+01-01 00:00:10.304   507   547 W System.err: android.content.res.Resources$NotFoundException: String resource ID #0x0
+01-01 00:00:10.362   507   547 W System.err: 	at android.content.res.Resources.getText(Resources.java:201)
+01-01 00:00:10.364   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.IconCache.cacheLocked(IconCache.java:149)
+01-01 00:00:10.364   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.IconCache.getTitleAndIcon(IconCache.java:92)
+01-01 00:00:10.364   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.ApplicationInfo.<init>(ApplicationInfo.java:62)
+01-01 00:00:10.365   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.ScalarALauncherModel$LoaderTask.loadApplicationInfo(ScalarALauncherModel.java:544)
+01-01 00:00:10.367   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.ScalarALauncherModel$LoaderTask.loadAllAppsByBatch(ScalarALauncherModel.java:509)
+01-01 00:00:10.368   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.ScalarALauncherModel$LoaderTask.loadAndBindAllApps(ScalarALauncherModel.java:431)
+01-01 00:00:10.368   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.ScalarALauncherModel$LoaderTask.run(ScalarALauncherModel.java:346)
+01-01 00:00:10.368   507   547 W System.err: 	at android.os.Handler.handleCallback(Handler.java:587)
+01-01 00:00:10.368   507   547 W System.err: 	at android.os.Handler.dispatchMessage(Handler.java:92)
+01-01 00:00:10.368   507   547 W System.err: 	at android.os.Looper.loop(Looper.java:130)
+01-01 00:00:10.369   507   547 W System.err: 	at android.os.HandlerThread.run(HandlerThread.java:60)
+01-01 00:00:10.370   507   547 D IconCahce: applicationLabel = OpenMemories: Tweak
+01-01 00:00:10.371   507   547 D IconCahce: ApplicationLabel is used
+01-01 00:00:10.371   507   547 D IconCahce: entry.title = OpenMemories: Tweak
+01-01 00:00:10.376   435   450 W Searchables: No global search activity found
+01-01 00:00:10.417   435   450 W RecognitionManagerService: no available voice recognition services found
+01-01 00:00:10.424   435   450 W Searchables: No global search activity found
+01-01 00:00:10.458   435   450 W RecognitionManagerService: no available voice recognition services found
+01-01 00:00:10.467   435   450 W Searchables: No global search activity found
+01-01 00:00:10.476   507   547 D IconCahce: activityLabel = 胶片坊
+01-01 00:00:10.476   507   547 D IconCahce: ActivityLabel is used
+01-01 00:00:10.476   507   547 D IconCahce: entry.title = 胶片坊
+01-01 00:00:10.493   507   547 D ScalarALauncher.Model: finish loading icon:64388
+01-01 00:00:10.501   507   547 D ScalarALauncher.Model: finish rearranging apps:64397
+01-01 00:00:10.502   507   547 D ScalarALauncher.Model: saveAlignment head:64397
+01-01 00:00:10.507   507   547 D ScalarALauncher.Model: saveAlignment end:64402
+01-01 00:00:10.507   435   450 W RecognitionManagerService: no available voice recognition services found
+01-01 00:00:10.507   507   547 D ScalarALauncher.Model: finish loading appinfo:64403
+01-01 00:00:10.508   507   507 D ScalarALauncher.Model: call bindAllApplications:64403
+01-01 00:00:10.509   507   547 D ScalarALauncher.Model: called loadAndBindAllApps:64405
+01-01 00:00:10.509   507   547 D ScalarALauncher.Model: LoaderTask#run end:64405
+01-01 00:00:10.517   435   450 W Searchables: No global search activity found
+01-01 00:00:10.534   507   507 D ScalarALauncher.AllAppsGridView: setApps Gridview checkFocus
+01-01 00:00:10.535   507   507 D ScalarALauncher.Model: called bindAllApplications:64430
+01-01 00:00:10.991   435   442 V BatteryService: BS_notify_cb: from 9241c2
+01-01 00:00:10.991   435   442 V BatteryService: BS_notify_cb: from 924126
+01-01 00:00:10.991   435   460 V BatteryService: BS_notify_update_thread: CMD: Update  qid:9260f1, count=17
+01-01 00:00:10.992   435   460 V BATT    : update()
+01-01 00:00:11.002   435   460 V BatteryService: android_server_BatteryService_update: Begin
+01-01 00:00:11.002   435   460 V BatteryService: android_server_BatteryService_update: End
+01-01 00:00:11.002   435   460 V BatteryService: BS_notify_update_thread: CMD: Update  qid:9260f1, count=18
+01-01 00:00:11.002   435   460 V BATT    : update()
+01-01 00:00:11.002   435   460 V BatteryService: android_server_BatteryService_update: Begin
+01-01 00:00:11.002   435   460 V BatteryService: android_server_BatteryService_update: End
+01-01 00:00:11.391   435   442 V BatteryService: BS_notify_cb: from 9241c2
+01-01 00:00:11.391   435   460 V BatteryService: BS_notify_update_thread: CMD: Update  qid:9260f1, count=19
+01-01 00:00:11.391   435   460 V BATT    : update()
+01-01 00:00:11.391   435   460 V BatteryService: android_server_BatteryService_update: Begin
+01-01 00:00:11.391   435   460 V BatteryService: android_server_BatteryService_update: End
+01-01 00:00:12.352   435   442 V BatteryService: BS_notify_cb: from 924126
+01-01 00:00:12.357   435   460 V BatteryService: BS_notify_update_thread: CMD: Update  qid:9260f1, count=20
+01-01 00:00:12.359   435   460 V BATT    : update()
+01-01 00:00:12.359   435   460 V BatteryService: android_server_BatteryService_update: Begin
+01-01 00:00:12.359   435   460 V BatteryService: android_server_BatteryService_update: End
+01-01 00:00:14.637   507   507 W ScalarALauncher: onKeyDown ignore
+01-01 00:00:14.681   435   442 I SensorArbiterObserver: update state --> android
+01-01 00:00:14.726   435   442 V DAConnectionManagerService-JNI: arbiter callback: cmd=2
+01-01 00:00:14.726   435   442 D DAConnectionManagerService-JNI: pthread cond signal - wake up a thread
+01-01 00:00:14.729   435   482 D DAConnectionManagerService-JNI: function : app_list
+01-01 00:00:14.730   435   482 D DAConnectionManagerService: onChange: state = 2
+01-01 00:00:14.732   435   482 D DAConnectionManagerService: packageName = com.sony.scalar.dlsys.scalaralauncher
+01-01 00:00:14.732   435   482 D DAConnectionManagerService: className   = com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher
+01-01 00:00:14.732   435   482 D DAConnectionManagerService: param       = 
+01-01 00:00:14.732   435   482 D DAConnectionManagerService: key         = null
+01-01 00:00:14.733   435   482 D DAConnectionManagerService: Locale Requested : md_US -> zh-CN
+01-01 00:00:14.733   435   482 D DAConnectionManagerService:     new Locale(zh, CN)
+01-01 00:00:14.739   435   482 I ActivityManager: Config changed: { scale=1.0 imsi=0/0 loc=zh_CN touch=3 keys=1/1/2 nav=2/1 orien=2 layout=17 uiMode=17 seq=6}
+01-01 00:00:14.776   507   507 D ScalarALauncher: onConfigurationChanged S:newConfig={ scale=1.0 imsi=0/0 loc=zh_CN touch=3 keys=1/1/2 nav=2/1 orien=2 layout=17 uiMode=17 seq=6}
+01-01 00:00:14.776   507   507 D ScalarALauncher: onConfigurationChanged oldLocale=md_US, newLocale=zh_CN
+01-01 00:00:14.827   435   482 D DAConnectionManagerService-JNI: android_server_DAConnectionManagerService_getAirplaneMode
+01-01 00:00:14.829   435   482 D DAConnectionManagerService: Not change airplane mode
+01-01 00:00:14.844   435   482 I ActivityManager: Starting: Intent { act=android.intent.action.MAIN flg=0x10000000 cmp=com.sony.scalar.dlsys.scalaralauncher/.ScalarALauncher (has extras) } from pid 435
+01-01 00:00:14.952   435   482 D DAConnectionManagerService-JNI: start waiting...
+01-01 00:00:15.173   435   450 D InputManagerService: mSystemStateReciever#onReceive:com.android.server.DAConnectionManagerService.BootCompleted
+01-01 00:00:15.173   435   450 D InputManagerService: android is first displayed
+01-01 00:00:15.225   435   450 D InputManagerService: updateImeProperties:defaultIme(com.sony.scalar.dlsys.scalarasoftkeyboard/.SoftKeyboard) is found
+01-01 00:00:15.235   497   497 V AvindexProviderReceiver: onReceive : com.android.server.DAConnectionManagerService.BootCompleted
+01-01 00:00:15.246   435   450 D InputManagerService: restoreSettings:defaultIme=com.sony.scalar.dlsys.scalarasoftkeyboard/.SoftKeyboard
+01-01 00:00:15.246   435   450 I InputManagerService: restoreSettings:don't restore default ime because it isn't changed
+01-01 00:00:15.251   435   450 I MountServiceCore: ACTION_D2A intent was received.
+01-01 00:00:15.261   435   842 I MountServiceCore-JNI: jboolean android::android_server_MountServiceCore_start(JNIEnv*, _jobject*)
+01-01 00:00:15.262   435   843 I MountServiceCore-JNI: void* android::onEvent(void*)
+01-01 00:00:15.291   435   843 D MountServiceCore-JNI: waiting...
+01-01 00:00:15.292   435   842 I SDCom   : [A:435] msgqId(RX): 0x158610B
+01-01 00:00:15.298   435   842 I _MountServiceSDComClient_: MountServiceSDComClient::registMediaEvent() called.
+01-01 00:00:15.302   435   842 I _MountServiceSDComClient_:   SDCOM sdResult = 0
+01-01 00:00:15.302   435   842 I _MountServiceSDComClient_: MountServiceSDComClient::registMediaEvent() end. ret = true
+01-01 00:00:15.302   435   842 I MountServiceCore-JNI: bool android::onDaemonConnected()
+01-01 00:00:15.328   507   507 D ScalarALauncher.AllAppsGridView: setMode from null to APP_LIST
+01-01 00:00:15.332   435   845 I MountServiceCore-JNI: _jobjectArray* android::android_server_MountServiceCore_getList(JNIEnv*, _jobject*)
+01-01 00:00:15.332   435   845 I SDCom   : [A:435] SDCom: 08:48:19 Jan 24 2019
+01-01 00:00:15.333   435   845 I SDCom   : [A:435] msgqId(RX): 0x1586113
+01-01 00:00:15.335   435   845 I _MountServiceSDComClient_: MountServiceSDComClient::getMediaStatus() called.
+01-01 00:00:15.340   435   845 I _MountServiceSDComClient_:   SDCOM sdResult = 0
+01-01 00:00:15.340   435   845 I _MountServiceSDComClient_:   SDCOM mediaStatus = 3
+01-01 00:00:15.340   435   845 I _MountServiceSDComClient_: MountServiceSDComClient::getMediaStatus() ret = 2
+01-01 00:00:15.345   435   845 I MountServiceCore: Media already mounted on daemon connection
+01-01 00:00:15.345   435   845 I PackageManager: Updating external media status from unmounted to mounted
+01-01 00:00:15.348   435   845 I MountServiceCore: onDaemonConnected ready
+01-01 00:00:15.362   497   497 V AvindexProviderService: onCreate() is called
+01-01 00:00:15.375   435   454 I MountServiceCore: getSecureContainerList()
+01-01 00:00:15.375   435   454 I PackageManager: No secure containers on sdcard
+01-01 00:00:15.375   497   497 V AvindexProviderService: onStartCommand.
+01-01 00:00:15.377   435   454 W PackageManager: Unknown permission android.permission.ACCESS_DOWNLOAD_MANAGER in package com.android.defcontainer
+01-01 00:00:15.377   435   454 W PackageManager: Unknown permission android.permission.ACCESS_ALL_DOWNLOADS in package com.android.defcontainer
+01-01 00:00:15.378   507   507 D ScalarALauncher.AllAppsGridView: setApps Gridview checkFocus
+01-01 00:00:15.378   507   507 D ScalarALauncher.AllAppsGridView: setApps Gridview requestFocus
+01-01 00:00:15.378   507   507 D ScalarALauncher: setMode from BLACK to BLACK
+01-01 00:00:15.379   507   507 D ScalarALauncher.AllAppsGridView: setMode from APP_LIST to BLACK
+01-01 00:00:15.382   507   507 D ScalarALauncher.Model: new terminate is called
+01-01 00:00:15.391   507   507 D ScalarALauncher.Model: startLoader isLaunching=true
+01-01 00:00:15.391   507   547 D ScalarALauncher.Model: LoaderTask#run start:69286
+01-01 00:00:15.391   507   547 D ScalarALauncher.Model: loadAndBindAllApps mAllAppsLoaded=false
+01-01 00:00:15.391   507   547 D ScalarALauncher.Model: call queryIntentActivities 69287
+01-01 00:00:15.392   507   507 D ScalarALauncher: onConfigurationChanged E
+01-01 00:00:15.393   435   454 W PackageManager: Not granting permission android.permission.ACCESS_SURFACE_FLINGER to package mod.sony.imaging.app.srctrl (protectionLevel=2 flags=0x8be44)
+01-01 00:00:15.395   435   454 W PackageManager: Not granting permission android.permission.ACCESS_SURFACE_FLINGER to package com.sony.imaging.app.srctrl (protectionLevel=2 flags=0x8bec5)
+01-01 00:00:15.450   507   507 D ScalarALauncher: onPause
+01-01 00:00:15.451   507   507 D ScalarALauncher: onNewIntent intent=Intent { act=android.intent.action.MAIN flg=0x10000000 cmp=com.sony.scalar.dlsys.scalaralauncher/.ScalarALauncher (has extras) }
+01-01 00:00:15.451   507   507 D ScalarALauncher: setMode from BLACK to APP_LIST
+01-01 00:00:15.452   507   507 D ScalarALauncher.AllAppsGridView: setMode from BLACK to APP_LIST
+01-01 00:00:15.459   507   507 D ScalarALauncher: onResume start:69354
+01-01 00:00:15.459   507   507 D ScalarALauncher: onResume Gridview requestFocus
+01-01 00:00:15.462   497   497 I _jniOsalUtil_: SendObjMsg OSAL send. srcId = 0x15e6113, osalErr = 0x0, msgId(android) = 0x10001, msgId(osal) = 0x10001
+01-01 00:00:15.462   497   497 I _jniOsalUtil_: RecvObjMsg start OSAL Receive waiting...
+01-01 00:00:15.463   507   507 D ScalarAUtilities: notifyAppInfo intent=Intent { act=com.android.server.DAConnectionManagerService.AppInfoReceive (has extras) }
+01-01 00:00:15.464   507   507 D ScalarAUtilities: notifyAppInfo largeCategory=
+01-01 00:00:15.464   507   507 D ScalarAUtilities: notifyAppInfo smallCategory=
+01-01 00:00:15.464   507   507 D ScalarAUtilities: notifyAppInfo packageName=com.sony.scalar.dlsys.scalaralauncher
+01-01 00:00:15.464   507   507 D ScalarAUtilities: notifyAppInfo className=com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher
+01-01 00:00:15.464   507   507 D ScalarAUtilities: notifyAppInfo key=[Ljava.lang.String;@47a2948
+01-01 00:00:15.467   497   497 I _jniOsalUtil_: RecvObjMsg messageId = 0x10002, srcId = 0x15e6113, osalErr = OK
+01-01 00:00:15.467   497   497 I _InfraScalarMprWrapper_: InfraScalarMprWrapper::startScalar#return ret = true
+01-01 00:00:15.474   497   848 I _DiademFacade_: DiademFacade::startInfraScalarMprEventReceiver# start
+01-01 00:00:15.474   497   848 I _AvindexOsalReceiver_: AvindexOsalReceiver# constructor
+01-01 00:00:15.474   497   848 I _AvindexOsalReceiver_: waitEventAndCallJavaMethod# start
+01-01 00:00:15.474   497   848 I _AvindexOsalReceiver_:   waitEventAndCallJavaMethod() start waiting...
+01-01 00:00:15.593   435   450 D DAConnectionManagerService: package name   = com.sony.scalar.dlsys.scalaralauncher
+01-01 00:00:15.593   435   450 D DAConnectionManagerService: class name     = com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher
+01-01 00:00:15.593   435   450 D DAConnectionManagerService: large category = 
+01-01 00:00:15.594   435   450 D DAConnectionManagerService: small category = 
+01-01 00:00:15.597   507   507 D ScalarALauncher: onResume end:69493
+01-01 00:00:15.601   507   547 D ScalarALauncher.Model: called queryIntentActivities 69497
+01-01 00:00:15.602   507   547 D ScalarALauncher.Model: queryIntentActivities got 6 apps
+01-01 00:00:15.603   507   547 D ScalarALauncher.Model: start loading icon:69498
+01-01 00:00:15.649   435   450 D DAConnectionManagerService-JNI: resume:com.sony.scalar.dlsys.scalaralauncher:com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher:
+01-01 00:00:15.681   435   450 D DAConnectionManagerService-JNI: Save resume information.
+01-01 00:00:15.681   435   450 D DAConnectionManagerService-JNI: pkey
+01-01 00:00:15.682   435   450 D DAConnectionManagerService-JNI: key[0] = KEY_LANC
+01-01 00:00:15.682   435   450 D DAConnectionManagerService-JNI: key[1] = KEY_EVF
+01-01 00:00:15.682   435   450 D DAConnectionManagerService-JNI: key[2] = KEY_MENU
+01-01 00:00:15.682   435   450 D DAConnectionManagerService-JNI: key[3] = KEY_AFMF
+01-01 00:00:15.682   435   450 D DAConnectionManagerService-JNI: key[4] = KEY_FN
+01-01 00:00:15.682   435   450 D DAConnectionManagerService-JNI: key[5] = KEY_SK1
+01-01 00:00:15.682   435   450 D DAConnectionManagerService-JNI: key[6] = KEY_SK2
+01-01 00:00:15.682   435   450 V DAConnectionManagerService-JNI: ABT_set_state err=0
+01-01 00:00:15.682   435   450 D DAConnectionManagerService: Receive Apo Info Intent
+01-01 00:00:15.682   435   450 D DAConnectionManagerService: apo info = APO/SPECIAL
+01-01 00:00:15.682   435   450 I DAConnectionManagerService-JNI: APO/SPECIAL -> call MSS_fakey_start, and set to APOMgr
+01-01 00:00:15.683   435   442 V DAConnectionManagerService-JNI: arbiter callback: cmd=3
+01-01 00:00:15.683   435   442 I DAConnectionManagerService-JNI: receive appinfo, do nothing
+01-01 00:00:15.709   507   547 D IconCahce: activityLabel = PlayMemories
+01-01 00:00:15.709   507   547 D IconCahce: Camera Apps
+01-01 00:00:15.709   507   547 D IconCahce: ActivityLabel is used
+01-01 00:00:15.709   507   547 D IconCahce: entry.title = PlayMemories
+01-01 00:00:15.709   507   547 D IconCahce: Camera Apps
+01-01 00:00:15.790   507   547 D IconCahce: activityLabel = 应用程序
+01-01 00:00:15.790   507   547 D IconCahce: 管理
+01-01 00:00:15.790   507   547 D IconCahce: ActivityLabel is used
+01-01 00:00:15.790   507   547 D IconCahce: entry.title = 应用程序
+01-01 00:00:15.790   507   547 D IconCahce: 管理
+01-01 00:00:15.849   507   547 D IconCahce: activityLabel = 智能
+01-01 00:00:15.849   507   547 D IconCahce: 遥控
+01-01 00:00:15.850   507   547 D IconCahce: ActivityLabel is used
+01-01 00:00:15.850   507   547 D IconCahce: entry.title = 智能
+01-01 00:00:15.850   507   547 D IconCahce: 遥控
+01-01 00:00:15.903   507   547 D IconCahce: activityLabel = 智能
+01-01 00:00:15.903   507   547 D IconCahce: 遥控
+01-01 00:00:15.903   507   547 D IconCahce: ActivityLabel is used
+01-01 00:00:15.903   507   547 D IconCahce: entry.title = 智能
+01-01 00:00:15.903   507   547 D IconCahce: 遥控
+01-01 00:00:15.933   507   547 W ResourceType: No package identifier when getting value for resource number 0x00000000
+01-01 00:00:15.933   507   547 W System.err: android.content.res.Resources$NotFoundException: String resource ID #0x0
+01-01 00:00:15.934   507   547 W System.err: 	at android.content.res.Resources.getText(Resources.java:201)
+01-01 00:00:15.934   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.IconCache.cacheLocked(IconCache.java:149)
+01-01 00:00:15.934   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.IconCache.getTitleAndIcon(IconCache.java:92)
+01-01 00:00:15.934   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.ApplicationInfo.<init>(ApplicationInfo.java:62)
+01-01 00:00:15.934   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.ScalarALauncherModel$LoaderTask.loadApplicationInfo(ScalarALauncherModel.java:544)
+01-01 00:00:15.934   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.ScalarALauncherModel$LoaderTask.loadAllAppsByBatch(ScalarALauncherModel.java:509)
+01-01 00:00:15.934   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.ScalarALauncherModel$LoaderTask.loadAndBindAllApps(ScalarALauncherModel.java:431)
+01-01 00:00:15.934   507   547 W System.err: 	at com.sony.scalar.dlsys.scalaralauncher.ScalarALauncherModel$LoaderTask.run(ScalarALauncherModel.java:346)
+01-01 00:00:15.938   507   547 W System.err: 	at android.os.Handler.handleCallback(Handler.java:587)
+01-01 00:00:15.938   507   547 W System.err: 	at android.os.Handler.dispatchMessage(Handler.java:92)
+01-01 00:00:15.939   507   547 W System.err: 	at android.os.Looper.loop(Looper.java:130)
+01-01 00:00:15.939   507   547 W System.err: 	at android.os.HandlerThread.run(HandlerThread.java:60)
+01-01 00:00:15.939   507   547 D IconCahce: applicationLabel = OpenMemories: Tweak
+01-01 00:00:15.939   507   547 D IconCahce: ApplicationLabel is used
+01-01 00:00:15.939   507   547 D IconCahce: entry.title = OpenMemories: Tweak
+01-01 00:00:15.958   507   547 D IconCahce: activityLabel = 胶片坊
+01-01 00:00:15.958   507   547 D IconCahce: ActivityLabel is used
+01-01 00:00:15.958   507   547 D IconCahce: entry.title = 胶片坊
+01-01 00:00:15.978   507   547 D ScalarALauncher.Model: finish loading icon:69873
+01-01 00:00:15.979   507   547 D ScalarALauncher.Model: finish rearranging apps:69875
+01-01 00:00:15.981   507   547 D ScalarALauncher.Model: saveAlignment head:69875
+01-01 00:00:15.984   507   547 D ScalarALauncher.Model: saveAlignment end:69879
+01-01 00:00:15.984   507   547 D ScalarALauncher.Model: finish loading appinfo:69879
+01-01 00:00:15.984   507   547 D ScalarALauncher.Model: called loadAndBindAllApps:69879
+01-01 00:00:15.984   507   547 D ScalarALauncher.Model: LoaderTask#run end:69879
+01-01 00:00:15.994   507   507 D ScalarALauncher.Model: call bindAllApplications:69889
+01-01 00:00:15.994   507   507 D ScalarALauncher.AllAppsGridView: setApps Gridview checkFocus
+01-01 00:00:15.994   507   507 D ScalarALauncher.Model: called bindAllApplications:69890
+01-01 00:00:16.697   507   507 D ScalarALauncher.AllAppsGridView: ListModeHandler#onKeyDown start:, selectedItemPosition=0, event=KeyEvent{action=0 code=22 repeat=0 meta=0 scancode=106 mFlags=8}
+01-01 00:00:16.697   507   507 D SEPlayer: play id=BEEP_ID_WHEEL_UP
+01-01 00:00:16.697   507   507 D ScalarALauncher.AllAppsGridView: ListModeHandler#onKeyDown start:, selectedItemPosition=0, res=false
+01-01 00:00:16.957   507   507 D ScalarALauncher.AllAppsGridView: ListModeHandler#onKeyDown start:, selectedItemPosition=1, event=KeyEvent{action=0 code=22 repeat=0 meta=0 scancode=106 mFlags=8}
+01-01 00:00:16.957   507   507 D SEPlayer: play id=BEEP_ID_WHEEL_UP
+01-01 00:00:16.957   507   507 D ScalarALauncher.AllAppsGridView: ListModeHandler#onKeyDown start:, selectedItemPosition=1, res=false
+01-01 00:00:17.746   507   507 D ScalarALauncher.AllAppsGridView: ListModeHandler#onKeyDown start:, selectedItemPosition=2, event=KeyEvent{action=0 code=23 repeat=0 meta=0 scancode=232 mFlags=8}
+01-01 00:00:17.746   507   507 D SEPlayer: play id=BEEP_ID_SWITCH_MODE
+01-01 00:00:17.749   435   435 I ActivityManager: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.github.ma1co.openmemories.tweak/.MainActivity } from pid 507
+01-01 00:00:17.759   507   507 D ScalarAUtilities: notifyAppInfo intent=Intent { act=com.android.server.DAConnectionManagerService.AppInfoReceive (has extras) }
+01-01 00:00:17.759   507   507 D ScalarAUtilities: notifyAppInfo largeCategory=
+01-01 00:00:17.759   507   507 D ScalarAUtilities: notifyAppInfo smallCategory=
+01-01 00:00:17.760   507   507 D ScalarAUtilities: notifyAppInfo packageName=com.sony.scalar.dlsys.scalaralauncher
+01-01 00:00:17.760   507   507 D ScalarAUtilities: notifyAppInfo className=com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher
+01-01 00:00:17.760   507   507 D ScalarAUtilities: notifyAppInfo key=[Ljava.lang.String;@47a2b68
+01-01 00:00:17.766   507   507 D ScalarALauncher: setMode from APP_LIST to BLACK
+01-01 00:00:17.766   435   450 D DAConnectionManagerService: package name   = com.sony.scalar.dlsys.scalaralauncher
+01-01 00:00:17.766   435   450 D DAConnectionManagerService: class name     = com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher
+01-01 00:00:17.766   435   450 D DAConnectionManagerService: large category = 
+01-01 00:00:17.766   435   450 D DAConnectionManagerService: small category = 
+01-01 00:00:17.766   507   507 D ScalarALauncher.AllAppsGridView: setMode from APP_LIST to BLACK
+01-01 00:00:17.769   507   507 D ScalarALauncher.AllAppsGridView: ListModeHandler#onKeyDown start:, selectedItemPosition=2, res=true
+01-01 00:00:17.771   435   450 D DAConnectionManagerService-JNI: resume:com.sony.scalar.dlsys.scalaralauncher:com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher:
+01-01 00:00:17.771   507   507 D ScalarALauncher: onPause
+01-01 00:00:17.794   853   853 I dalvikvm: Application process 853: cpumask=0x8
+01-01 00:00:17.804   435   441 I ActivityManager: Start proc com.github.ma1co.openmemories.tweak for activity com.github.ma1co.openmemories.tweak/.MainActivity: pid=853 uid=10016 gids={1015}
+01-01 00:00:17.804   435   450 D DAConnectionManagerService-JNI: Save resume information.
+01-01 00:00:17.804   435   450 D DAConnectionManagerService-JNI: pkey
+01-01 00:00:17.804   435   450 D DAConnectionManagerService-JNI: key[0] = KEY_LANC
+01-01 00:00:17.805   435   450 D DAConnectionManagerService-JNI: key[1] = KEY_EVF
+01-01 00:00:17.805   435   450 D DAConnectionManagerService-JNI: key[2] = KEY_MENU
+01-01 00:00:17.805   435   450 D DAConnectionManagerService-JNI: key[3] = KEY_AFMF
+01-01 00:00:17.805   435   450 D DAConnectionManagerService-JNI: key[4] = KEY_FN
+01-01 00:00:17.805   435   450 D DAConnectionManagerService-JNI: key[5] = KEY_SK1
+01-01 00:00:17.805   435   450 D DAConnectionManagerService-JNI: key[6] = KEY_SK2
+01-01 00:00:17.805   435   450 D DAConnectionManagerService-JNI: key[7] = KEY_S1_1
+01-01 00:00:17.805   435   450 D DAConnectionManagerService-JNI: key[8] = KEY_S1_2
+01-01 00:00:17.805   435   450 D DAConnectionManagerService-JNI: key[9] = KEY_S2
+01-01 00:00:17.805   435   450 V DAConnectionManagerService-JNI: ABT_set_state err=0
+01-01 00:00:17.810   435   442 V DAConnectionManagerService-JNI: arbiter callback: cmd=3
+01-01 00:00:17.810   435   442 I DAConnectionManagerService-JNI: receive appinfo, do nothing
+01-01 00:00:17.818   435   465 I GraphicsHAL: [ws_hal_register][671]buffer is already registered!!
+01-01 00:00:17.914   435   440 I WindowManager: Aspect: 169
+01-01 00:00:17.957   507   507 I GraphicsHAL: [signal][93] 435
+01-01 00:00:17.957   507   507 I GraphicsHAL: [signal][93] 435
+01-01 00:00:18.402   435   851 I GraphicsHAL: [flush][55] dequeue old signals
+01-01 00:00:18.506   435   465 I ActivityManager: Displayed com.github.ma1co.openmemories.tweak/.MainActivity: +733ms
+01-01 00:00:18.517   435   852 D InputManagerService: clearCurMethodLocked:kill keyboard process without current keyboard
+01-01 00:00:18.536   860   860 I dalvikvm: Application process 860: cpumask=0x8
+01-01 00:00:18.555   435   852 I ActivityManager: Start proc com.sony.scalar.dlsys.scalarasoftkeyboard for service com.sony.scalar.dlsys.scalarasoftkeyboard/.SoftKeyboard: pid=860 uid=10003 gids={}
+01-01 00:00:21.972   435   471 D Tethering: ath0 is not a tetherable iface, ignoring
+01-01 00:00:22.517   435   471 D Tethering: ath1 is not a tetherable iface, ignoring
+01-01 00:00:23.334   908   908 I wpa_supplicant: rfkill: Cannot open RFKILL control device
+01-01 00:00:23.940   908   908 I wpa_supplicant: rfkill: Cannot open RFKILL control device
+01-01 00:00:24.080   435   909 E WifiHW  : wifi_connect_to_supplicant: ifname = /data/system/wpa_supplicant/ath0
+01-01 00:00:24.114   435   472 W ActivityManager: Unable to start service Intent { act=android.bluetooth.IBluetoothHeadset }: not found
+01-01 00:00:24.114   435   472 E BluetoothHeadset: Could not bind to Bluetooth Headset Service
+01-01 00:00:24.130   435   472 V WifiStateTracker: Connection to supplicant established, state=SCANNING
+01-01 00:00:24.130   435   472 I WifiStateTracker: Enable BSS function
+01-01 00:00:24.131   435   472 D DirectStateMachine: Olympos: onWifiEnabled()
+01-01 00:00:24.145   435   472 W MobileDataStateTracker: Ignoring feature request because could not acquire PhoneService
+01-01 00:00:24.145   435   472 W MobileDataStateTracker: Could not enable APN type "default"
+01-01 00:00:24.152   435   477 D Tethering: MasterInitialState.processMessage what=3
+01-01 00:00:24.888   435   909 V WifiMonitor: Event [CTRL-EVENT-BSS-ADDED 0 d2:84:31:2b:65:13]
+01-01 00:00:24.889   435   909 V WifiMonitor: Event [CTRL-EVENT-BSS-ADDED 1 9e:2b:a6:dc:de:e2]
+01-01 00:00:24.889   908   908 I wpa_supplicant: ath0: Trying to associate with d2:84:31:2b:65:13 (SSID='AirStation' freq=2412 MHz)
+01-01 00:00:24.889   435   909 V WifiMonitor: Event [CTRL-EVENT-BSS-ADDED 2 46:b9:6a:4b:43:a2]
+01-01 00:00:24.890   435   909 V WifiMonitor: Event [CTRL-EVENT-BSS-ADDED 3 ac:64:90:09:fd:88]
+01-01 00:00:24.890   435   909 I WifiStateTracker: Enabled scan mode. mode=1 direct_state=1
+01-01 00:00:24.898   435   909 V WifiMonitor: Event [WPS-AP-AVAILABLE ]
+01-01 00:00:24.899   435   909 V WifiMonitor: Event [Trying to associate with d2:84:31:2b:65:13 (SSID='AirStation' freq=2412 MHz)]
+01-01 00:00:24.899   435   909 V WifiMonitor: Event [CTRL-EVENT-STATE-CHANGE id=-1 state=3 BSSID=d2:84:31:2b:65:13 SSID=]
+01-01 00:00:24.900   435   472 V WifiStateTracker: Changing supplicant state: SCANNING ==> ASSOCIATING
+01-01 00:00:24.996   908   908 I wpa_supplicant: ath0: Associated with d2:84:31:2b:65:13
+01-01 00:00:24.996   435   909 V WifiMonitor: Event [CTRL-EVENT-STATE-CHANGE id=0 state=4 BSSID=d2:84:31:2b:65:13 SSID=AirStation]
+01-01 00:00:24.997   435   909 W WifiMonitor: STATE-CHANGE non-integer parameter: SSID=AirStation
+01-01 00:00:24.998   435   472 V WifiStateTracker: Changing supplicant state: ASSOCIATING ==> ASSOCIATED
+01-01 00:00:25.000   435   909 V WifiMonitor: Event [Associated with d2:84:31:2b:65:13]
+01-01 00:00:25.026   435   909 V WifiMonitor: Event [CTRL-EVENT-STATE-CHANGE id=0 state=5 BSSID=00:00:00:00:00:00 SSID=AirStation]
+01-01 00:00:25.026   435   909 W WifiMonitor: STATE-CHANGE non-integer parameter: SSID=AirStation
+01-01 00:00:25.027   435   472 V WifiStateTracker: Changing supplicant state: ASSOCIATED ==> FOUR_WAY_HANDSHAKE
+01-01 00:00:25.200   435   909 V WifiMonitor: Event [CTRL-EVENT-STATE-CHANGE id=0 state=6 BSSID=00:00:00:00:00:00 SSID=AirStation]
+01-01 00:00:25.201   908   908 I wpa_supplicant: ath0: WPA: Key negotiation completed with d2:84:31:2b:65:13 [PTK=CCMP GTK=CCMP]
+01-01 00:00:25.201   908   908 I wpa_supplicant: ath0: CTRL-EVENT-CONNECTED - Connection to d2:84:31:2b:65:13 completed (auth) [id=0 id_str=]
+01-01 00:00:25.202   435   909 W WifiMonitor: STATE-CHANGE non-integer parameter: SSID=AirStation
+01-01 00:00:25.203   435   472 V WifiStateTracker: Changing supplicant state: FOUR_WAY_HANDSHAKE ==> GROUP_HANDSHAKE
+01-01 00:00:25.207   435   909 V WifiMonitor: Event [WPA: Key negotiation completed with d2:84:31:2b:65:13 [PTK=CCMP GTK=CCMP]]
+01-01 00:00:25.208   435   909 V WifiMonitor: Event [CTRL-EVENT-CONNECTED - Connection to d2:84:31:2b:65:13 completed (auth) [id=0 id_str=]]
+01-01 00:00:25.209   435   909 V WifiMonitor: Event [CTRL-EVENT-STATE-CHANGE id=0 state=7 BSSID=00:00:00:00:00:00 SSID=AirStation]
+01-01 00:00:25.209   435   909 W WifiMonitor: STATE-CHANGE non-integer parameter: SSID=AirStation
+01-01 00:00:25.210   435   472 V WifiStateTracker: New network state is CONNECTED
+01-01 00:00:25.220   435   911 W BluetoothHeadset: Proxy not attached to service
+01-01 00:00:25.220   435   911 W BluetoothHeadset: Proxy not attached to service
+01-01 00:00:25.221   435   911 D WifiStateTracker: DHCP request started
+01-01 00:00:25.225   435   472 V WifiStateTracker: Changing supplicant state: GROUP_HANDSHAKE ==> COMPLETED
+01-01 00:00:25.446   927   927 I wlan_tool: starting dhcpcd, arguments are ath0 -h android_d3891c9a431b8826 
+01-01 00:00:25.458   928   928 I wlan_tool: start dhcpcd in BSS mode 
+01-01 00:00:32.304   435   911 D WifiStateTracker: DHCP succeeded with lease: 3599
+01-01 00:00:32.307   435   472 V WifiStateTracker: IP configuration: ipaddr 10.19.3.69 gateway 10.19.3.72 netmask 255.255.255.0 dns1 10.19.3.72 dns2 0.0.0.0 DHCP server 10.19.3.72 lease 3599 seconds
+01-01 00:00:32.357   435   450 D WifiWatchdogService: (android.server.ServerThread) AirStation (d2:84:31:2b:65:13) does not require the watchdog
+01-01 00:00:32.358   435   477 D Tethering: MasterInitialState.processMessage what=3
+01-01 00:01:00.676   908   908 I wpa_supplicant: ath0: Associated with d2:84:31:2b:65:13
+01-01 00:01:00.676   435   909 V WifiMonitor: Event [CTRL-EVENT-STATE-CHANGE id=0 state=4 BSSID=00:00:00:00:00:00 SSID=AirStation]
+01-01 00:01:00.678   435   909 W WifiMonitor: STATE-CHANGE non-integer parameter: SSID=AirStation
+01-01 00:01:00.678   435   909 V WifiMonitor: Event [Associated with d2:84:31:2b:65:13]
+01-01 00:01:00.680   435   472 V WifiStateTracker: Changing supplicant state: COMPLETED ==> ASSOCIATED
+01-01 00:01:00.903   435   909 V WifiMonitor: Event [CTRL-EVENT-STATE-CHANGE id=0 state=5 BSSID=00:00:00:00:00:00 SSID=AirStation]
+01-01 00:01:00.904   435   909 W WifiMonitor: STATE-CHANGE non-integer parameter: SSID=AirStation
+01-01 00:01:00.905   435   472 V WifiStateTracker: Changing supplicant state: ASSOCIATED ==> FOUR_WAY_HANDSHAKE
+01-01 00:01:00.925   435   909 V WifiMonitor: Event [CTRL-EVENT-STATE-CHANGE id=0 state=6 BSSID=00:00:00:00:00:00 SSID=AirStation]
+01-01 00:01:00.926   908   908 I wpa_supplicant: ath0: WPA: Key negotiation completed with d2:84:31:2b:65:13 [PTK=CCMP GTK=CCMP]
+01-01 00:01:00.926   908   908 I wpa_supplicant: ath0: CTRL-EVENT-CONNECTED - Connection to d2:84:31:2b:65:13 completed (reauth) [id=0 id_str=]
+01-01 00:01:00.928   435   909 W WifiMonitor: STATE-CHANGE non-integer parameter: SSID=AirStation
+01-01 00:01:00.930   435   909 V WifiMonitor: Event [WPA: Key negotiation completed with d2:84:31:2b:65:13 [PTK=CCMP GTK=CCMP]]
+01-01 00:01:00.930   435   909 V WifiMonitor: Event [CTRL-EVENT-CONNECTED - Connection to d2:84:31:2b:65:13 completed (reauth) [id=0 id_str=]]
+01-01 00:01:00.931   435   909 V WifiMonitor: Event [CTRL-EVENT-STATE-CHANGE id=0 state=7 BSSID=00:00:00:00:00:00 SSID=AirStation]
+01-01 00:01:00.931   435   472 V WifiStateTracker: Changing supplicant state: FOUR_WAY_HANDSHAKE ==> GROUP_HANDSHAKE
+01-01 00:01:00.938   435   472 V WifiStateTracker: New network state is CONNECTED
+01-01 00:01:00.947   435   909 W WifiMonitor: STATE-CHANGE non-integer parameter: SSID=AirStation
+01-01 00:01:00.970   435   472 V WifiStateTracker: Changing supplicant state: GROUP_HANDSHAKE ==> COMPLETED
+01-01 00:01:01.009   435   450 D WifiWatchdogService: (android.server.ServerThread) AirStation (d2:84:31:2b:65:13) does not require the watchdog
+01-01 00:01:01.012   435   477 D Tethering: MasterInitialState.processMessage what=3
+01-01 00:02:08.498   435   435 I WindowManager: Aspect: 169
+01-01 00:02:08.499   507   507 D ScalarALauncher: onResume start:182394
+01-01 00:02:08.499   507   507 D ScalarALauncher: onResume Gridview requestFocus
+01-01 00:02:08.500   507   507 D ScalarALauncher: finishAndroid
+01-01 00:02:08.502   435   852 D DAConnectionManagerService: called finish
+01-01 00:02:08.502   435   852 V DAConnectionManagerService-JNI: setState:state=4, flag=0
+01-01 00:02:08.502   435   852 V DAConnectionManagerService-JNI: ABT_set_state err=0
+01-01 00:02:08.504   435   442 V DAConnectionManagerService-JNI: arbiter callback: cmd=4
+01-01 00:02:08.504   435   442 D DAConnectionManagerService-JNI: pthread cond signal - wake up a thread
+01-01 00:02:08.504   435   482 I DAConnectionManagerService-JNI: language env isn't set
+01-01 00:02:08.504   435   482 D DAConnectionManagerService-JNI: function : 
+01-01 00:02:08.504   435   482 D DAConnectionManagerService-JNI: function is NULL
+01-01 00:02:08.504   435   482 D DAConnectionManagerService: onChange: state = 4
+01-01 00:02:08.505   435   482 I ActivityManager: Starting: Intent { act=android.intent.action.MAIN flg=0x10200000 cmp=com.sony.scalar.dlsys.scalaralauncher/.ScalarABlackLauncher } from pid 435
+01-01 00:02:08.507   507   507 D ScalarALauncher: onResume end:182402
+01-01 00:02:08.516   507   507 D ScalarALauncher: onPause
+01-01 00:02:08.517   507   507 D ScalarALauncher: onNewIntent intent=Intent { act=android.intent.action.MAIN flg=0x10200000 cmp=com.sony.scalar.dlsys.scalaralauncher/.ScalarABlackLauncher }
+01-01 00:02:08.517   507   507 W ScalarALauncher: setMode mode isn't changed(BLACK)
+01-01 00:02:08.518   507   507 D ScalarALauncher: onResume start:182413
+01-01 00:02:08.518   507   507 D ScalarALauncher: finishAndroid Comp
+01-01 00:02:08.518   435   440 D DAConnectionManagerService: called finishComp
+01-01 00:02:08.519   435   482 D DAConnectionManagerService: New Finish Action has effected!
+01-01 00:02:08.520   507   507 D ScalarALauncher: onResume end:182415
+01-01 00:02:08.520   435   482 D DAConnectionManagerService: toFinishActivities is not null
+01-01 00:02:08.520   435   482 D DAConnectionManagerService: com.sony.scalar.dlsys.scalaramarketis added.
+01-01 00:02:08.520   435   482 D DAConnectionManagerService: com.sony.scalar.dlsys.scalaradisclaimeris added.
+01-01 00:02:08.520   435   482 D DAConnectionManagerService: com.sony.scalar.dlsys.scalarainstalleris added.
+01-01 00:02:08.520   435   482 D DAConnectionManagerService: com.sony.scalar.dlsys.scalarainstalleris added.
+01-01 00:02:08.520   435   482 D DAConnectionManagerService: com.sony.scalar.dlsys.scalaraappmanageris added.
+01-01 00:02:08.521   435   482 D DAConnectionManagerService: com.sony.scalar.app.wifisettingsis added.
+01-01 00:02:08.521   435   482 D DAConnectionManagerService: com.sony.scalar.app.hotspotis added.
+01-01 00:02:08.521   435   482 D DAConnectionManagerService: com.sony.scalar.dlsys.scalarausbdlappis added.
+01-01 00:02:08.521   435   482 D ActivityManager: ************************************  show activity stack  ************************************
+01-01 00:02:08.521   435   482 D ActivityManager: stack[0] : HistoryRecord{5369a28 com.sony.scalar.dlsys.scalaralauncher/.ScalarALauncher}
+01-01 00:02:08.521   435   482 D ActivityManager:          : task.Affinity - com.sony.scalar.dlsys.scalaralauncher
+01-01 00:02:08.522   435   482 D ActivityManager:          : state - RESUMED
+01-01 00:02:08.522   435   482 D ActivityManager: stack[1] : HistoryRecord{51a0b28 com.github.ma1co.openmemories.tweak/.MainActivity}
+01-01 00:02:08.522   435   482 D ActivityManager:          : task.Affinity - com.github.ma1co.openmemories.tweak
+01-01 00:02:08.522   435   482 D ActivityManager:          : state - STOPPING
+01-01 00:02:08.522   435   482 D ActivityManager: ***********************************************************************************************
+01-01 00:02:08.522   435   482 V DAConnectionManagerService-JNI: setState:state=5, flag=0
+01-01 00:02:08.522   435   482 V DAConnectionManagerService-JNI: ABT_set_state err=0
+01-01 00:02:08.524   435   450 I MountServiceCore: ACTION_A2D intent was received.
+01-01 00:02:08.526   497   497 D AvindexProviderService: onReceive()# action = com.android.server.DAConnectionManagerService.ExitCompleted
+01-01 00:02:08.526   435   962 I MountServiceCore-JNI: void android::android_server_MountServiceCore_stop(JNIEnv*, _jobject*)
+01-01 00:02:08.526   435   962 I MountServiceCore-JNI: void android::stop()
+01-01 00:02:08.527   435   482 D DAConnectionManagerService-JNI: start waiting...
+01-01 00:02:08.528   435   962 D MountServiceCore-JNI: stop wait, send cond signal!
+01-01 00:02:08.528   435   843 D MountServiceCore-JNI: received cond signal!
+01-01 00:02:08.528   435   843 D MountServiceCore-JNI: break loop
+01-01 00:02:08.529   497   497 I _jniOsalUtil_: SendObjMsg OSAL send. srcId = 0x15e610a, osalErr = 0x0, msgId(android) = 0x11007, msgId(osal) = 0x11007
+01-01 00:02:08.529   497   497 I _jniOsalUtil_: RecvObjMsg start OSAL Receive waiting...
+01-01 00:02:08.529   497   497 I _jniOsalUtil_: RecvObjMsg messageId = 0x11008, srcId = 0x15e610a, osalErr = OK
+01-01 00:02:08.544   435   442 I SensorArbiterObserver: update state --> diadem
+01-01 00:02:08.545   435   442 V DAConnectionManagerService-JNI: arbiter callback: cmd=5
+01-01 00:02:08.545   435   442 D DAConnectionManagerService-JNI: pthread cond signal - wake up a thread
+01-01 00:02:08.546   435   482 I DAConnectionManagerService-JNI: language env isn't set
+01-01 00:02:08.546   435   482 D DAConnectionManagerService-JNI: function : 
+01-01 00:02:08.546   435   482 D DAConnectionManagerService-JNI: function is NULL
+01-01 00:02:08.547   435   482 D DAConnectionManagerService: onChange: state = 5
+01-01 00:02:08.547   435   482 D DAConnectionManagerService-JNI: start waiting...
+01-01 00:02:08.551   497   497 I _jniOsalUtil_: SendObjMsg OSAL send. srcId = 0x15e610a, osalErr = 0x0, msgId(android) = 0x10003, msgId(osal) = 0x10003
+01-01 00:02:08.552   497   497 I _jniOsalUtil_: RecvObjMsg start OSAL Receive waiting...
+01-01 00:02:08.555   497   497 I _jniOsalUtil_: RecvObjMsg messageId = 0x10004, srcId = 0x15e610a, osalErr = OK
+01-01 00:02:08.555   497   497 I _InfraScalarMprWrapper_: InfraScalarMprWrapper::stopScalar#return ret = true
+01-01 00:02:08.555   497   497 D AvindexProviderService: InfraScalarMprEventReceiver.stopScalar() success.
+01-01 00:02:08.556   497   497 D AvindexProvider: onReceive()# action = com.sony.scalar.database.avindex.action.AVINDEX_DATABASE_UPDATED
+01-01 00:02:08.600   507   507 D ScalarALauncher: onReceive intent=Intent { act=com.android.server.DAConnectionManagerService.ExitCompleted }
+01-01 00:02:08.600   507   507 W ScalarALauncher: setMode mode isn't changed(BLACK)
+01-01 00:02:08.632   853   853 I GraphicsHAL: [signal][93] 435
+01-01 00:02:08.632   853   853 I GraphicsHAL: [signal][93] 435
+01-01 00:02:08.814   435   442 V BatteryService: BS_notify_cb: from 924126
+01-01 00:02:08.824   435   460 V BatteryService: BS_notify_update_thread: CMD: Update  qid:9260f1, count=21
+01-01 00:02:08.824   435   460 V BATT    : update()
+01-01 00:02:08.824   435   460 V BatteryService: android_server_BatteryService_update: Begin
+01-01 00:02:08.824   435   460 V BatteryService: android_server_BatteryService_update: End
+01-01 00:02:30.015   435   442 V BatteryService: BS_notify_cb: from 9241c2
+01-01 00:02:30.015   435   460 V BatteryService: BS_notify_update_thread: CMD: Update  qid:9260f1, count=22
+01-01 00:02:30.016   435   460 V BATT    : update()
+01-01 00:02:30.016   435   460 V BatteryService: android_server_BatteryService_update: Begin
+01-01 00:02:30.016   435   460 V BatteryService: android_server_BatteryService_update: End
+01-01 00:02:39.247   435   461 I SensorArbiterObserver: update state --> android
+01-01 00:02:39.247   435   442 V DAConnectionManagerService-JNI: arbiter callback: cmd=2
+01-01 00:02:39.247   435   442 D DAConnectionManagerService-JNI: pthread cond signal - wake up a thread
+01-01 00:02:39.249   435   482 D DAConnectionManagerService-JNI: function : app_list
+01-01 00:02:39.249   435   482 D DAConnectionManagerService: onChange: state = 2
+01-01 00:02:39.249   435   482 D DAConnectionManagerService: packageName = com.sony.scalar.dlsys.scalaralauncher
+01-01 00:02:39.249   435   482 D DAConnectionManagerService: className   = com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher
+01-01 00:02:39.255   435   482 D DAConnectionManagerService: param       = 
+01-01 00:02:39.255   435   482 D DAConnectionManagerService: key         = null
+01-01 00:02:39.256   435   482 D DAConnectionManagerService-JNI: android_server_DAConnectionManagerService_getAirplaneMode
+01-01 00:02:39.256   435   482 D DAConnectionManagerService: Not change airplane mode
+01-01 00:02:39.268   435   482 I ActivityManager: Starting: Intent { act=android.intent.action.MAIN flg=0x10000000 cmp=com.sony.scalar.dlsys.scalaralauncher/.ScalarALauncher (has extras) } from pid 435
+01-01 00:02:39.280   435   482 D DAConnectionManagerService-JNI: start waiting...
+01-01 00:02:39.280   435   450 D InputManagerService: mSystemStateReciever#onReceive:com.android.server.DAConnectionManagerService.BootCompleted
+01-01 00:02:39.280   435   450 I MountServiceCore: ACTION_D2A intent was received.
+01-01 00:02:39.280   507   507 D ScalarALauncher: onPause
+01-01 00:02:39.281   507   507 D ScalarALauncher: onNewIntent intent=Intent { act=android.intent.action.MAIN flg=0x10000000 cmp=com.sony.scalar.dlsys.scalaralauncher/.ScalarALauncher (has extras) }
+01-01 00:02:39.282   507   507 D ScalarALauncher: setMode from BLACK to APP_LIST
+01-01 00:02:39.283   507   507 D ScalarALauncher.AllAppsGridView: setMode from BLACK to APP_LIST
+01-01 00:02:39.295   435   971 I MountServiceCore-JNI: jboolean android::android_server_MountServiceCore_start(JNIEnv*, _jobject*)
+01-01 00:02:39.295   435   971 I SDCom   : [A:435] msgqId(RX): 0x1586117
+01-01 00:02:39.296   435   972 I MountServiceCore-JNI: void* android::onEvent(void*)
+01-01 00:02:39.297   435   972 D MountServiceCore-JNI: waiting...
+01-01 00:02:39.297   435   971 I _MountServiceSDComClient_: MountServiceSDComClient::registMediaEvent() called.
+01-01 00:02:39.299   435   971 I _MountServiceSDComClient_:   SDCOM sdResult = 0
+01-01 00:02:39.299   435   971 I _MountServiceSDComClient_: MountServiceSDComClient::registMediaEvent() end. ret = true
+01-01 00:02:39.299   435   971 I MountServiceCore-JNI: bool android::onDaemonConnected()
+01-01 00:02:39.301   435   974 I MountServiceCore-JNI: _jobjectArray* android::android_server_MountServiceCore_getList(JNIEnv*, _jobject*)
+01-01 00:02:39.301   435   974 I SDCom   : [A:435] SDCom: 08:48:19 Jan 24 2019
+01-01 00:02:39.301   435   974 I SDCom   : [A:435] msgqId(RX): 0x1586118
+01-01 00:02:39.303   435   974 I _MountServiceSDComClient_: MountServiceSDComClient::getMediaStatus() called.
+01-01 00:02:39.352   497   497 V AvindexProviderReceiver: onReceive : com.android.server.DAConnectionManagerService.BootCompleted
+01-01 00:02:39.355   497   497 V AvindexProviderService: onStartCommand.
+01-01 00:02:39.356   497   497 I _jniOsalUtil_: SendObjMsg OSAL send. srcId = 0x15e610b, osalErr = 0x0, msgId(android) = 0x10001, msgId(osal) = 0x10001
+01-01 00:02:39.356   497   497 I _jniOsalUtil_: RecvObjMsg start OSAL Receive waiting...
+01-01 00:02:39.356   507   507 D ScalarALauncher: onResume start:213250
+01-01 00:02:39.360   435   974 I _MountServiceSDComClient_:   SDCOM sdResult = 0
+01-01 00:02:39.360   435   974 I _MountServiceSDComClient_:   SDCOM mediaStatus = 3
+01-01 00:02:39.360   435   974 I _MountServiceSDComClient_: MountServiceSDComClient::getMediaStatus() ret = 2
+01-01 00:02:39.362   435   974 I MountServiceCore: Media already mounted on daemon connection
+01-01 00:02:39.362   435   974 W MountServiceCore: Duplicate state transition (mounted -> mounted)
+01-01 00:02:39.362   435   974 I MountServiceCore: onDaemonConnected ready
+01-01 00:02:39.365   497   497 I _jniOsalUtil_: RecvObjMsg messageId = 0x10002, srcId = 0x15e610b, osalErr = OK
+01-01 00:02:39.365   497   497 I _InfraScalarMprWrapper_: InfraScalarMprWrapper::startScalar#return ret = true
+01-01 00:02:39.366   507   507 D ScalarAUtilities: notifyAppInfo intent=Intent { act=com.android.server.DAConnectionManagerService.AppInfoReceive (has extras) }
+01-01 00:02:39.366   507   507 D ScalarAUtilities: notifyAppInfo largeCategory=
+01-01 00:02:39.366   507   507 D ScalarAUtilities: notifyAppInfo smallCategory=
+01-01 00:02:39.366   507   507 D ScalarAUtilities: notifyAppInfo packageName=com.sony.scalar.dlsys.scalaralauncher
+01-01 00:02:39.366   507   507 D ScalarAUtilities: notifyAppInfo className=com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher
+01-01 00:02:39.366   507   507 D ScalarAUtilities: notifyAppInfo key=[Ljava.lang.String;@47a2948
+01-01 00:02:39.369   435   450 D DAConnectionManagerService: package name   = com.sony.scalar.dlsys.scalaralauncher
+01-01 00:02:39.369   435   450 D DAConnectionManagerService: class name     = com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher
+01-01 00:02:39.369   435   450 D DAConnectionManagerService: large category = 
+01-01 00:02:39.369   435   450 D DAConnectionManagerService: small category = 
+01-01 00:02:39.381   507   507 D ScalarALauncher: onResume end:213276
+01-01 00:02:39.388   435   450 D DAConnectionManagerService-JNI: resume:com.sony.scalar.dlsys.scalaralauncher:com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher:
+01-01 00:02:39.413   435   435 I GraphicsHAL: [flush][55] dequeue old signals
+01-01 00:02:39.413   435   435 I GraphicsHAL: [flush][55] dequeue old signals
+01-01 00:02:39.434   435   450 D DAConnectionManagerService-JNI: Save resume information.
+01-01 00:02:39.434   435   450 D DAConnectionManagerService-JNI: pkey
+01-01 00:02:39.434   435   450 D DAConnectionManagerService-JNI: key[0] = KEY_LANC
+01-01 00:02:39.434   435   450 D DAConnectionManagerService-JNI: key[1] = KEY_EVF
+01-01 00:02:39.434   435   450 D DAConnectionManagerService-JNI: key[2] = KEY_MENU
+01-01 00:02:39.434   435   450 D DAConnectionManagerService-JNI: key[3] = KEY_AFMF
+01-01 00:02:39.434   435   450 D DAConnectionManagerService-JNI: key[4] = KEY_FN
+01-01 00:02:39.434   435   450 D DAConnectionManagerService-JNI: key[5] = KEY_SK1
+01-01 00:02:39.434   435   450 D DAConnectionManagerService-JNI: key[6] = KEY_SK2
+01-01 00:02:39.434   435   450 V DAConnectionManagerService-JNI: ABT_set_state err=0
+01-01 00:02:39.435   435   450 D DAConnectionManagerService: Receive Apo Info Intent
+01-01 00:02:39.435   435   450 D DAConnectionManagerService: apo info = APO/SPECIAL
+01-01 00:02:39.435   435   450 I DAConnectionManagerService-JNI: APO/SPECIAL -> call MSS_fakey_start, and set to APOMgr
+01-01 00:02:39.435   435   442 V DAConnectionManagerService-JNI: arbiter callback: cmd=3
+01-01 00:02:39.435   435   442 I DAConnectionManagerService-JNI: receive appinfo, do nothing
+01-01 00:03:20.776   507   507 D ScalarALauncher.AllAppsGridView: ListModeHandler#onKeyDown start:, selectedItemPosition=0, event=KeyEvent{action=0 code=23 repeat=0 meta=0 scancode=232 mFlags=8}
+01-01 00:03:20.777   507   507 D SEPlayer: play id=BEEP_ID_SWITCH_MODE
+01-01 00:03:20.784   435   440 I ActivityManager: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=mod.sony.imaging.app.srctrl/com.sony.imaging.app.srctrl.SRCtrl } from pid 507
+01-01 00:03:20.817   435   465 I GraphicsHAL: [ws_hal_register][671]buffer is already registered!!
+01-01 00:03:20.832   507   507 D ScalarAUtilities: notifyAppInfo intent=Intent { act=com.android.server.DAConnectionManagerService.AppInfoReceive (has extras) }
+01-01 00:03:20.832   507   507 D ScalarAUtilities: notifyAppInfo largeCategory=
+01-01 00:03:20.833   507   507 D ScalarAUtilities: notifyAppInfo smallCategory=
+01-01 00:03:20.833   507   507 D ScalarAUtilities: notifyAppInfo packageName=com.sony.scalar.dlsys.scalaralauncher
+01-01 00:03:20.833   507   507 D ScalarAUtilities: notifyAppInfo className=com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher
+01-01 00:03:20.833   507   507 D ScalarAUtilities: notifyAppInfo key=[Ljava.lang.String;@47a2b68
+01-01 00:03:20.836   435   450 D DAConnectionManagerService: package name   = com.sony.scalar.dlsys.scalaralauncher
+01-01 00:03:20.836   435   450 D DAConnectionManagerService: class name     = com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher
+01-01 00:03:20.836   435   450 D DAConnectionManagerService: large category = 
+01-01 00:03:20.837   435   450 D DAConnectionManagerService: small category = 
+01-01 00:03:20.840   435   450 D DAConnectionManagerService-JNI: resume:com.sony.scalar.dlsys.scalaralauncher:com.sony.scalar.dlsys.scalaralauncher.ScalarALauncher:
+01-01 00:03:20.840   507   507 D ScalarALauncher: setMode from APP_LIST to BLACK
+01-01 00:03:20.842   507   507 D ScalarALauncher.AllAppsGridView: setMode from APP_LIST to BLACK
+01-01 00:03:20.845   507   507 D ScalarALauncher.AllAppsGridView: ListModeHandler#onKeyDown start:, selectedItemPosition=0, res=true
+01-01 00:03:20.846   507   507 D ScalarALauncher: onPause
+01-01 00:03:20.864   435   450 D DAConnectionManagerService-JNI: Save resume information.
+01-01 00:03:20.864   435   450 D DAConnectionManagerService-JNI: pkey
+01-01 00:03:20.864   435   450 D DAConnectionManagerService-JNI: key[0] = KEY_LANC
+01-01 00:03:20.864   435   450 D DAConnectionManagerService-JNI: key[1] = KEY_EVF
+01-01 00:03:20.864   435   450 D DAConnectionManagerService-JNI: key[2] = KEY_MENU
+01-01 00:03:20.864   435   450 D DAConnectionManagerService-JNI: key[3] = KEY_AFMF
+01-01 00:03:20.864   435   450 D DAConnectionManagerService-JNI: key[4] = KEY_FN
+01-01 00:03:20.864   435   450 D DAConnectionManagerService-JNI: key[5] = KEY_SK1
+01-01 00:03:20.864   435   450 D DAConnectionManagerService-JNI: key[6] = KEY_SK2
+01-01 00:03:20.864   435   450 D DAConnectionManagerService-JNI: key[7] = KEY_S1_1
+01-01 00:03:20.864   435   450 D DAConnectionManagerService-JNI: key[8] = KEY_S1_2
+01-01 00:03:20.864   435   450 D DAConnectionManagerService-JNI: key[9] = KEY_S2
+01-01 00:03:20.864   435   450 V DAConnectionManagerService-JNI: ABT_set_state err=0
+01-01 00:03:20.865   435   442 V DAConnectionManagerService-JNI: arbiter callback: cmd=3
+01-01 00:03:20.865   435   442 I DAConnectionManagerService-JNI: receive appinfo, do nothing
+01-01 00:03:20.869   979   979 I dalvikvm: Application process 979: cpumask=0x8
+01-01 00:03:20.883   435   441 I ActivityManager: Start proc mod.sony.imaging.app.srctrl for activity mod.sony.imaging.app.srctrl/com.sony.imaging.app.srctrl.SRCtrl: pid=979 uid=10015 gids={1006, 1015, 3003}
+01-01 00:03:20.944   435   851 I WindowManager: Aspect: 169
+01-01 00:03:20.973   507   507 I GraphicsHAL: [signal][93] 435
+01-01 00:03:20.974   507   507 I GraphicsHAL: [signal][93] 435
+01-01 00:03:21.227   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.ScalarProperties.setTimeTag, referenced from method com.sony.imaging.app.util.PTag.endTimeTag
+01-01 00:03:21.227   979   979 W dalvikvm: VFY: unable to resolve static method 23333: Lcom/sony/scalar/sysutil/ScalarProperties;.setTimeTag (Ljava/lang/String;)V
+01-01 00:03:21.228   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.ScalarProperties.setTimeTag, referenced from method com.sony.imaging.app.util.PTag.setTimeTag
+01-01 00:03:21.228   979   979 W dalvikvm: VFY: unable to resolve static method 23333: Lcom/sony/scalar/sysutil/ScalarProperties;.setTimeTag (Ljava/lang/String;)V
+01-01 00:03:21.228   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.ScalarProperties.setTimeTag, referenced from method com.sony.imaging.app.util.PTag.startTimeTag
+01-01 00:03:21.228   979   979 W dalvikvm: VFY: unable to resolve static method 23333: Lcom/sony/scalar/sysutil/ScalarProperties;.setTimeTag (Ljava/lang/String;)V
+01-01 00:03:21.230   979   979 I Environment: Model : ScalarA
+01-01 00:03:21.231   979   979 D ScalarProps: getString : prop = model.name  default = unknown
+01-01 00:03:21.234   979   979 E aSprop  : value_size(0) error 
+01-01 00:03:21.234   979   979 V Environment: Bulb Shooting Support Model.
+01-01 00:03:21.235   979   979 D ScalarProps: getString : prop = version.platform  default = unknown
+01-01 00:03:21.238   979   979 I Performance: Start DLApp Boot
+01-01 00:03:21.240   979   979 I BaseApp : BaseApp version Release_20160531_02
+01-01 00:03:21.344   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.isSupportedFocusHold, referenced from method com.sony.imaging.app.base.shooting.camera.CameraSetting.isFocusHoldSupported
+01-01 00:03:21.344   979   979 W dalvikvm: VFY: unable to resolve virtual method 22856: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.isSupportedFocusHold ()Z
+01-01 00:03:21.357   979   979 I dalvikvm: Failed resolving Lcom/sony/imaging/app/base/shooting/camera/CameraSetting$NDFilterListener; interface 2922 'Lcom/sony/scalar/hardware/CameraEx$NDFilterStatusListener;'
+01-01 00:03:21.357   979   979 W dalvikvm: Link of class 'Lcom/sony/imaging/app/base/shooting/camera/CameraSetting$NDFilterListener;' failed
+01-01 00:03:21.357   979   979 E dalvikvm: Could not find class 'com.sony.imaging.app.base.shooting.camera.CameraSetting$NDFilterListener', referenced from method com.sony.imaging.app.base.shooting.camera.CameraSetting.registerNDFilterListener
+01-01 00:03:21.357   979   979 W dalvikvm: VFY: unable to resolve new-instance 1219 (Lcom/sony/imaging/app/base/shooting/camera/CameraSetting$NDFilterListener;) in Lcom/sony/imaging/app/base/shooting/camera/CameraSetting;
+01-01 00:03:21.358   979   979 I dalvikvm: Failed resolving Lcom/sony/imaging/app/base/shooting/camera/CameraSetting$TrackingFocusListener; interface 2946 'Lcom/sony/scalar/hardware/CameraEx$TrackingFocusListener;'
+01-01 00:03:21.358   979   979 W dalvikvm: Link of class 'Lcom/sony/imaging/app/base/shooting/camera/CameraSetting$TrackingFocusListener;' failed
+01-01 00:03:21.383   979   979 E dalvikvm: Could not find class 'com.sony.imaging.app.base.shooting.camera.CameraSetting$TrackingFocusListener', referenced from method com.sony.imaging.app.base.shooting.camera.CameraSetting.registerTrackingFocusListener
+01-01 00:03:21.383   979   979 W dalvikvm: VFY: unable to resolve new-instance 1228 (Lcom/sony/imaging/app/base/shooting/camera/CameraSetting$TrackingFocusListener;) in Lcom/sony/imaging/app/base/shooting/camera/CameraSetting;
+01-01 00:03:21.396   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx.startFocusHold, referenced from method com.sony.imaging.app.base.shooting.camera.CameraSetting.startFocusHold
+01-01 00:03:21.396   979   979 W dalvikvm: VFY: unable to resolve virtual method 23006: Lcom/sony/scalar/hardware/CameraEx;.startFocusHold ()V
+01-01 00:03:21.405   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx.stopFocusHold, referenced from method com.sony.imaging.app.base.shooting.camera.CameraSetting.stopFocusHold
+01-01 00:03:21.405   979   979 W dalvikvm: VFY: unable to resolve virtual method 23014: Lcom/sony/scalar/hardware/CameraEx;.stopFocusHold ()V
+01-01 00:03:21.412   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx.setNDFilterListener, referenced from method com.sony.imaging.app.base.shooting.camera.CameraSetting.unregisterNDFIlterListener
+01-01 00:03:21.412   979   979 W dalvikvm: VFY: unable to resolve virtual method 22984: Lcom/sony/scalar/hardware/CameraEx;.setNDFilterListener (Lcom/sony/scalar/hardware/CameraEx$NDFilterStatusListener;)V
+01-01 00:03:21.412   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx.setTrackingFocusListener, referenced from method com.sony.imaging.app.base.shooting.camera.CameraSetting.unregisterTrackingFocusListener
+01-01 00:03:21.412   979   979 W dalvikvm: VFY: unable to resolve virtual method 23001: Lcom/sony/scalar/hardware/CameraEx;.setTrackingFocusListener (Lcom/sony/scalar/hardware/CameraEx$TrackingFocusListener;)V
+01-01 00:03:21.432   979   979 I dalvikvm: Could not find method com.sony.imaging.app.util.NotificationManager$NotifyHandler.dequeueMessages, referenced from method com.sony.imaging.app.util.NotificationManager.hold
+01-01 00:03:21.432   979   979 W dalvikvm: VFY: unable to resolve virtual method 20096: Lcom/sony/imaging/app/util/NotificationManager$NotifyHandler;.dequeueMessages (I)Ljava/util/List;
+01-01 00:03:21.475   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.isCustomWhiteBalanceInRange, referenced from method com.sony.imaging.app.base.shooting.camera.WhiteBalanceController.getWBOption
+01-01 00:03:21.475   979   979 W dalvikvm: VFY: unable to resolve virtual method 22852: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.isCustomWhiteBalanceInRange ()Z
+01-01 00:03:21.486   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.isCustomWhiteBalanceInRange, referenced from method com.sony.imaging.app.base.shooting.camera.WhiteBalanceController.getWBOptionFromBackUp
+01-01 00:03:21.486   979   979 W dalvikvm: VFY: unable to resolve virtual method 22852: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.isCustomWhiteBalanceInRange ()Z
+01-01 00:03:21.506   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.getMotionShotMode, referenced from method com.sony.imaging.app.base.shooting.camera.DriveModeController.isMotionShotMode
+01-01 00:03:21.506   979   979 W dalvikvm: VFY: unable to resolve virtual method 22786: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.getMotionShotMode ()Z
+01-01 00:03:21.510   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.isSupportedMotionShotMode, referenced from method com.sony.imaging.app.base.shooting.camera.DriveModeController.isSupported
+01-01 00:03:21.510   979   979 W dalvikvm: VFY: unable to resolve virtual method 22858: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.isSupportedMotionShotMode ()Z
+01-01 00:03:21.512   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.setMotionShotMode, referenced from method com.sony.imaging.app.base.shooting.camera.DriveModeController.setMotionShotMode
+01-01 00:03:21.512   979   979 W dalvikvm: VFY: unable to resolve virtual method 22898: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.setMotionShotMode (Z)V
+01-01 00:03:21.562   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.getSupportedTrackingFocusModes, referenced from method com.sony.imaging.app.base.shooting.camera.FocusModeController.getSupportedTrackingFocusModes
+01-01 00:03:21.562   979   979 W dalvikvm: VFY: unable to resolve virtual method 22849: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.getSupportedTrackingFocusModes ()Ljava/util/List;
+01-01 00:03:21.565   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.getTrackingFocus, referenced from method com.sony.imaging.app.base.shooting.camera.FocusModeController.getValue
+01-01 00:03:21.565   979   979 W dalvikvm: VFY: unable to resolve virtual method 22850: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.getTrackingFocus ()Ljava/lang/String;
+01-01 00:03:21.570   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.setTrackingFocus, referenced from method com.sony.imaging.app.base.shooting.camera.FocusModeController.setValue
+01-01 00:03:21.570   979   979 W dalvikvm: VFY: unable to resolve virtual method 22920: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.setTrackingFocus (Ljava/lang/String;)V
+01-01 00:03:21.570   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx.startTrackingFocus, referenced from method com.sony.imaging.app.base.shooting.camera.FocusModeController.startTrackingFocus
+01-01 00:03:21.570   979   979 W dalvikvm: VFY: unable to resolve virtual method 23009: Lcom/sony/scalar/hardware/CameraEx;.startTrackingFocus (II)V
+01-01 00:03:21.571   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx.stopTrackingFocus, referenced from method com.sony.imaging.app.base.shooting.camera.FocusModeController.stopTrackingFocus
+01-01 00:03:21.571   979   979 W dalvikvm: VFY: unable to resolve virtual method 23017: Lcom/sony/scalar/hardware/CameraEx;.stopTrackingFocus ()V
+01-01 00:03:21.574   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.getSupportedMicrophoneReferenceLevels, referenced from method com.sony.imaging.app.base.shooting.camera.MicRefLevelController.createSupportedList
+01-01 00:03:21.574   979   979 W dalvikvm: VFY: unable to resolve virtual method 23184: Lcom/sony/scalar/media/AudioManager$Parameters;.getSupportedMicrophoneReferenceLevels ()Ljava/util/List;
+01-01 00:03:21.575   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.getMicrophoneReferenceLevel, referenced from method com.sony.imaging.app.base.shooting.camera.MicRefLevelController.getValue
+01-01 00:03:21.575   979   979 W dalvikvm: VFY: unable to resolve virtual method 23178: Lcom/sony/scalar/media/AudioManager$Parameters;.getMicrophoneReferenceLevel ()Ljava/lang/String;
+01-01 00:03:21.576   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.setMicrophoneReferenceLevel, referenced from method com.sony.imaging.app.base.shooting.camera.MicRefLevelController.setValue
+01-01 00:03:21.576   979   979 W dalvikvm: VFY: unable to resolve virtual method 23192: Lcom/sony/scalar/media/AudioManager$Parameters;.setMicrophoneReferenceLevel (Ljava/lang/String;)V
+01-01 00:03:21.578   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.getSupportedNDFilters, referenced from method com.sony.imaging.app.base.shooting.camera.NDfilterController.createSupportedValueArray
+01-01 00:03:21.578   979   979 W dalvikvm: VFY: unable to resolve virtual method 22837: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.getSupportedNDFilters ()Ljava/util/List;
+01-01 00:03:21.579   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.getNDFilter, referenced from method com.sony.imaging.app.base.shooting.camera.NDfilterController.getValue
+01-01 00:03:21.579   979   979 W dalvikvm: VFY: unable to resolve virtual method 22789: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.getNDFilter ()Ljava/lang/String;
+01-01 00:03:21.579   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.setNDFilter, referenced from method com.sony.imaging.app.base.shooting.camera.NDfilterController.setValue
+01-01 00:03:21.579   979   979 W dalvikvm: VFY: unable to resolve virtual method 22901: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.setNDFilter (Ljava/lang/String;)V
+01-01 00:03:21.581   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.getOutputBeep, referenced from method com.sony.imaging.app.base.beep.BeepController.getPFValue
+01-01 00:03:21.581   979   979 W dalvikvm: VFY: unable to resolve virtual method 23181: Lcom/sony/scalar/media/AudioManager$Parameters;.getOutputBeep ()Ljava/lang/String;
+01-01 00:03:21.581   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.getSupportedOutputBeep, referenced from method com.sony.imaging.app.base.beep.BeepController.getSupportedValue
+01-01 00:03:21.581   979   979 W dalvikvm: VFY: unable to resolve virtual method 23186: Lcom/sony/scalar/media/AudioManager$Parameters;.getSupportedOutputBeep ()Ljava/util/List;
+01-01 00:03:21.581   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.setOutputBeep, referenced from method com.sony.imaging.app.base.beep.BeepController.setValueToPF
+01-01 00:03:21.581   979   979 W dalvikvm: VFY: unable to resolve virtual method 23194: Lcom/sony/scalar/media/AudioManager$Parameters;.setOutputBeep (Ljava/lang/String;)V
+01-01 00:03:21.584   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.getSupportedProColorModes, referenced from method com.sony.imaging.app.base.shooting.camera.ProColorController.createSupportedValueArray
+01-01 00:03:21.584   979   979 W dalvikvm: VFY: unable to resolve virtual method 22845: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.getSupportedProColorModes ()Ljava/util/List;
+01-01 00:03:21.585   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.getProColorMode, referenced from method com.sony.imaging.app.base.shooting.camera.ProColorController.getValue
+01-01 00:03:21.585   979   979 W dalvikvm: VFY: unable to resolve virtual method 22804: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.getProColorMode ()Ljava/lang/String;
+01-01 00:03:21.586   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.setProColorMode, referenced from method com.sony.imaging.app.base.shooting.camera.ProColorController.setValue
+01-01 00:03:21.586   979   979 W dalvikvm: VFY: unable to resolve virtual method 22913: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.setProColorMode (Ljava/lang/String;)V
+01-01 00:03:21.589   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.getSupportedAngle, referenced from method com.sony.imaging.app.base.shooting.camera.AngleController.getSupportedValueArray
+01-01 00:03:21.589   979   979 W dalvikvm: VFY: unable to resolve virtual method 22812: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.getSupportedAngle ()Ljava/util/List;
+01-01 00:03:21.591   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.getAngle, referenced from method com.sony.imaging.app.base.shooting.camera.AngleController.getValue
+01-01 00:03:21.591   979   979 W dalvikvm: VFY: unable to resolve virtual method 22724: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.getAngle ()Ljava/lang/String;
+01-01 00:03:21.592   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.setAngle, referenced from method com.sony.imaging.app.base.shooting.camera.AngleController.setValue
+01-01 00:03:21.592   979   979 W dalvikvm: VFY: unable to resolve virtual method 22864: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.setAngle (Ljava/lang/String;)V
+01-01 00:03:21.593   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.getSupportedFlipModes, referenced from method com.sony.imaging.app.base.shooting.camera.FlipController.getSupportedValue
+01-01 00:03:21.593   979   979 W dalvikvm: VFY: unable to resolve virtual method 23183: Lcom/sony/scalar/media/AudioManager$Parameters;.getSupportedFlipModes ()Ljava/util/List;
+01-01 00:03:21.594   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.isFlip, referenced from method com.sony.imaging.app.base.shooting.camera.FlipController.getValue
+01-01 00:03:21.594   979   979 W dalvikvm: VFY: unable to resolve virtual method 23187: Lcom/sony/scalar/media/AudioManager$Parameters;.isFlip (Ljava/lang/String;)Z
+01-01 00:03:21.594   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.isFlip, referenced from method com.sony.imaging.app.base.shooting.camera.FlipController.getValue
+01-01 00:03:21.594   979   979 W dalvikvm: VFY: unable to resolve virtual method 22853: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.isFlip (Ljava/lang/String;)Z
+01-01 00:03:21.595   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.setFlip, referenced from method com.sony.imaging.app.base.shooting.camera.FlipController.setValue
+01-01 00:03:21.595   979   979 W dalvikvm: VFY: unable to resolve virtual method 23190: Lcom/sony/scalar/media/AudioManager$Parameters;.setFlip (Ljava/lang/String;Z)V
+01-01 00:03:21.595   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.setFlip, referenced from method com.sony.imaging.app.base.shooting.camera.FlipController.setValue
+01-01 00:03:21.595   979   979 W dalvikvm: VFY: unable to resolve virtual method 23190: Lcom/sony/scalar/media/AudioManager$Parameters;.setFlip (Ljava/lang/String;Z)V
+01-01 00:03:21.596   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.setFlip, referenced from method com.sony.imaging.app.base.shooting.camera.FlipController.updateDetailValue
+01-01 00:03:21.596   979   979 W dalvikvm: VFY: unable to resolve virtual method 23190: Lcom/sony/scalar/media/AudioManager$Parameters;.setFlip (Ljava/lang/String;Z)V
+01-01 00:03:21.596   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.isFlip, referenced from method com.sony.imaging.app.base.shooting.camera.FlipController.updateDetailValue
+01-01 00:03:21.596   979   979 W dalvikvm: VFY: unable to resolve virtual method 22853: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.isFlip (Ljava/lang/String;)Z
+01-01 00:03:21.597   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.isSupportedSilentShutterMode, referenced from method com.sony.imaging.app.base.shooting.camera.SilentShutterController.createSupportedValueArray
+01-01 00:03:21.597   979   979 W dalvikvm: VFY: unable to resolve virtual method 22862: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.isSupportedSilentShutterMode ()Z
+01-01 00:03:21.598   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.isSilentShutterMode, referenced from method com.sony.imaging.app.base.shooting.camera.SilentShutterController.getValue
+01-01 00:03:21.598   979   979 W dalvikvm: VFY: unable to resolve virtual method 22854: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.isSilentShutterMode ()Z
+01-01 00:03:21.600   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.setSilentShutterMode, referenced from method com.sony.imaging.app.base.shooting.camera.SilentShutterController.setValue
+01-01 00:03:21.600   979   979 W dalvikvm: VFY: unable to resolve virtual method 22919: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.setSilentShutterMode (Z)V
+01-01 00:03:21.600   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.setSilentShutterMode, referenced from method com.sony.imaging.app.base.shooting.camera.SilentShutterController.setValue
+01-01 00:03:21.600   979   979 W dalvikvm: VFY: unable to resolve virtual method 22919: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.setSilentShutterMode (Z)V
+01-01 00:03:21.601   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.getSupportedRawRecModes, referenced from method com.sony.imaging.app.base.shooting.camera.RawRecModeController.createSupportedValueArray
+01-01 00:03:21.601   979   979 W dalvikvm: VFY: unable to resolve virtual method 22847: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.getSupportedRawRecModes ()Ljava/util/List;
+01-01 00:03:21.603   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.getRawRecMode, referenced from method com.sony.imaging.app.base.shooting.camera.RawRecModeController.getDiademValue
+01-01 00:03:21.603   979   979 W dalvikvm: VFY: unable to resolve virtual method 22805: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.getRawRecMode ()Ljava/lang/String;
+01-01 00:03:21.603   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.getRawRecMode, referenced from method com.sony.imaging.app.base.shooting.camera.RawRecModeController.getValue
+01-01 00:03:21.603   979   979 W dalvikvm: VFY: unable to resolve virtual method 22805: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.getRawRecMode ()Ljava/lang/String;
+01-01 00:03:21.604   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx$ParametersModifier.setRawRecMode, referenced from method com.sony.imaging.app.base.shooting.camera.RawRecModeController.setValue
+01-01 00:03:21.604   979   979 W dalvikvm: VFY: unable to resolve virtual method 22914: Lcom/sony/scalar/hardware/CameraEx$ParametersModifier;.setRawRecMode (Ljava/lang/String;)V
+01-01 00:03:21.621   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaRecorder.setLoopRecMode, referenced from method com.sony.imaging.app.base.shooting.camera.executor.ExecutorCreator$InitRunnable.run
+01-01 00:03:21.621   979   979 W dalvikvm: VFY: unable to resolve virtual method 23267: Lcom/sony/scalar/media/MediaRecorder;.setLoopRecMode (Z)V
+01-01 00:03:21.621   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx.setIntervalRecMode, referenced from method com.sony.imaging.app.base.shooting.camera.executor.ExecutorCreator$InitRunnable.run
+01-01 00:03:21.621   979   979 W dalvikvm: VFY: unable to resolve virtual method 22980: Lcom/sony/scalar/hardware/CameraEx;.setIntervalRecMode (Z)V
+01-01 00:03:21.625   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaRecorder.setLoopRecMode, referenced from method com.sony.imaging.app.base.shooting.camera.executor.ExecutorCreator$InitRunnable.run
+01-01 00:03:21.625   979   979 W dalvikvm: VFY: unable to resolve virtual method 23267: Lcom/sony/scalar/media/MediaRecorder;.setLoopRecMode (Z)V
+01-01 00:03:21.625   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx.setIntervalRecMode, referenced from method com.sony.imaging.app.base.shooting.camera.executor.ExecutorCreator$InitRunnable.run
+01-01 00:03:21.625   979   979 W dalvikvm: VFY: unable to resolve virtual method 22980: Lcom/sony/scalar/hardware/CameraEx;.setIntervalRecMode (Z)V
+01-01 00:03:21.638   979   979 I dalvikvm: Failed resolving Lcom/sony/imaging/app/base/shooting/camera/executor/ShootingExecutor$MyMotionShotResultCb; interface 2921 'Lcom/sony/scalar/hardware/CameraEx$MotionShotResultListener;'
+01-01 00:03:21.638   979   979 W dalvikvm: Link of class 'Lcom/sony/imaging/app/base/shooting/camera/executor/ShootingExecutor$MyMotionShotResultCb;' failed
+01-01 00:03:21.638   979   979 E dalvikvm: Could not find class 'com.sony.imaging.app.base.shooting.camera.executor.ShootingExecutor$MyMotionShotResultCb', referenced from method com.sony.imaging.app.base.shooting.camera.executor.ShootingExecutor.prepare
+01-01 00:03:21.638   979   979 W dalvikvm: VFY: unable to resolve new-instance 1380 (Lcom/sony/imaging/app/base/shooting/camera/executor/ShootingExecutor$MyMotionShotResultCb;) in Lcom/sony/imaging/app/base/shooting/camera/executor/ShootingExecutor;
+01-01 00:03:21.645   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.CameraEx.captureCustomWhiteBalance, referenced from method com.sony.imaging.app.base.shooting.camera.executor.BaseShootingExecutor$CaptureCustomWhiteBalanceRunnable.run
+01-01 00:03:21.645   979   979 W dalvikvm: VFY: unable to resolve virtual method 22936: Lcom/sony/scalar/hardware/CameraEx;.captureCustomWhiteBalance (Lcom/sony/scalar/hardware/CameraEx$CustomWhiteBalanceCallback;Z)V
+01-01 00:03:21.651   979   979 E dalvikvm: Could not find class 'com.sony.scalar.sysutil.didep.Status$InhFactorListenerMulti', referenced from method com.sony.imaging.app.util.AvailableInfo.addInhFactorListener
+01-01 00:03:21.651   979   979 W dalvikvm: VFY: unable to resolve check-cast 3048 (Lcom/sony/scalar/sysutil/didep/Status$InhFactorListenerMulti;) in Lcom/sony/imaging/app/util/AvailableInfo;
+01-01 00:03:21.654   979   979 I dalvikvm: Failed resolving Lcom/sony/imaging/app/util/AvailableInfo$MyInhFactorListener; interface 3047 'Lcom/sony/scalar/sysutil/didep/Status$InhFactorListener;'
+01-01 00:03:21.655   979   979 W dalvikvm: Link of class 'Lcom/sony/imaging/app/util/AvailableInfo$MyInhFactorListener;' failed
+01-01 00:03:21.655   979   979 E dalvikvm: Could not find class 'com.sony.imaging.app.util.AvailableInfo$MyInhFactorListener', referenced from method com.sony.imaging.app.util.AvailableInfo.initialize
+01-01 00:03:21.655   979   979 W dalvikvm: VFY: unable to resolve new-instance 2353 (Lcom/sony/imaging/app/util/AvailableInfo$MyInhFactorListener;) in Lcom/sony/imaging/app/util/AvailableInfo;
+01-01 00:03:21.660   979   979 E dalvikvm: Could not find class 'com.sony.scalar.sysutil.didep.Status$InhFactorListenerMulti', referenced from method com.sony.imaging.app.util.AvailableInfo.removeInhFactorListener
+01-01 00:03:21.660   979   979 W dalvikvm: VFY: unable to resolve check-cast 3048 (Lcom/sony/scalar/sysutil/didep/Status$InhFactorListenerMulti;) in Lcom/sony/imaging/app/util/AvailableInfo;
+01-01 00:03:21.677   979   979 I SDCom   : [A:979] SDCom: 08:48:19 Jan 24 2019
+01-01 00:03:21.677   979   979 I SDCom   : [A:979] msgqId(RX): 0x1586115
+01-01 00:03:21.688   979   979 V SRCtrl  : APP-Version: 4.30
+01-01 00:03:21.688   979   979 V SRCtrl  : APP-MODE: Downloaded App
+01-01 00:03:21.709   435   450 D DAConnectionManagerService: package name   = mod.sony.imaging.app.srctrl
+01-01 00:03:21.709   435   450 D DAConnectionManagerService: class name     = com.sony.imaging.app.srctrl.SRCtrl
+01-01 00:03:21.709   435   450 D DAConnectionManagerService: large category = CATEGORY_REC
+01-01 00:03:21.709   435   450 D DAConnectionManagerService: small category = STILL
+01-01 00:03:21.714   435   450 D DAConnectionManagerService-JNI: resume:mod.sony.imaging.app.srctrl:com.sony.imaging.app.srctrl.SRCtrl:
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: Save resume information.
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: pulling back and resume key
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: pulling back key[0] = KEY_S2
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: pulling back key[1] = KEY_S1_1
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: pulling back key[2] = KEY_S1_2
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: pulling back key[3] = KEY_MOVREC
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: pulling back key[4] = KEY_MODE_DIAL
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: pulling back key[5] = KEY_USB_CONNECT
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: resume key[0] = KEY_POWER_SLIDE_PON
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: resume key[1] = KEY_RELEASE_APO
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: resume key[2] = KEY_PLAY_APO
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: resume key[3] = KEY_MEDIA_INOUT_APO
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: resume key[4] = KEY_LENS_APO
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: resume key[5] = KEY_ACCESSORY_APO
+01-01 00:03:21.736   435   450 I DAConnectionManagerService-JNI: ignore KEY_ACCESSORY_APO
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: resume key[6] = KEY_DEDICATED_APO
+01-01 00:03:21.736   435   450 I DAConnectionManagerService-JNI: ignore KEY_DEDICATED_APO
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: resume key[7] = KEY_POWER_APO
+01-01 00:03:21.736   435   450 D DAConnectionManagerService-JNI: resume key[8] = KEY_PLAY_PON
+01-01 00:03:21.736   435   450 V DAConnectionManagerService-JNI: ABT_set_state err=0
+01-01 00:03:21.737   435   442 V DAConnectionManagerService-JNI: arbiter callback: cmd=3
+01-01 00:03:21.737   435   442 I DAConnectionManagerService-JNI: receive appinfo, do nothing
+01-01 00:03:21.764   435   442 I WsClientWrap: [osal_sync_cb][154]
+01-01 00:03:21.764   435   442 I RIGEL   : [WINDOW SYSTEM] call <WindowClient_DI*>(window)->rglDI_flushVDF()
+01-01 00:03:21.808   435   441 I GraphicsHAL: [flush][55] dequeue old signals
+01-01 00:03:21.808   435   441 I GraphicsHAL: [flush][55] dequeue old signals
+01-01 00:03:21.909   435   465 I ActivityManager: Displayed mod.sony.imaging.app.srctrl/com.sony.imaging.app.srctrl.SRCtrl: +1s61ms
+01-01 00:03:21.937   979   979 D ScalarProps: getString : prop = model.name  default = unknown
+01-01 00:03:21.938   979   979 V ModelInfo: ModelInfo created
+01-01 00:03:21.938   979   979 V ModelInfo: ModelName = ILCE-6000
+01-01 00:03:21.939   979   979 I SRCtrlEnvironment: Constructor called.
+01-01 00:03:22.246   979   979 I DisplayManagerJNI: init()
+01-01 00:03:22.250   979   979 I SDCom   : [A:979] SDCom: 08:48:19 Jan 24 2019
+01-01 00:03:22.250   979   979 I SDCom   : [A:979] msgqId(RX): 0x1586115
+01-01 00:03:22.258   979   979 I SDCom   : [A:979] SDCom: 08:48:19 Jan 24 2019
+01-01 00:03:22.258   979   979 I SDCom   : [A:979] msgqId(RX): 0x1586116
+01-01 00:03:22.276   979   979 D Kikilog : SetUserLog in
+01-01 00:03:22.293   979   979 D Kikilog : SetUserLog out
+01-01 00:03:22.294   979   979 D BatteryObserver: registerReceiver
+01-01 00:03:22.299   979   979 D BatteryObserver: onReceive android.intent.action.BATTERY_CHANGED
+01-01 00:03:22.299   979   979 D BatteryObserver: ACTION_BATTERY_CHANGED 92
+01-01 00:03:22.300   979   979 D ValueMapNotificationManager: onCallback LEVEL : 92
+01-01 00:03:22.300   979   979 D ValueMapNotificationManager: onCallback PLUGGED : 0
+01-01 00:03:22.301   979   979 D ValueMapNotificationManager: onCallback STATUS : 3
+01-01 00:03:22.301   979   979 D ValueMapNotificationManager: onCallback EXTRA_PRESENT : true
+01-01 00:03:22.330   979   979 I System.out: CautionUtilityClass created
+01-01 00:03:22.337   979   979 I DLAppDatabaseAccessor: createDatabase dbExist:true
+01-01 00:03:22.338   979   979 I DLAppDatabaseAccessor: [START]copyDataBaseFromAsset
+01-01 00:03:22.344   979   979 I DLAppDatabaseAccessor: [END]copyDataBaseFromAsset
+01-01 00:03:22.344   979   979 I DLAppDatabaseAccessor: initialize context:com.sony.imaging.app.srctrl.SRCtrl@47c2398
+01-01 00:03:22.344   979   979 I DiademDatabaseAccessor: setDataBase
+01-01 00:03:22.396   979   979 I DatabaseAccessorBase: openDataBase mDB:android.database.sqlite.SQLiteDatabase@48346f0
+01-01 00:03:22.397   979   979 I DLAppDatabaseAccessor: setDataBase copyFilePath:/data/data/mod.sony.imaging.app.srctrl/files/DLApp.db
+01-01 00:03:22.399   979   979 I DatabaseAccessorBase: openDataBase mDB:android.database.sqlite.SQLiteDatabase@4835228
+01-01 00:03:22.399   979   979 I DatabaseManager: initialize
+01-01 00:03:22.400   979   979 I CautionUtilityClass: addCallback cb:com.sony.imaging.app.base.BaseApp$1@47c82d0
+01-01 00:03:22.400   979   979 I CautionUtilityClass: registerCallback:com.sony.imaging.app.base.BaseApp$1@47c82d0
+01-01 00:03:22.413   979   979 D Caution : setCallback set
+01-01 00:03:22.417   979   979 I SDCom   : [A:979] SDCom: 08:48:19 Jan 24 2019
+01-01 00:03:22.417   979   979 I SDCom   : [A:979] msgqId(RX): 0x1586116
+01-01 00:03:22.422   979   979 I CautionUtilityClass: registerExCallback
+01-01 00:03:22.422   979   979 D ScalarProps: getString : prop = ui.model.mame  default = unknown
+01-01 00:03:22.422   979   979 E aSprop  : value_size(0) error 
+01-01 00:03:22.456   979   979 I CommonSettings: Table exists. count = 1
+01-01 00:03:22.462   979   979 W dalvikvm: VFY: unable to resolve instance field 18096
+01-01 00:03:22.463   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.avio.DisplayManager.stopQfhdFormatOutput, referenced from method com.sony.imaging.app.base.common.DisplayModeObserver.pause
+01-01 00:03:22.463   979   979 W dalvikvm: VFY: unable to resolve virtual method 23069: Lcom/sony/scalar/hardware/avio/DisplayManager;.stopQfhdFormatOutput ()V
+01-01 00:03:22.466   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.avio.DisplayManager.startQfhdFormatOutput, referenced from method com.sony.imaging.app.base.common.DisplayModeObserver.start4kPlayback
+01-01 00:03:22.466   979   979 W dalvikvm: VFY: unable to resolve virtual method 23068: Lcom/sony/scalar/hardware/avio/DisplayManager;.startQfhdFormatOutput ()V
+01-01 00:03:22.467   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.avio.DisplayManager.stopQfhdFormatOutput, referenced from method com.sony.imaging.app.base.common.DisplayModeObserver.stop4kPlayback
+01-01 00:03:22.467   979   979 W dalvikvm: VFY: unable to resolve virtual method 23069: Lcom/sony/scalar/hardware/avio/DisplayManager;.stopQfhdFormatOutput ()V
+01-01 00:03:22.468   979   979 I SDCom   : [A:979] SDCom: 08:48:19 Jan 24 2019
+01-01 00:03:22.468   979   979 I SDCom   : [A:979] msgqId(RX): 0x1586118
+01-01 00:03:22.472   979   979 I SDCom   : [A:979] SDCom: 08:48:19 Jan 24 2019
+01-01 00:03:22.472   979   979 I SDCom   : [A:979] msgqId(RX): 0x1586118
+01-01 00:03:22.476   979   979 I SDCom   : [A:979] SDCom: 08:48:19 Jan 24 2019
+01-01 00:03:22.476   979   979 I SDCom   : [A:979] msgqId(RX): 0x1586118
+01-01 00:03:22.479   979   979 I DisplayModeObserver: DispModes LCD = 1, EVF = 3, PbS = 1, 
+01-01 00:03:22.479   979   979 I DisplayModeObserver: DispMode indexes = LCD = 0, EVF = 1, PbS = 0, 
+01-01 00:03:22.479   979   979 D DisplayManager: Already initialized
+01-01 00:03:22.480   979   979 D DisplayManager: call nativeSetDisplayStatusListener
+01-01 00:03:22.480   979   979 I DisplayManagerIf: setDisplayStatusListener - MSG_ID_DISPLAY_EVENT_STATUS_UPDATE
+01-01 00:03:22.481   979   979 D DisplayManager: call nativeLayoutStatusListener
+01-01 00:03:22.482   979   979 I DisplayManagerIf: setDisplayStatusListener - MSG_ID_DISPLAY_EVENT_LAYOUT_UPDATE
+01-01 00:03:22.489   979   979 D DisplayManager: call nativeSetDisplayStatusListener
+01-01 00:03:22.490   979   979 I DisplayManagerIf: setOnScreenDisplayListener - MSG_ID_DISPLAY_EVENT_STATUS_OSD
+01-01 00:03:22.490   979   990 I DisplayManagerIf: onEventReceived - MSG_ID_DISPLAY_EVENT_LAYOUT_UPDATE
+01-01 00:03:22.490   979   998 D DisplayManager: onVideoLayoutStatusChangedClbk
+01-01 00:03:22.496   979   979 I DisplayModeObserver: getActiveDevice = DEVICE_ID_PANEL
+01-01 00:03:22.502   979   979 I CommonSettings: DispModeLcd = 1
+01-01 00:03:22.506   979   979 I CommonSettings: DispModeEvf = 3
+01-01 00:03:22.511   979   979 I CommonSettings: DispModePbs = 1
+01-01 00:03:22.511   979   979 I DisplayManagerIf: getDisplayedVideoRect
+01-01 00:03:22.515   979   979 I DisplayModeObserver: onLayoutChanged rect =  ( 50, 0 )  -  ( 590, 480 ) 
+01-01 00:03:22.517   979   979 I dalvikvm: Failed resolving Lcom/sony/imaging/app/base/common/TemperatureManager$TemperatureCountDownInfoChangedListener; interface 3051 'Lcom/sony/scalar/sysutil/didep/Temperature$CountDownInfoListener;'
+01-01 00:03:22.517   979   979 W dalvikvm: Link of class 'Lcom/sony/imaging/app/base/common/TemperatureManager$TemperatureCountDownInfoChangedListener;' failed
+01-01 00:03:22.522   979   979 W dalvikvm: VFY: unable to resolve instance field 18248
+01-01 00:03:22.524   979   979 W dalvikvm: VFY: unable to resolve instance field 18247
+01-01 00:03:22.526   979   979 W dalvikvm: VFY: unable to resolve instance field 18248
+01-01 00:03:22.527   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.didep.Temperature.setCountDownInfoListener, referenced from method com.sony.imaging.app.base.common.TemperatureManager.pause
+01-01 00:03:22.527   979   979 W dalvikvm: VFY: unable to resolve virtual method 23387: Lcom/sony/scalar/sysutil/didep/Temperature;.setCountDownInfoListener (Lcom/sony/scalar/sysutil/didep/Temperature$CountDownInfoListener;)V
+01-01 00:03:22.528   979   979 I dalvikvm: Failed resolving Lcom/sony/imaging/app/base/common/TemperatureManager$TemperatureCountDownInfoChangedListener; interface 3051 'Lcom/sony/scalar/sysutil/didep/Temperature$CountDownInfoListener;'
+01-01 00:03:22.528   979   979 W dalvikvm: Link of class 'Lcom/sony/imaging/app/base/common/TemperatureManager$TemperatureCountDownInfoChangedListener;' failed
+01-01 00:03:22.528   979   979 E dalvikvm: Could not find class 'com.sony.imaging.app.base.common.TemperatureManager$TemperatureCountDownInfoChangedListener', referenced from method com.sony.imaging.app.base.common.TemperatureManager.resume
+01-01 00:03:22.528   979   979 W dalvikvm: VFY: unable to resolve new-instance 618 (Lcom/sony/imaging/app/base/common/TemperatureManager$TemperatureCountDownInfoChangedListener;) in Lcom/sony/imaging/app/base/common/TemperatureManager;
+01-01 00:03:22.528   979   979 I dalvikvm: DexOpt: unable to optimize instance field ref 0x4747 at 0x2e in Lcom/sony/imaging/app/base/common/TemperatureManager;.updateCountDown
+01-01 00:03:22.529   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.didep.ScalarSystemManager.requestPowerOff, referenced from method com.sony.imaging.app.base.common.TemperatureManager$1.run
+01-01 00:03:22.529   979   979 W dalvikvm: VFY: unable to resolve static method 23357: Lcom/sony/scalar/sysutil/didep/ScalarSystemManager;.requestPowerOff (III)Z
+01-01 00:03:22.529   979   979 D Temperature: call nativeInit
+01-01 00:03:22.529   979   979 I SDCom   : [A:979] SDCom: 08:48:19 Jan 24 2019
+01-01 00:03:22.529   979   979 I SDCom   : [A:979] msgqId(RX): 0x1586118
+01-01 00:03:22.531   979   979 D Temperature: setStatusCallback - set
+01-01 00:03:22.531   979   979 D Temperature: initialize callback
+01-01 00:03:22.543   979   979 I _jniOsalUtil_: SendObjMsg OSAL send. srcId = 0x15e6119, osalErr = 0x0, msgId(android) = 0x11007, msgId(osal) = 0x11007
+01-01 00:03:22.543   979   979 I _jniOsalUtil_: RecvObjMsg start OSAL Receive waiting...
+01-01 00:03:22.544   979   979 I _jniOsalUtil_: RecvObjMsg messageId = 0x11008, srcId = 0x15e6119, osalErr = OK
+01-01 00:03:22.548   979   979 D NotificationManager: added in list RecModeChanged : com.sony.imaging.app.base.common.MediaNotificationManager$CameraListener@48559d8->1
+01-01 00:03:22.548   979   979 I SDCom   : [A:979] SDCom: 08:48:19 Jan 24 2019
+01-01 00:03:22.548   979   979 I SDCom   : [A:979] msgqId(RX): 0x1586119
+01-01 00:03:22.552   979   979 I _SDComAvindexClient_:   SDCOM sdResult = 0
+01-01 00:03:22.552   979   979 I _SDComAvindexClient_:   SDCOM mediaType = 2
+01-01 00:03:22.552   979   979 I _SDComAvindexClient_:   SDCOM isEyefiValue = 2
+01-01 00:03:22.552   979   979 I _SDComAvindexClient_:   SDCOM isFakeMsValue = 2
+01-01 00:03:22.557   435   440 I MountServiceCore: getVolumeState called : mountPoint = [mounted]
+01-01 00:03:22.558   435   440 I MountServiceCore: getVolumeState return : mLegacyState = [mounted]
+01-01 00:03:22.573   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.didep.Status.getInhFactorFilter, referenced from method com.sony.imaging.app.util.AvailableInfoInhMgr.getInhFactorFilter
+01-01 00:03:22.573   979   979 W dalvikvm: VFY: unable to resolve virtual method 23375: Lcom/sony/scalar/sysutil/didep/Status;.getInhFactorFilter ()[B
+01-01 00:03:22.576   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.didep.Status.setInhFactorFilter, referenced from method com.sony.imaging.app.util.AvailableInfoInhMgr.setInhFactorFilter
+01-01 00:03:22.576   979   979 W dalvikvm: VFY: unable to resolve virtual method 23378: Lcom/sony/scalar/sysutil/didep/Status;.setInhFactorFilter ([B)V
+01-01 00:03:22.576   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.didep.Status.setInhFactorListener, referenced from method com.sony.imaging.app.util.AvailableInfoInhMgr.setInhFactorListener
+01-01 00:03:22.576   979   979 W dalvikvm: VFY: unable to resolve virtual method 23379: Lcom/sony/scalar/sysutil/didep/Status;.setInhFactorListener (Lcom/sony/scalar/sysutil/didep/Status$InhFactorListener;)V
+01-01 00:03:22.577   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.didep.Status.setInhFactorListenerMulti, referenced from method com.sony.imaging.app.util.AvailableInfoInhMgr.setInhFactorListenerMulti
+01-01 00:03:22.577   979   979 W dalvikvm: VFY: unable to resolve virtual method 23380: Lcom/sony/scalar/sysutil/didep/Status;.setInhFactorListenerMulti (ILcom/sony/scalar/sysutil/didep/Status$InhFactorListenerMulti;)V
+01-01 00:03:22.578   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.didep.Status.unSetInhFactorListenerMulti, referenced from method com.sony.imaging.app.util.AvailableInfoInhMgr.unSetInhFactorListenerMulti
+01-01 00:03:22.578   979   979 W dalvikvm: VFY: unable to resolve virtual method 23381: Lcom/sony/scalar/sysutil/didep/Status;.unSetInhFactorListenerMulti (Lcom/sony/scalar/sysutil/didep/Status$InhFactorListenerMulti;)V
+01-01 00:03:22.587   979   979 I SDCom   : [A:979] SDCom: 08:48:19 Jan 24 2019
+01-01 00:03:22.587   979   979 I SDCom   : [A:979] msgqId(RX): 0x1586119
+01-01 00:03:22.598   979   979 D ScalarProps: getString : prop = ui.model.mame  default = unknown
+01-01 00:03:22.598   979   979 E aSprop  : value_size(0) error 
+01-01 00:03:22.797   979   979 E dalvikvm: Could not find class 'com.sony.scalar.hardware.indicator.SubLCD$TextParameter', referenced from method com.sony.imaging.app.base.common.SubLcdManager.dispatchDraw
+01-01 00:03:22.797   979   979 W dalvikvm: VFY: unable to resolve new-instance 2974 (Lcom/sony/scalar/hardware/indicator/SubLCD$TextParameter;) in Lcom/sony/imaging/app/base/common/SubLcdManager;
+01-01 00:03:22.798   979   979 E dalvikvm: Could not find class 'com.sony.scalar.hardware.indicator.SubLCD$IconParameter', referenced from method com.sony.imaging.app.base.common.SubLcdManager.dispatchDraw
+01-01 00:03:22.798   979   979 W dalvikvm: VFY: unable to resolve new-instance 2973 (Lcom/sony/scalar/hardware/indicator/SubLCD$IconParameter;) in Lcom/sony/imaging/app/base/common/SubLcdManager;
+01-01 00:03:22.798   979   979 E dalvikvm: Could not find class 'com.sony.scalar.hardware.indicator.SubLCD$IconParameter', referenced from method com.sony.imaging.app.base.common.SubLcdManager.dispatchDraw
+01-01 00:03:22.798   979   979 W dalvikvm: VFY: unable to resolve new-instance 2973 (Lcom/sony/scalar/hardware/indicator/SubLCD$IconParameter;) in Lcom/sony/imaging/app/base/common/SubLcdManager;
+01-01 00:03:22.799   979   979 E dalvikvm: Could not find class 'com.sony.scalar.hardware.indicator.Parameter', referenced from method com.sony.imaging.app.base.common.SubLcdManager.dispatchDraw
+01-01 00:03:22.799   979   979 W dalvikvm: VFY: unable to resolve new-instance 2972 (Lcom/sony/scalar/hardware/indicator/Parameter;) in Lcom/sony/imaging/app/base/common/SubLcdManager;
+01-01 00:03:22.799   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.indicator.SubLCD.setAllSegmentState, referenced from method com.sony.imaging.app.base.common.SubLcdManager.dispatchDraw
+01-01 00:03:22.799   979   979 W dalvikvm: VFY: unable to resolve static method 23079: Lcom/sony/scalar/hardware/indicator/SubLCD;.setAllSegmentState (Z)V
+01-01 00:03:22.800   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.indicator.SubLCD.setState, referenced from method com.sony.imaging.app.base.common.SubLcdManager.dispatchDraw
+01-01 00:03:22.800   979   979 W dalvikvm: VFY: unable to resolve static method 23080: Lcom/sony/scalar/hardware/indicator/SubLCD;.setState (Ljava/util/List;)V
+01-01 00:03:22.802   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.indicator.SubLCD.initialize, referenced from method com.sony.imaging.app.base.common.SubLcdManager.init
+01-01 00:03:22.802   979   979 W dalvikvm: VFY: unable to resolve static method 23077: Lcom/sony/scalar/hardware/indicator/SubLCD;.initialize ()V
+01-01 00:03:22.803   979   979 I dalvikvm: Could not find method com.sony.scalar.hardware.indicator.SubLCD.release, referenced from method com.sony.imaging.app.base.common.SubLcdManager.terminate
+01-01 00:03:22.803   979   979 W dalvikvm: VFY: unable to resolve static method 23078: Lcom/sony/scalar/hardware/indicator/SubLCD;.release ()V
+01-01 00:03:22.803   979   979 D ScalarProps: getString : prop = ui.model.mame  default = unknown
+01-01 00:03:22.803   979   979 E aSprop  : value_size(0) error 
+01-01 00:03:22.804   979   979 D ScalarProps: getString : prop = ui.model.mame  default = unknown
+01-01 00:03:22.804   979   979 E aSprop  : value_size(0) error 
+01-01 00:03:22.804   979   979 D ScalarProps: getString : prop = input.mode.sw.mode.list  default = unknown
+01-01 00:03:22.811   979   979 I ModeDialDetector: supported mode dials = [535, 545, 542, 544, 541, 540, 538, 539, 537, 536]
+01-01 00:03:22.811   979   979 I ExecutorCreator: setRecordingMode: 1
+01-01 00:03:22.816   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.getMinimumSoundVolume, referenced from method com.sony.imaging.app.base.common.AudioVolumeController.getInt
+01-01 00:03:22.816   979   979 W dalvikvm: VFY: unable to resolve virtual method 23180: Lcom/sony/scalar/media/AudioManager$Parameters;.getMinimumSoundVolume ()I
+01-01 00:03:22.816   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.getMaximumSoundVolume, referenced from method com.sony.imaging.app.base.common.AudioVolumeController.getSupportedRange
+01-01 00:03:22.816   979   979 W dalvikvm: VFY: unable to resolve virtual method 23176: Lcom/sony/scalar/media/AudioManager$Parameters;.getMaximumSoundVolume ()I
+01-01 00:03:22.817   979   979 I dalvikvm: Could not find method com.sony.scalar.media.AudioManager$Parameters.getMinimumSoundVolume, referenced from method com.sony.imaging.app.base.common.AudioVolumeController.setInt
+01-01 00:03:22.817   979   979 W dalvikvm: VFY: unable to resolve virtual method 23180: Lcom/sony/scalar/media/AudioManager$Parameters;.getMinimumSoundVolume ()I
+01-01 00:03:22.902   979   979 I dalvikvm: threadid=1: recursive native library load attempt (/system/lib/libcameraex_jni.so)
+01-01 00:03:22.902   979   979 I dalvikvm: threadid=1: recursive native library load attempt (/system/lib/libcameraex_jni.so)
+01-01 00:03:22.904   979   979 I dalvikvm: threadid=1: recursive native library load attempt (/system/lib/libcameraex_jni.so)
+01-01 00:03:22.904   979   979 I dalvikvm: threadid=1: recursive native library load attempt (/system/lib/libcameraex_jni.so)
+01-01 00:03:22.909   979   979 E SonyCameraEx: Could not load classes associated with CameraEx
+01-01 00:03:22.910   979   979 I dalvikvm: threadid=1: recursive native library load attempt (/system/lib/libcameraex_jni.so)
+01-01 00:03:22.912   979   979 E SCR_META-JNI: Called void com_sony_scalar::PrepareScalarDataConverter(JNIEnv*)
+01-01 00:03:22.913   979   979 E SCR_META-JNI:         Done void com_sony_scalar::PrepareScalarDataConverter(JNIEnv*)
+01-01 00:03:22.915   979   979 I dalvikvm: threadid=1: recursive native library load attempt (/system/lib/libcameraex_jni.so)
+01-01 00:03:22.916   979   979 I SDCom   : [A:979] SDCom: 08:48:19 Jan 24 2019
+01-01 00:03:22.916   979   979 I SDCom   : [A:979] msgqId(RX): 0x158611A
+01-01 00:03:22.920   979   979 I CameraSetting: resetProgramLine
+01-01 00:03:22.921   979   979 D ScalarProps: getString : prop = ui.model.mame  default = unknown
+01-01 00:03:22.922   979   979 E aSprop  : value_size(0) error 
+01-01 00:03:22.923   979   979 I DetailedVersion: DetailedVersion 4.3003
+01-01 00:03:22.925   979   979 D Kikilog : SetUserLog in
+01-01 00:03:22.925   979   979 D Kikilog : SetUserLog out
+01-01 00:03:22.937   979   979 D ApoWrapper: fixApoType : NONE
+01-01 00:03:22.940   435   450 D DAConnectionManagerService: Receive Apo Info Intent
+01-01 00:03:22.940   435   450 D DAConnectionManagerService: apo info = APO/NO
+01-01 00:03:22.940   435   450 I DAConnectionManagerService-JNI: APO/NO -> call MSS_fakey_stop
+01-01 00:03:22.964   979   979 E dalvikvm: Could not find class 'com.sony.scalar.sysutil.didep.Nfc', referenced from method com.sony.imaging.app.srctrl.util.NfcCtrlManager.init
+01-01 00:03:22.964   979   979 W dalvikvm: VFY: unable to resolve new-instance 3043 (Lcom/sony/scalar/sysutil/didep/Nfc;) in Lcom/sony/imaging/app/srctrl/util/NfcCtrlManager;
+01-01 00:03:22.968   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.didep.Nfc.isEnabled, referenced from method com.sony.imaging.app.srctrl.util.NfcCtrlManager.isNfcTouchEnable
+01-01 00:03:22.968   979   979 W dalvikvm: VFY: unable to resolve virtual method 23350: Lcom/sony/scalar/sysutil/didep/Nfc;.isEnabled ()Z
+01-01 00:03:22.972   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.didep.Nfc.release, referenced from method com.sony.imaging.app.srctrl.util.NfcCtrlManager.release
+01-01 00:03:22.972   979   979 W dalvikvm: VFY: unable to resolve virtual method 23351: Lcom/sony/scalar/sysutil/didep/Nfc;.release ()V
+01-01 00:03:22.973   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.didep.Nfc.isEnabled, referenced from method com.sony.imaging.app.srctrl.util.NfcCtrlManager.startNfcTouchStandby
+01-01 00:03:22.973   979   979 W dalvikvm: VFY: unable to resolve virtual method 23350: Lcom/sony/scalar/sysutil/didep/Nfc;.isEnabled ()Z
+01-01 00:03:22.984   979   979 I dalvikvm: Could not find method com.sony.scalar.sysutil.didep.Nfc.isEnabled, referenced from method com.sony.imaging.app.srctrl.util.NfcCtrlManager.stopNfcTouchStandby
+01-01 00:03:22.984   979   979 W dalvikvm: VFY: unable to resolve virtual method 23350: Lcom/sony/scalar/sysutil/didep/Nfc;.isEnabled ()Z
+01-01 00:03:22.986   979   979 D NotificationManager: added in list TempStatusChanged : com.sony.imaging.app.srctrl.shooting.camera.SRCtrlTemperatureManager$TemperatureChangedListener@488b3d0->1
+01-01 00:03:22.986   979   979 D NotificationManager: added in list TemperatureCountDownInfoChanged : com.sony.imaging.app.srctrl.shooting.camera.SRCtrlTemperatureManager$TemperatureChangedListener@488b3d0->1
+01-01 00:03:23.018   979   979 V com.sony.imaging.app.srctrl.webapi.availability.ParamsGenerator: initialize
+01-01 00:03:23.018   979   979 V com.sony.imaging.app.srctrl.webapi.availability.ParamsGenerator: reset
+01-01 00:03:23.022   979   979 V com.sony.imaging.app.srctrl.webapi.availability.ParamsGenerator: createGetEventCameraFunctionParams(Remote Shooting)
+01-01 00:03:23.023   979   979 V com.sony.imaging.app.srctrl.webapi.availability.ParamsGenerator: createGetEventCameraFunctionResultParams(n/a)
+01-01 00:03:23.036   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.getPlayerConfig, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.getConfig
+01-01 00:03:23.036   979   979 W dalvikvm: VFY: unable to resolve virtual method 23217: Lcom/sony/scalar/media/MediaPlayer;.getPlayerConfig ()Lcom/sony/scalar/media/MediaPlayer$PlayerConfig;
+01-01 00:03:23.038   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.getDuration, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.getDuration
+01-01 00:03:23.038   979   979 W dalvikvm: VFY: unable to resolve virtual method 23215: Lcom/sony/scalar/media/MediaPlayer;.getDuration ()I
+01-01 00:03:23.039   979   979 W dalvikvm: VFY: unable to find class referenced in signature (Lcom/sony/scalar/media/MediaPlayer;)
+01-01 00:03:23.039   979   979 I dalvikvm: Failed resolving Lcom/sony/imaging/app/base/playback/player/MediaPlayerManager$MediaPlayerListener; interface 2998 'Lcom/sony/scalar/media/MediaPlayer$OnCompletionListener;'
+01-01 00:03:23.039   979   979 W dalvikvm: Link of class 'Lcom/sony/imaging/app/base/playback/player/MediaPlayerManager$MediaPlayerListener;' failed
+01-01 00:03:23.040   979   979 E dalvikvm: Could not find class 'com.sony.imaging.app.base.playback.player.MediaPlayerManager$MediaPlayerListener', referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.getMediaPlayerListener
+01-01 00:03:23.040   979   979 W dalvikvm: VFY: unable to resolve new-instance 1041 (Lcom/sony/imaging/app/base/playback/player/MediaPlayerManager$MediaPlayerListener;) in Lcom/sony/imaging/app/base/playback/player/MediaPlayerManager;
+01-01 00:03:23.080   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.getPlaybackSpeed, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.getPlaySpeed
+01-01 00:03:23.080   979   979 W dalvikvm: VFY: unable to resolve virtual method 23216: Lcom/sony/scalar/media/MediaPlayer;.getPlaybackSpeed ()I
+01-01 00:03:23.081   979   979 I dalvikvm: Failed resolving Lcom/sony/imaging/app/base/playback/player/MediaPlayerManager$MediaPlayerListener; interface 2998 'Lcom/sony/scalar/media/MediaPlayer$OnCompletionListener;'
+01-01 00:03:23.081   979   979 W dalvikvm: Link of class 'Lcom/sony/imaging/app/base/playback/player/MediaPlayerManager$MediaPlayerListener;' failed
+01-01 00:03:23.082   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.setOnCompletionListener, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.initListener
+01-01 00:03:23.082   979   979 W dalvikvm: VFY: unable to resolve virtual method 23227: Lcom/sony/scalar/media/MediaPlayer;.setOnCompletionListener (Lcom/sony/scalar/media/MediaPlayer$OnCompletionListener;)V
+01-01 00:03:23.083   979   979 E dalvikvm: Could not find class 'com.sony.scalar.media.MediaPlayer', referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.initialize
+01-01 00:03:23.083   979   979 W dalvikvm: VFY: unable to resolve new-instance 3002 (Lcom/sony/scalar/media/MediaPlayer;) in Lcom/sony/imaging/app/base/playback/player/MediaPlayerManager;
+01-01 00:03:23.085   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.reset, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.initialize
+01-01 00:03:23.085   979   979 W dalvikvm: VFY: unable to resolve virtual method 23223: Lcom/sony/scalar/media/MediaPlayer;.reset ()V
+01-01 00:03:23.086   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.stop, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.moveToFirstFrame
+01-01 00:03:23.086   979   979 W dalvikvm: VFY: unable to resolve virtual method 23234: Lcom/sony/scalar/media/MediaPlayer;.stop ()V
+01-01 00:03:23.087   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.stop, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.pause
+01-01 00:03:23.087   979   979 W dalvikvm: VFY: unable to resolve virtual method 23234: Lcom/sony/scalar/media/MediaPlayer;.stop ()V
+01-01 00:03:23.089   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.pause, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.pause
+01-01 00:03:23.089   979   979 W dalvikvm: VFY: unable to resolve virtual method 23220: Lcom/sony/scalar/media/MediaPlayer;.pause ()V
+01-01 00:03:23.090   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.pause, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.pause
+01-01 00:03:23.090   979   979 W dalvikvm: VFY: unable to resolve virtual method 23220: Lcom/sony/scalar/media/MediaPlayer;.pause ()V
+01-01 00:03:23.092   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.seekTo, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.seekTo
+01-01 00:03:23.092   979   979 W dalvikvm: VFY: unable to resolve virtual method 23224: Lcom/sony/scalar/media/MediaPlayer;.seekTo (I)V
+01-01 00:03:23.094   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.setPlayerConfig, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.setConfig
+01-01 00:03:23.094   979   979 W dalvikvm: VFY: unable to resolve virtual method 23231: Lcom/sony/scalar/media/MediaPlayer;.setPlayerConfig (Lcom/sony/scalar/media/MediaPlayer$PlayerConfig;)V
+01-01 00:03:23.095   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.reset, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.setContent
+01-01 00:03:23.095   979   979 W dalvikvm: VFY: unable to resolve virtual method 23223: Lcom/sony/scalar/media/MediaPlayer;.reset ()V
+01-01 00:03:23.097   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.setDataSource, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.setContent
+01-01 00:03:23.097   979   979 W dalvikvm: VFY: unable to resolve virtual method 23225: Lcom/sony/scalar/media/MediaPlayer;.setDataSource (Ljava/lang/String;)V
+01-01 00:03:23.099   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.setPlaybackSpeed, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.setPlaySpeed
+01-01 00:03:23.099   979   979 W dalvikvm: VFY: unable to resolve virtual method 23230: Lcom/sony/scalar/media/MediaPlayer;.setPlaybackSpeed (I)V
+01-01 00:03:23.100   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.setSurface, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.setSurface
+01-01 00:03:23.100   979   979 W dalvikvm: VFY: unable to resolve virtual method 23232: Lcom/sony/scalar/media/MediaPlayer;.setSurface (Landroid/view/Surface;)V
+01-01 00:03:23.102   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.setDisplay, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.setSurfaceData
+01-01 00:03:23.102   979   979 W dalvikvm: VFY: unable to resolve virtual method 23226: Lcom/sony/scalar/media/MediaPlayer;.setDisplay (Landroid/view/SurfaceHolder;)V
+01-01 00:03:23.104   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.stop, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.start
+01-01 00:03:23.104   979   979 W dalvikvm: VFY: unable to resolve virtual method 23234: Lcom/sony/scalar/media/MediaPlayer;.stop ()V
+01-01 00:03:23.105   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.start, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.start
+01-01 00:03:23.105   979   979 W dalvikvm: VFY: unable to resolve virtual method 23233: Lcom/sony/scalar/media/MediaPlayer;.start ()V
+01-01 00:03:23.106   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.release, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.terminate
+01-01 00:03:23.106   979   979 W dalvikvm: VFY: unable to resolve virtual method 23222: Lcom/sony/scalar/media/MediaPlayer;.release ()V
+01-01 00:03:23.107   979   979 I dalvikvm: Could not find method com.sony.scalar.media.MediaPlayer.setOnCompletionListener, referenced from method com.sony.imaging.app.base.playback.player.MediaPlayerManager.terminateListener
+01-01 00:03:23.107   979   979 W dalvikvm: VFY: unable to resolve virtual method 23227: Lcom/sony/scalar/media/MediaPlayer;.setOnCompletionListener (Lcom/sony/scalar/media/MediaPlayer$OnCompletionListener;)V
+01-01 00:03:23.109   979   979 I silent  : ParamsGenerator createGetEventSilentShootingParams
+01-01 00:03:23.110   979   979 I silent  : ParamsGenerator createGetEventSilentShootingParams : com.sony.scalar.webapi.service.camera.v1_4.common.struct.GetEventSilentShootingSettingParams@47ad0d8
+01-01 00:03:23.111   979   979 D ScalarProps: getString : prop = ui.model.mame  default = unknown
+01-01 00:03:23.111   979   979 E aSprop  : value_size(0) error 
+01-01 00:03:23.111   979   979 D ScalarProps: getString : prop = ui.model.mame  default = unknown
+01-01 00:03:23.111   979   979 E aSprop  : value_size(0) error 
+01-01 00:03:23.111   979   979 D ScalarProps: getString : prop = ui.model.mame  default = unknown
+01-01 00:03:23.111   979   979 E aSprop  : value_size(0) error 
+01-01 00:03:23.112   979   979 W dalvikvm: VFY: unable to resolve instance field 18063
+01-01 00:03:23.121   979   979 D AFFrameConverter: clear()
+01-01 00:03:23.122   979   979 V AttachedLensInfo: LensName:null
+01-01 00:03:23.122   979   979 V AttachedLensInfo: LensID  :null
+01-01 00:03:23.123   979   979 V AttachedLensInfo: LensVersion  :null
+01-01 00:03:23.123   979   979 I FakeFragment: RootContainer booting
+01-01 00:03:23.135   979   979 I FakeFragment: RootContainer booted
+01-01 00:03:23.136   979   979 I BaseApp : Housing Status 1, 2147483647
+01-01 00:03:23.139   979   979 W dalvikvm: VFY: unable to resolve static field 14485 (staPhaseB) in Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+01-01 00:03:23.170   979   979 D ScalarProps: getString : prop = version.platform  default = unknown
+01-01 00:03:23.170   979   979 D ScalarProps: getString : prop = model.name  default = unknown
+01-01 00:03:23.171   979   979 D ScalarProps: getString : prop = ui.model.mame  default = unknown
+01-01 00:03:23.171   979   979 E aSprop  : value_size(0) error 
+01-01 00:03:23.171   979   979 I PfBugAvailability: ModelName: ILCE-6000
+01-01 00:03:23.220   979   979 D StateUpdater: state commit()
+01-01 00:03:23.221   979   979 D EventHandler: STATE_CHANGED
+01-01 00:03:23.221   979   979 D StateUpdater: ft.commit()
+01-01 00:03:23.221   979   979 I FakeFragment: SRCtrlRootState booting
+01-01 00:03:23.320   979   979 I FakeFragment: SRCtrlRootState booted
+01-01 00:03:23.321   979   979 D ApoWrapper: setApoType : UNKNOWN
+01-01 00:03:23.321   979   979 I ApoWrapper: ApoType is fixed: NONE
+01-01 00:03:23.322   979   979 D OledWrapper: setOledType : LUMINANCE_ONLY
+01-01 00:03:23.322   979   979 I DisplayManagerIf: getSupportedScreenGainControlTypes()
+01-01 00:03:23.324   979   979 I DisplayManagerIf: ScreenGainControl typeList.size() = 3
+01-01 00:03:23.324   979   979 I DisplayManagerIf: Convert[0]->[SCREEN_GAIN_NO_CONTROL]
+01-01 00:03:23.324   979   979 I DisplayManagerIf: Convert[1]->[SCREEN_GAIN_CONTROL_LUMINANCE_ALPHA]
+01-01 00:03:23.324   979   979 I DisplayManagerIf: Convert[2]->[SCREEN_GAIN_CONTROL_LUMINANCE_ONLY]
+01-01 00:03:23.324   979   979 I DisplayManager: array[ 0]=SCREEN_GAIN_NO_CONTROL
+01-01 00:03:23.324   979   979 I DisplayManager: array[ 1]=SCREEN_GAIN_CONTROL_LUMINANCE_ALPHA
+01-01 00:03:23.324   979   979 I DisplayManager: array[ 2]=SCREEN_GAIN_CONTROL_LUMINANCE_ONLY
+01-01 00:03:23.324   979   979 I DisplayManagerIf: setScreenGainControlType(SCREEN_GAIN_CONTROL_LUMINANCE_ONLY)
+01-01 00:03:23.328   979   979 D ApoWrapper: setApoType : UNKNOWN
+01-01 00:03:23.329   979   979 I ApoWrapper: ApoType is fixed: NONE
+01-01 00:03:23.329   979   979 D EventHandler: This message isn't handled
+01-01 00:03:23.329   979   979 D BatteryObserver: onReceive android.intent.action.BATTERY_CHANGED
+01-01 00:03:23.330   979   979 D BatteryObserver: ACTION_BATTERY_CHANGED 92
+01-01 00:03:23.331   979   979 D ValueMapNotificationManager: onCallback LEVEL : 92
+01-01 00:03:23.331   979   979 D ValueMapNotificationManager: old value : 92
+01-01 00:03:23.331   979   979 I ValueMapNotificationManager: NOT changed
+01-01 00:03:23.331   979   979 D ValueMapNotificationManager: onCallback PLUGGED : 0
+01-01 00:03:23.331   979   979 D ValueMapNotificationManager: old value : 0
+01-01 00:03:23.331   979   979 I ValueMapNotificationManager: NOT changed
+01-01 00:03:23.331   979   979 D ValueMapNotificationManager: onCallback STATUS : 3
+01-01 00:03:23.331   979   979 D ValueMapNotificationManager: old value : 3
+01-01 00:03:23.331   979   979 I ValueMapNotificationManager: NOT changed
+01-01 00:03:23.331   979   979 D ValueMapNotificationManager: onCallback EXTRA_PRESENT : true
+01-01 00:03:23.331   979   979 D ValueMapNotificationManager: old value : true
+01-01 00:03:23.331   979   979 I ValueMapNotificationManager: NOT changed
+01-01 00:03:23.332   979   979 W NotificationManager: listener NOT found : LEVEL
+01-01 00:03:23.332   979   979 W NotificationManager: listener NOT found : PLUGGED
+01-01 00:03:23.332   979   979 W NotificationManager: listener NOT found : STATUS
+01-01 00:03:23.332   979   979 W NotificationManager: listener NOT found : EXTRA_PRESENT
+01-01 00:03:23.332   979   979 D DisplayManager: onVideoLayoutEventListener
+01-01 00:03:23.332   979   979 D DisplayManager: call onVideoLayoutStatusChanged
+01-01 00:03:23.332   979   979 I DisplayModeObserver: onLayoutChanged rect =  ( 50, 0 )  -  ( 590, 480 ) 
+01-01 00:03:23.372   979   979 W NotificationManager: listener NOT found : com.sony.imaging.app.base.common.DisplayModeObserver.YUVChange
+01-01 00:03:23.499   192   192 V MediaPlayerService: Client(1) constructor
+01-01 00:03:23.499   192   192 V MediaPlayerService: Create new client(1) from pid 979, url=SCALAR_A://BEEP_ID_RECSTART, connId=1, audioSessionId=3
+01-01 00:03:23.499   192   192 V MediaPlayerService: setDataSource(SCALAR_A://BEEP_ID_RECSTART)
+01-01 00:03:23.499   192   192 D MediaPlayerService: player type is diademplayer
+01-01 00:03:23.499   192   192 V MediaPlayerService: player type = 100
+01-01 00:03:23.499   192   192 V MediaPlayerService: start create Player : player type = 100
+01-01 00:03:23.499   192   192 V MediaPlayerService: DIADEM_PLAYER = 100
+01-01 00:03:23.499   192   192 V MediaPlayerService:  create diademplayer 
+01-01 00:03:23.499   192   192 V AudioSink: AudioOutput(3)
+01-01 00:03:23.499   192   192 V MediaPlayerService:  setDataSource
+01-01 00:03:23.503   192   413 V MediaPlayerService: [1] setAudioStreamType(3)
+01-01 00:03:23.504   192   192 V MediaPlayerService: [1] prepareAsync
+01-01 00:03:23.504   192   192 V MediaPlayerService: [1] notify (0x12958, 1, 0, 0)
+01-01 00:03:23.505   192   413 V MediaPlayerService: Client(2) constructor
+01-01 00:03:23.505   192   413 V MediaPlayerService: Create new client(2) from pid 979, url=SCALAR_A://BEEP_ID_FOCUSLOCK, connId=2, audioSessionId=5
+01-01 00:03:23.505   192   413 V MediaPlayerService: setDataSource(SCALAR_A://BEEP_ID_FOCUSLOCK)
+01-01 00:03:23.505   192   413 D MediaPlayerService: player type is diademplayer
+01-01 00:03:23.505   192   413 V MediaPlayerService: player type = 100
+01-01 00:03:23.505   192   413 V MediaPlayerService: start create Player : player type = 100
+01-01 00:03:23.505   192   413 V MediaPlayerService: DIADEM_PLAYER = 100
+01-01 00:03:23.505   192   413 V MediaPlayerService:  create diademplayer 
+01-01 00:03:23.505   192   413 V AudioSink: AudioOutput(5)
+01-01 00:03:23.505   192   413 V MediaPlayerService:  setDataSource
+01-01 00:03:23.505   192   192 V MediaPlayerService: [2] setAudioStreamType(3)
+01-01 00:03:23.505   192   413 V MediaPlayerService: [2] prepareAsync
+01-01 00:03:23.506   192   413 V MediaPlayerService: [2] notify (0x12ba8, 1, 0, 0)
+01-01 00:03:23.507   192   192 V MediaPlayerService: Client(3) constructor
+01-01 00:03:23.507   192   192 V MediaPlayerService: Create new client(3) from pid 979, url=SCALAR_A://BEEP_ID_RECSTOP, connId=3, audioSessionId=4
+01-01 00:03:23.507   192   192 V MediaPlayerService: setDataSource(SCALAR_A://BEEP_ID_RECSTOP)
+01-01 00:03:23.507   192   192 D MediaPlayerService: player type is diademplayer
+01-01 00:03:23.507   192   192 V MediaPlayerService: player type = 100
+01-01 00:03:23.507   192   192 V MediaPlayerService: start create Player : player type = 100
+01-01 00:03:23.507   192   192 V MediaPlayerService: DIADEM_PLAYER = 100
+01-01 00:03:23.507   192   192 V MediaPlayerService:  create diademplayer 
+01-01 00:03:23.507   192   192 V AudioSink: AudioOutput(4)
+01-01 00:03:23.507   192   192 V MediaPlayerService:  setDataSource
+01-01 00:03:23.509   192   413 V MediaPlayerService: [3] setAudioStreamType(3)
+01-01 00:03:23.509   192   192 V MediaPlayerService: [3] prepareAsync
+01-01 00:03:23.509   192   192 V MediaPlayerService: [3] notify (0x12dc0, 1, 0, 0)
+01-01 00:03:23.510   192   413 V MediaPlayerService: Client(4) constructor
+01-01 00:03:23.510   192   413 V MediaPlayerService: Create new client(4) from pid 979, url=SCALAR_A://BEEP_ID_SELFTIMER, connId=4, audioSessionId=6
+01-01 00:03:23.510   192   413 V MediaPlayerService: setDataSource(SCALAR_A://BEEP_ID_SELFTIMER)
+01-01 00:03:23.510   192   413 D MediaPlayerService: player type is diademplayer
+01-01 00:03:23.510   192   413 V MediaPlayerService: player type = 100
+01-01 00:03:23.510   192   413 V MediaPlayerService: start create Player : player type = 100
+01-01 00:03:23.510   192   413 V MediaPlayerService: DIADEM_PLAYER = 100
+01-01 00:03:23.510   192   413 V MediaPlayerService:  create diademplayer 
+01-01 00:03:23.511   192   413 V AudioSink: AudioOutput(6)
+01-01 00:03:23.511   192   413 V MediaPlayerService:  setDataSource
+01-01 00:03:23.511   192   192 V MediaPlayerService: [4] setAudioStreamType(3)
+01-01 00:03:23.511   192   413 V MediaPlayerService: [4] prepareAsync
+01-01 00:03:23.511   192   413 V MediaPlayerService: [4] notify (0x13008, 1, 0, 0)
+01-01 00:03:23.512   192   192 V MediaPlayerService: Client(5) constructor
+01-01 00:03:23.512   192   192 V MediaPlayerService: Create new client(5) from pid 979, url=SCALAR_A://BEEP_ID_SELFTIMER_2SEC, connId=5, audioSessionId=7
+01-01 00:03:23.512   192   192 V MediaPlayerService: setDataSource(SCALAR_A://BEEP_ID_SELFTIMER_2SEC)
+01-01 00:03:23.512   192   192 D MediaPlayerService: player type is diademplayer
+01-01 00:03:23.512   192   192 V MediaPlayerService: player type = 100
+01-01 00:03:23.512   192   192 V MediaPlayerService: start create Player : player type = 100
+01-01 00:03:23.512   192   192 V MediaPlayerService: DIADEM_PLAYER = 100
+01-01 00:03:23.512   192   192 V MediaPlayerService:  create diademplayer 
+01-01 00:03:23.512   192   192 V AudioSink: AudioOutput(7)
+01-01 00:03:23.512   192   192 V MediaPlayerService:  setDataSource
+01-01 00:03:23.512   192   413 V MediaPlayerService: [5] setAudioStreamType(3)
+01-01 00:03:23.512   192   192 V MediaPlayerService: [5] prepareAsync
+01-01 00:03:23.513   192   192 V MediaPlayerService: [5] notify (0x13220, 1, 0, 0)
+01-01 00:03:27.243   979   979 I GraphicsHAL: [signal][93] 435
+01-01 00:03:27.244   979   979 I GraphicsHAL: [signal][93] 435

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="STRID_AMC_STR_00898">菜单</string>
+    <string name="STRID_AMC_STR_00943">设置</string>
+    <string name="STRID_AMC_STR_01924">电量不足。</string>
+    <string name="STRID_AMC_STR_02116">设定区域/日期/时间。</string>
+    <string name="STRID_AMC_STR_04079">自定义键设置</string>
+    <string name="STRID_AMC_STR_06084">正在连接...</string>
+    <string name="STRID_AMC_STR_06155">Ver. %s</string>
+    <string name="STRID_AMC_STR_06199">已登记。</string>
+    <string name="STRID_AMC_STR_06827">－</string>
+    <string name="STRID_AMC_STR_06932">关闭</string>
+    <string name="STRID_APPMANAGER_ACCOUNT">帐户信息</string>
+    <string name="STRID_APPMANAGER_DESC_ACCOUNT">"下列帐户信息已注册。
+您可以按照菜单-\"设置\"-\"初始化\"
+的步骤进行删除。"</string>
+    <string name="STRID_APPMANAGER_DESC_NO_ACCOUNT">帐户信息未注册。</string>
+    <string name="STRID_APPMANAGER_MAN_DEL">管理和移除</string>
+    <string name="STRID_APPMANAGER_NAME">"应用程序
+管理"</string>
+    <string name="STRID_APPMANAGER_OPEN_STORAGE" formatted="false">可用空间：%s%s</string>
+    <string name="STRID_APPMANAGER_REORDER">分类</string>
+    <string name="STRID_APPMANAGER_SHOW_ACCOUNT">显示帐户信息</string>
+    <string name="STRID_APPMANAGER_TITLE">应用程序管理</string>
+    <string name="STRID_CAU_AP_CANNOT_FIND">找不到访问点。</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WEP_FAILED_MANUAL">"无法使用WEP进行验证。
+密码错误或IP地址设定错误。"</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WPA_FAILED">"无法使用WPA/WPA2进行验证。
+请再次输入您的密码。"</string>
+    <string name="STRID_CAU_AP_NO_RESPONSE">访问点无响应。</string>
+    <string name="STRID_CMN_CANCEL">取消</string>
+    <string name="STRID_CMN_CONNECTED_DSLR">已连接。</string>
+    <string name="STRID_CMN_MSG_CANCEL">是否取消？</string>
+    <string name="STRID_CMN_NOSECURITY">无</string>
+    <string name="STRID_CMN_OK_ALL">OK</string>
+    <string name="STRID_CMN_REGISTERING">正在登录...</string>
+    <string name="STRID_CMN_SEARCHING">正在搜索...</string>
+    <string name="STRID_CMN_SSID">SSID</string>
+    <string name="STRID_CMN_WEP">WEP</string>
+    <string name="STRID_CMN_WPA">WPA</string>
+    <string name="STRID_DISCLAIMER_ADD">添加您喜爱的功能至本机。</string>
+    <string name="STRID_DISCLAIMER_COUNTRY">服务可使用的国家/地区</string>
+    <string name="STRID_DISCLAIMER_ENVOLVE">用于升级本机的应用程序下载服务。</string>
+    <string name="STRID_DISCLAIMER_GOTO">转至</string>
+    <string name="STRID_DISCLAIMER_INTRODUCTION">服务简介</string>
+    <string name="STRID_DISCLAIMER_TEXT_1">"仅在\"服务可使用的国家/地区\"
+中显示的国家/地区提供该服务。"</string>
+    <string name="STRID_DISCLAIMER_TEXT_2">"仅在\"Service Availability\"
+中显示的国家/地区提供该服务。"</string>
+    <string name="STRID_DISCLAIMER_TITLE_1">简介</string>
+    <string name="STRID_DISCLAIMER_TITLE_2">简介</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE">飞行模式</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE_CAM">飞行模式</string>
+    <string name="STRID_FUNC_AP_SETTINGS">访问点手动设置</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_REGIST">手动登录</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING">手动设置</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING_GUIDE">手动设置访问点。</string>
+    <string name="STRID_FUNC_AP_SETTINGS_SECURITY">安全性</string>
+    <string name="STRID_FUNC_AP_SETTINGS_WPS_PIN_MSG">请在2分钟内将PIN编码输入连接装置。</string>
+    <string name="STRID_FUNC_AP_SETTING_MSG">设置要连接的访问点。</string>
+    <string name="STRID_FUNC_AP_WPSPIN">WPS PIN</string>
+    <string name="STRID_FUNC_CUSTOMKEYSETTING_SET_SELECT_APP">选择应用程序</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_I">应用程序</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_TITLE">应用程序</string>
+    <string name="STRID_FUNC_EZREMOTE">智能遥控</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_EXCEED_NUM_WINDOW">"已打开窗口的数量达到限制，无法打开
+新的窗口。"</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_SSL_ERROR">不受信任站点的连接已取消。</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_TIMEOUT">"发生Javascript超时。
+处理已取消。"</string>
+    <string name="STRID_FUNC_HOTSPOT_GUIDE">进行热点（公用无线LAN接入点）的验证程序。</string>
+    <string name="STRID_FUNC_HOTSPOT_HOTSPOT">热点</string>
+    <string name="STRID_FUNC_INPUT_PASSWORD_MSG">输入密码。</string>
+    <string name="STRID_FUNC_ONETOUCH_NFC_SHOOTING">一触(NFC)</string>
+    <string name="STRID_FUNC_SETTINGRESETUNIT">出厂重置</string>
+    <string name="STRID_FUNC_SETTINGRESET_SET_INITIALIZE">初始化</string>
+    <string name="STRID_FUNC_SRPLUS">智能遥控+</string>
+    <string name="STRID_FUNC_VIEWONTV_MSG_APCONNECT_1">正在搜索访问点。</string>
+    <string name="STRID_FUNC_WPS_PUSH">WPS按压</string>
+    <string name="STRID_FUNC_WPS_PUSH_GUIDE_DSLR">通过按访问点的WPS按压按钮来登录访问点。</string>
+    <string name="STRID_FUNC_WPS_PUSH_MSG_DSLR">请在2分钟内按访问点的WPS按钮。</string>
+    <string name="STRID_INFO_PIN_CODE">PIN编码</string>
+    <string name="STRID_INSTALLER_INSTALL">安装</string>
+    <string name="STRID_INSTALLER_INSTALLING">"正在安装...
+请勿关闭。"</string>
+    <string name="STRID_INSTALLER_INSTALL_PREP">正在准备安装...</string>
+    <string name="STRID_INSTALLER_UNINSTALL">卸载</string>
+    <string name="STRID_INSTALLER_UNINSTALLING">"正在卸载...
+请勿关闭。"</string>
+    <string name="STRID_INSTALLER_UNINSTALL_CONFIRM">卸载此应用程序吗？</string>
+    <string name="STRID_INSTALLER_UNINSTALL_DONE">卸载完成。</string>
+    <string name="STRID_INSTALLER_UNINSTALL_FAILED">卸载失败。</string>
+    <string name="STRID_KEYBOARD_NAME">英语键盘</string>
+    <string name="STRID_LAUNCHER_APP_FAIL_LAUNCH">"启动失败。
+请重新安装。"</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND">"应用程序没有设置或已卸载。
+请验证\"自定义键设置\"。"</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"应用程序已卸载。
+请验证\"一触(NFC)\"设置。"</string>
+    <string name="STRID_LAUNCHER_APP_SORT1">选择要分类的应用程序。</string>
+    <string name="STRID_LAUNCHER_APP_SORT2">指定应用程序的分类位置。</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_BOTH_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"此功能当前被禁止。
+请安装\"智能遥控\"或\"智能遥控+\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"此功能当前被禁止。
+请安装\"智能遥控\""</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_PLUS_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"此功能当前被禁止。
+请安装\"智能遥控+\""</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_NETWORK">无法连接到服务器。请验证\"网络设置\"。</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_RELOAD">"无法连接到服务器。
+请稍候重新加载。"</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION">连接失败。</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION_DESCR">"找不到可连接的接入点。
+请执行\"网络设置\"。"</string>
+    <string name="STRID_MSG_GUIDE_OK">确定</string>
+    <string name="STRID_SCALARA_DLSYS_AIRPLAIN_MODE_ERROR">设置了飞行模式，无法启动应用程序。</string>
+    <string name="STRID_SCALARA_DLSYS_BATTERY_PREHEAT_ERROR">电池温度下降后才可执行。</string>
+    <string name="STRID_SCALARA_DLSYS_DOWNLOADING">正在下载...</string>
+    <string name="STRID_SCALARA_RELOAD">重新加载</string>
+    <string name="STRID_SCALAR_PREIN_CANCEL_DOWNLOADING">取消下载？</string>
+    <string name="STRID_SCALAR_PREIN_DATE_ERROR">设定正确的区域/日期/时间。</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CLOSE">退出</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CONFIRM">确定</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_CLOSE">"删除  退出"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_RETURN">"删除  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK">"选择  确定"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_CLOSE">"选择  确定  退出"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_RETURN">"选择  确定  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK">确定</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_CLOSE">"确定  退出"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_RETURN">"确定  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE">"选项  退出"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE_2">"选项  退出"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN"></string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN_DELETE">"  删除"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK">"选择  确定"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_CLOSE">"选择  确定  退出"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE">"选择  确定  选项  退出"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE_2">"选择  确定  选项  退出"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN">"选择  确定  选项  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN_2">"选择  确定  选项  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_RETURN">"选择  确定  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK">"选择  确定"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_CLOSE">"选择  确定  退出"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_RETURN">"选择  确定  "</string>
+    <string name="STRID_SCALAR_PREIN_MSG_CANCEL">是否取消？</string>
+    <string name="STRID_SCALAR_PREIN_SERVER_CERT_ERROR">"无法连接到服务器。
+设定正确的区域/日期/时间，并
+验证\"网络设置\"。"</string>
+    <string name="STRID_STRID_APPMANAGER_DESC_ACCOUNT_FULL">"下列帐户信息已注册。
+您可以按照菜单-\"设置\"-\"出厂重置\"-
+\"初始化\"的步骤进行删除。"</string>
+    <string name="STRID_STRID_MARKET_APP_TITLE">PlayMemories Camera Apps</string>
+    <string name="STRID_STRID_MARKET_NAME">"PlayMemories
+Camera Apps"</string>
+    <string name="STRID_TAB_NETWORK_SETTINGS">网络设置</string>
+    <string name="STRID_USBDLAPP_TITLE">应用程序下载</string>
+    <string name="STRID_USBDLAPP_USB_CONNECTING_MSG">"正在通过USB连接...
+要更改USB连接模式，请从电脑上断开
+USB连接线并重新连接。"</string>
+    <string name="STRID_U_FUNC_CUSTOM_SETTING">自定义键设置</string>
+</resources>

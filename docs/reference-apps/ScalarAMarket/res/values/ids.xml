@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="dialog_icon" />
+    <item type="id" name="dialog_message" />
+    <item type="id" name="dialog_button" />
+    <item type="id" name="footer" />
+    <item type="id" name="dialog_button_ok" />
+    <item type="id" name="dialog_button_cancel" />
+    <item type="id" name="dialog_edit" />
+    <item type="id" name="titlebar" />
+    <item type="id" name="icon" />
+    <item type="id" name="text" />
+    <item type="id" name="button_ok" />
+    <item type="id" name="rootview" />
+    <item type="id" name="webview" />
+    <item type="id" name="progressbar" />
+    <item type="id" name="download_status" />
+    <item type="id" name="download_progress" />
+    <item type="id" name="switcher" />
+    <item type="id" name="wifi_status_view" />
+    <item type="id" name="wifi_status" />
+    <item type="id" name="wifi_ssid" />
+    <item type="id" name="progress" />
+    <item type="id" name="wifi_error_view" />
+    <item type="id" name="wifi_error_text" />
+    <item type="id" name="wifi_settings_button" />
+    <item type="id" name="footer_text" />
+    <item type="id" name="title_text" />
+    <item type="id" name="wifi_icon" />
+    <item type="id" name="battery_icon" />
+    <item type="id" name="wifi_status_icon" />
+</resources>

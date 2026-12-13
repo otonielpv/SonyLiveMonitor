@@ -4,12 +4,12 @@ Aplicacion de escritorio que instala el **Smart Remote Control parcheado** en la
 camara sin que el usuario tenga que usar la linea de comandos ni PMCA-RE a mano.
 
 Sustituye a la parte manual de la
-[guia](../docs/a6000-live-monitor-guide.md): conectar la camara, pulsar
+[guia](../docs/getting-started/a6000-live-monitor-guide.md): conectar la camara, pulsar
 **Instalar**, listo.
 
 > Este README es la documentacion **tecnica** (como se compila y como esta
 > hecho). Para usarlo, la guia es
-> **[docs/installer-guide.md](../docs/installer-guide.md)**.
+> **[docs/installer-guide.md](../docs/getting-started/installer-guide.md)**.
 
 ## Que hace
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ScalarATheme" parent="@android:style/Theme.Translucent.NoTitleBar.Fullscreen">
+        <item name="android:scrollbarThumbHorizontal">@drawable/s_16_dd_parts_scalar_prin_scrollbar_horizontal_divi</item>
+        <item name="android:scrollbarThumbVertical">@drawable/s_16_dd_parts_scalar_prin_scrollbar_vertical_divi</item>
+        <item name="android:scrollbarTrackHorizontal">@drawable/s_16_dd_parts_scalar_prin_scrollbar_horizontal_base</item>
+        <item name="android:scrollbarTrackVertical">@drawable/s_16_dd_parts_scalar_prin_scrollbar_vertical_base</item>
+        <item name="android:textColor">#ffdddddd</item>
+        <item name="android:fadeScrollbars">false</item>
+    </style>
+    <style name="ScalarADialog" parent="@android:style/Theme.Translucent.NoTitleBar.Fullscreen">
+        <item name="android:textColor">#ffdddddd</item>
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+    <style name="BrowserText">
+        <item name="android:textScaleX">1.0</item>
+    </style>
+</resources>

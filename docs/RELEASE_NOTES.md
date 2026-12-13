@@ -207,7 +207,7 @@
 - **Optional ADB backup** — a checkbox still saves the APK from *your* camera to
   disk, discovering the camera's IP on the network by itself.
 - **English README and a new quick-install guide**
-  ([`docs/installer-guide.md`](installer-guide.md)). The Spanish README moved to
+  ([`docs/installer-guide.md`](getting-started/installer-guide.md)). The Spanish README moved to
   `README_es.md`; the manual step-by-step guide is unchanged and remains the
   reference if anything fails.
 
@@ -267,7 +267,7 @@
   camera app (install on the **camera** with PMCA-RE, not on the phone).
 - `SonyLiveMonitor-v0.7-unsigned.ipa` — iOS, sideload with AltStore.
 
-See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/docs/a6000-live-monitor-guide.md).
+See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/docs/getting-started/a6000-live-monitor-guide.md).
 
 ---
 
@@ -296,7 +296,7 @@ See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/d
   camera app (install on the **camera** with PMCA-RE, not on the phone).
 - `SonyLiveMonitor-v0.6-unsigned.ipa` — iOS, sideload with AltStore.
 
-See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/docs/a6000-live-monitor-guide.md).
+See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/docs/getting-started/a6000-live-monitor-guide.md).
 
 ---
 
@@ -323,7 +323,7 @@ See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/d
   camera app (install on the **camera** with PMCA-RE, not on the phone).
 - `SonyLiveMonitor-v0.5-unsigned.ipa` — iOS, sideload with AltStore.
 
-See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/docs/a6000-live-monitor-guide.md).
+See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/docs/getting-started/a6000-live-monitor-guide.md).
 
 ---
 
@@ -360,7 +360,7 @@ See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/d
   PMCA-RE, not on the phone).
 - `SonyLiveMonitor-v0.4-unsigned.ipa` — iOS, sideload with AltStore.
 
-See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/docs/a6000-live-monitor-guide.md).
+See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/docs/getting-started/a6000-live-monitor-guide.md).
 
 ---
 
@@ -399,7 +399,7 @@ See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/d
   (install on the **camera** with PMCA-RE, not on the phone).
 - `SonyLiveMonitor-v0.3-unsigned.ipa` — iOS, sideload with AltStore.
 
-See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/docs/a6000-live-monitor-guide.md).
+See the [install guide](https://github.com/otonielpv/SonyLiveMonitor/blob/main/docs/getting-started/a6000-live-monitor-guide.md).
 
 ---
 

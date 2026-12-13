@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="STRID_AMC_STR_00898">Menü</string>
+    <string name="STRID_AMC_STR_00943">Beállítások</string>
+    <string name="STRID_AMC_STR_01924">A tápellátás elégtelen.</string>
+    <string name="STRID_AMC_STR_02116">Zóna/dátum/idő beállítása.</string>
+    <string name="STRID_AMC_STR_04079">Egyéni gomb beállítása</string>
+    <string name="STRID_AMC_STR_06084">Csatlakozás...</string>
+    <string name="STRID_AMC_STR_06155">Ver. %s</string>
+    <string name="STRID_AMC_STR_06199">Regisztrálva.</string>
+    <string name="STRID_AMC_STR_06827">－</string>
+    <string name="STRID_AMC_STR_06932">Bezárás</string>
+    <string name="STRID_APPMANAGER_ACCOUNT">Profil információ</string>
+    <string name="STRID_APPMANAGER_DESC_ACCOUNT">"A következő profil információkat
+regisztrálta. A következő lépéseket
+követve törölhet menü-\"Beállítások\"-
+\"Gyári beállítás\"."</string>
+    <string name="STRID_APPMANAGER_DESC_NO_ACCOUNT">Nem regisztrált profil információkat.</string>
+    <string name="STRID_APPMANAGER_MAN_DEL">Kezel és eltávolít</string>
+    <string name="STRID_APPMANAGER_NAME">"Alkalmazás
+kezelő"</string>
+    <string name="STRID_APPMANAGER_OPEN_STORAGE" formatted="false">Rendelkezésre álló hely: %s%s</string>
+    <string name="STRID_APPMANAGER_REORDER">Rendezés</string>
+    <string name="STRID_APPMANAGER_SHOW_ACCOUNT">Profil információ kijelző</string>
+    <string name="STRID_APPMANAGER_TITLE">Alkalmazás kezelő</string>
+    <string name="STRID_CAU_AP_CANNOT_FIND">Nem találja a csatlakozási pontot.</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WEP_FAILED_MANUAL">"Nem igazolható WEP-vel.
+Hibás a jelszó vagy az IP cím beállítás."</string>
+    <string name="STRID_CAU_AP_CONNECT_ERR_WPA_FAILED">"Nem igazolható WPA/WPA2-vel.
+Kérem írja be újra jelszavát."</string>
+    <string name="STRID_CAU_AP_NO_RESPONSE">A csatlakozási pont nem válaszol.</string>
+    <string name="STRID_CMN_CANCEL">Visszavon</string>
+    <string name="STRID_CMN_CONNECTED_DSLR">Csatlakoztatva.</string>
+    <string name="STRID_CMN_MSG_CANCEL">Visszavonja?</string>
+    <string name="STRID_CMN_NOSECURITY">Nincs</string>
+    <string name="STRID_CMN_OK_ALL">OK</string>
+    <string name="STRID_CMN_REGISTERING">Regisztráció...</string>
+    <string name="STRID_CMN_SEARCHING">Keresés...</string>
+    <string name="STRID_CMN_SSID">SSID</string>
+    <string name="STRID_CMN_WEP">WEP</string>
+    <string name="STRID_CMN_WPA">WPA</string>
+    <string name="STRID_DISCLAIMER_ADD">Új funkciókat adhat eszközének.</string>
+    <string name="STRID_DISCLAIMER_COUNTRY">Szolgáltatás elérhetősége</string>
+    <string name="STRID_DISCLAIMER_ENVOLVE">"Alkalmazás letöltése az eszköz
+frissítéséhez."</string>
+    <string name="STRID_DISCLAIMER_GOTO">Menj</string>
+    <string name="STRID_DISCLAIMER_INTRODUCTION">Alkalmazás bemutatása</string>
+    <string name="STRID_DISCLAIMER_TEXT_1">"A szolgáltatás kizárólag a \"Szolgáltatás
+elérhetősége\" alatt felsorolt
+országokban/régiókban hozzáférhető."</string>
+    <string name="STRID_DISCLAIMER_TEXT_2">"A szolgáltatás kizárólag a \"Service
+Availability\" alatt felsorolt
+országokban/régiókban hozzáférhető."</string>
+    <string name="STRID_DISCLAIMER_TITLE_1">Bemutatás</string>
+    <string name="STRID_DISCLAIMER_TITLE_2">Bemutatás</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE">Repülési mód</string>
+    <string name="STRID_FUNC_AIRPLANE_MODE_CAM">Repülési mód</string>
+    <string name="STRID_FUNC_AP_SETTINGS">Csatlak. pont beállít.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_REGIST">Kézi regisztráció</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING">Kézi beállítás</string>
+    <string name="STRID_FUNC_AP_SETTINGS_MANUAL_SETTING_GUIDE">Csatlakozási pont manuális beállítása.</string>
+    <string name="STRID_FUNC_AP_SETTINGS_SECURITY">Biztonság</string>
+    <string name="STRID_FUNC_AP_SETTINGS_WPS_PIN_MSG">"Írja be a PIN kódot a csatlakoztatott
+eszközbe 2 percen belül."</string>
+    <string name="STRID_FUNC_AP_SETTING_MSG">Beállítja a kapcsolandó csatlakozási pontot.</string>
+    <string name="STRID_FUNC_AP_WPSPIN">WPS PIN</string>
+    <string name="STRID_FUNC_CUSTOMKEYSETTING_SET_SELECT_APP">Alkalmazás kiválasztása</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_I">Alkalmazás</string>
+    <string name="STRID_FUNC_DOWNLOADAPP_TITLE">Alkalmazás</string>
+    <string name="STRID_FUNC_EZREMOTE">Intelligens távirányító</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_EXCEED_NUM_WINDOW">"Nem nyitható meg új ablak, mivel a
+megnyitott ablakok száma elérte a
+határt."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_SSL_ERROR">"A nem megbízható oldalhoz
+kapcsolódás visszavonva."</string>
+    <string name="STRID_FUNC_HOTSPOT_CAU_TIMEOUT">"Javascript idő túllépés.
+Folyamat visszavonva."</string>
+    <string name="STRID_FUNC_HOTSPOT_GUIDE">Hotspot regisztráció végrehajtása (nyilvános wireless LAN csatlakozási pont).</string>
+    <string name="STRID_FUNC_HOTSPOT_HOTSPOT">Hotspot</string>
+    <string name="STRID_FUNC_INPUT_PASSWORD_MSG">Írja be a jelszót.</string>
+    <string name="STRID_FUNC_ONETOUCH_NFC_SHOOTING">Egy érintés(NFC)</string>
+    <string name="STRID_FUNC_SETTINGRESETUNIT">Beállít. visszaállítása</string>
+    <string name="STRID_FUNC_SETTINGRESET_SET_INITIALIZE">Gyári beállítás</string>
+    <string name="STRID_FUNC_SRPLUS">Intelligens távirányító+</string>
+    <string name="STRID_FUNC_VIEWONTV_MSG_APCONNECT_1">Csatlakozási pont keresése.</string>
+    <string name="STRID_FUNC_WPS_PUSH">WPS benyom</string>
+    <string name="STRID_FUNC_WPS_PUSH_GUIDE_DSLR">A csatlakozási pont WPS gombjának lenyomásával regisztrálja a csatlakozási pontot.</string>
+    <string name="STRID_FUNC_WPS_PUSH_MSG_DSLR">"Nyomja meg a csatlakozási pont WPS
+gombját 2 percen belül."</string>
+    <string name="STRID_INFO_PIN_CODE">PIN kód</string>
+    <string name="STRID_INSTALLER_INSTALL">Telepítés</string>
+    <string name="STRID_INSTALLER_INSTALLING">"Telepítés...
+Ne kapcsolja ki."</string>
+    <string name="STRID_INSTALLER_INSTALL_PREP">Telepítés előkészítése...</string>
+    <string name="STRID_INSTALLER_UNINSTALL">Eltávolítás</string>
+    <string name="STRID_INSTALLER_UNINSTALLING">"Eltávolítás...
+Ne kapcsolja ki."</string>
+    <string name="STRID_INSTALLER_UNINSTALL_CONFIRM">Eltávolítja ezt az alkalmazást?</string>
+    <string name="STRID_INSTALLER_UNINSTALL_DONE">Eltávolítás befejezve.</string>
+    <string name="STRID_INSTALLER_UNINSTALL_FAILED">Sikertelen eltávolítás.</string>
+    <string name="STRID_KEYBOARD_NAME">Angol billentyűzet</string>
+    <string name="STRID_LAUNCHER_APP_FAIL_LAUNCH">"Sikertelen indítás.
+Kérem telepítse újra."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND">"Vagy nincs beállítva az alkalmazás
+vagy eltávolították. Kérem ellenőrizze
+az \"Egyéni gomb beállít.\"
+menüpontot."</string>
+    <string name="STRID_LAUNCHER_APP_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Az alkalmazást eltávolították.
+Kérem ellenőrizze az \"Egy érintés
+(NFC)\" beállítást."</string>
+    <string name="STRID_LAUNCHER_APP_SORT1">Rendezni kívánt alkalmazások kiválaszt.</string>
+    <string name="STRID_LAUNCHER_APP_SORT2">Hat. meg a rendezendő alkalm. helyét.</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_BOTH_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Ez a funkció jelenleg le van tiltva.
+Kérem telepítse az \"Intelligens
+távirányító\" vagy az \"Intelligens
+távirányító+\" funkciót"</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Ez a funkció jelenleg le van tiltva.
+Kérem telepítse az \"Intelligens
+távirányító\" funkciót"</string>
+    <string name="STRID_LAUNCHER_SMARTREMOTE_PLUS_NOT_FOUND_ONETOUCH_NFC_SHOOTING">"Ez a funkció jelenleg le van tiltva.
+Kérem telepítse az \"Intelligens
+távirányító+\" funkciót"</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_NETWORK">Nem tud kapcsolódni a szerverhez. Ellenőrizze a \"Hálózat beállítás\"-t.</string>
+    <string name="STRID_MARKET_SERVER_CONNECTION_FAIL_RELOAD">Nem tud kapcsolódni a szerverhez. Várjon egy kicsit, majd töltse újra.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION">Sikertelen kapcsolat.</string>
+    <string name="STRID_MARKET_WIFI_FAIL_CONNECTION_DESCR">"Nem talál kapcsolódásra alkalmas
+csatlakozási pontot.
+Kérem végezze el a
+\"Hálózat beállítás\"-t."</string>
+    <string name="STRID_MSG_GUIDE_OK">OK</string>
+    <string name="STRID_SCALARA_DLSYS_AIRPLAIN_MODE_ERROR">"Az alkalmazás nem indítható el mivel a
+repülési mód be van kapcsolva."</string>
+    <string name="STRID_SCALARA_DLSYS_BATTERY_PREHEAT_ERROR">"Nem hajtható végre, amíg nem csökken
+az akkumulátor hőmérséklete."</string>
+    <string name="STRID_SCALARA_DLSYS_DOWNLOADING">Letöltés...</string>
+    <string name="STRID_SCALARA_RELOAD">Újratöltés</string>
+    <string name="STRID_SCALAR_PREIN_CANCEL_DOWNLOADING">Leállítja a letöltést?</string>
+    <string name="STRID_SCALAR_PREIN_DATE_ERROR">"Végezze el a helyes Zóna/dátum/idő
+beállítást."</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CLOSE">Kilépés</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_CONFIRM">OK</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_CLOSE">"Törlés  Kilépés"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_DELETE_RETURN">"Törlés  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK">"Kiválasztás  Bevitel"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_CLOSE">"Kiválasztás  Bevitel  Kilépés"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_LR_OK_RETURN">"Kiválasztás  Bevitel  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK">Bevitel</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_CLOSE">"Bevitel  Kilépés"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OK_RETURN">"Bevitel  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE">"Opció  Kilépés"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_OPTION_CLOSE_2">"Opció  Kilépés"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN"></string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_RETURN_DELETE">"  Törlés"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK">"Kiválasztás  Bevitel"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_CLOSE">"Kiválasztás  Bevitel  Kilépés"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE">"Kiválasztás  Bevitel  Opció  Kilépés"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_CLOSE_2">"Kiválasztás  Bevitel  Opció  Kilépés"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN">"Kiválasztás  Bevitel  Opció  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_OPTION_RETURN_2">"Kiválasztás  Bevitel  Opció  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UDLR_OK_RETURN">"Kiválasztás  Bevitel  "</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK">"Kiválasztás  Bevitel"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_CLOSE">"Kiválasztás  Bevitel  Kilépés"</string>
+    <string name="STRID_SCALAR_PREIN_FOOTER_UD_OK_RETURN">"Kiválasztás  Bevitel  "</string>
+    <string name="STRID_SCALAR_PREIN_MSG_CANCEL">Visszavonja?</string>
+    <string name="STRID_SCALAR_PREIN_SERVER_CERT_ERROR">"Nem tud kapcsolódni a szerverhez.
+Végezze el a helyes Zóna/dátum/idő
+beállítást és ellenőrizze a
+\"Hálózat beállítás\"-t."</string>
+    <string name="STRID_STRID_APPMANAGER_DESC_ACCOUNT_FULL">"A következő profil információkat
+regisztrálta. A következő lépéseket
+követve törölhet menü-\"Beállítások\"-
+\"Beállít. visszaállítása\"-\"Gyári beállítás\"."</string>
+    <string name="STRID_STRID_MARKET_APP_TITLE">PlayMemories Camera Apps</string>
+    <string name="STRID_STRID_MARKET_NAME">"PlayMemories
+Camera Apps"</string>
+    <string name="STRID_TAB_NETWORK_SETTINGS">Hálózat beállítás</string>
+    <string name="STRID_USBDLAPP_TITLE">Alkalmazás letöltés</string>
+    <string name="STRID_USBDLAPP_USB_CONNECTING_MSG">"Csatlakozás USB-vel...
+A USB csatlakozási mód
+módosításához, húzza ki a USB kábelt
+a számítógépből és csatlakozzon újra."</string>
+    <string name="STRID_U_FUNC_CUSTOM_SETTING">Egyéni gomb beállít.</string>
+</resources>

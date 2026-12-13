@@ -2,7 +2,7 @@
 
 Chinese version: [`smartremote-4.30-ui-report_zh.md`](smartremote-4.30-ui-report_zh.md)
 
-This is the compact evidence copy of the original UI/entry-point investigation. The main English report is [`../smartremote-4.30-ui-analysis.md`](../smartremote-4.30-ui-analysis.md).
+This is the compact evidence copy of the original UI/entry-point investigation. The main English report is [`../camera-patches/smartremote-4.30-ui-analysis.md`](../camera-patches/smartremote-4.30-ui-analysis.md).
 
 Target: `SmartRemote-a6000-original-v4.30.apk`, unmodified. Manifest: launcher `SRCtrl` (`singleInstance`); root state `APP_SRCTRL=SRCtrlRootState` created by `Factory$RootStateFactory.init`.
 

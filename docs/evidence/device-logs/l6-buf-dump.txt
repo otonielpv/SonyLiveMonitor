@@ -1,0 +1,5 @@
+01-01 00:09:48.711   435   442 V BatteryService: BS_notify_cb: from 9241c2
+01-01 00:09:48.712   435   460 V BatteryService: BS_notify_update_thread: CMD: Update  qid:9260f1, count=39
+01-01 00:09:48.712   435   460 V BATT    : update()
+01-01 00:09:48.712   435   460 V BatteryService: android_server_BatteryService_update: Begin
+01-01 00:09:48.712   435   460 V BatteryService: android_server_BatteryService_update: End
