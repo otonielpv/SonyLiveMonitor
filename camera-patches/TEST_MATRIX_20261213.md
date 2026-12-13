@@ -1,56 +1,153 @@
-# Test matrix 2026-12-13 (morning batch, rev2 — screen log channel)
+# Test matrix 2026-12-13 (rev11 — K-memlog, in-memory logging à la OpenMemories-Tweak)
 
-User feedback: HTTP channel unreliable. Rev2 adds a zero-dependency channel:
-**the log tail is displayed on the camera screen inside the dialog**
-(AlertDialog message is scrollable on Gingerbread). Log persists in
-/data/data/<pkg>/srctrl_debug.log (app-private, survives reboots, capped at
-128 KB, tail 3 KB shown).
+rev10 verdict (device): camera connected to the router WITH an IP (PC curl to
+http://192.168.1.3:8099/ was answered by our HTTP thread) but the response was
+"(no log yet)" — **the log file never existed: file logging NEVER worked on
+this camera** (all 4 paths failed silently). UI still stuck on the P2P standby
+screen.
 
-## How to get the log (primary: photograph the screen)
-1. Launch the app. The dialog now shows "Network mode (log tail below)" with
-   the last ~3 KB of log as its message — scrollable, photograph it.
-2. Reproduce the freeze (choose mode / observe).
-3. Reboot the camera, relaunch the app: the dialog message is the PREVIOUS
-   run's tail including the crash point (and "CRASH thread=..." stack if an
-   uncaught exception was caught). Photograph and send.
-4. C/D variants show a separate non-blocking "SRCTRL LOG TAIL" dialog at
-   startup (cancelable), then continue with the preset mode.
+Key reference (user-provided): OpenMemories-Tweak (ma1co) — its Logger is a
+pure in-memory StringBuffer, NO file writes anywhere; it also proves on-device
+that `WifiInfo.getIpAddress()` + `NetworkInfo.isConnected()` give the IP and
+that action-only `Intent("com.sony.scalar.app.wifisettings.WifiSettings")`
+opens the camera's Wi-Fi settings.
 
-HTTP 8099 + multi-path file writes are still present as secondary channels.
+## rev11 change (logging architecture, Tweak-style)
 
-## Variants (rebuilt, new hashes)
+- SLog is now an in-memory ring buffer (`SLog$Mem`, StringBuffer, 32 KB cap,
+  synchronized append). No file I/O at all — writer thread/queue/paths/trim
+  all removed (also removes a latent register-clobber bug in the old trim).
+- `http://<camera-ip>:8099/` serves the buffer directly. Every heartbeat (5 s),
+  poll try, dialog choice and phase transition is now visible via curl.
+- Everything else unchanged from rev10 (NetworkInterface connected-check,
+  WifiSettings fallback at 30 s, 10 min timeout, fabricated
+  GROUP_CREATE_SUCCESS broadcast).
 
-| APK | reentry | dialog | SHA-256 (full) |
-|-----|---------|--------|----------------|
-| A-direct | direct call from dialog click | yes (with log tail) | 3a8615e741de2bed1d43fc12b179329026ed36eb3f774fce7403e5941ea68473 |
-| B-post   | 500 ms postDelayed re-entry   | yes (with log tail) | 63099fbb4142928fad2815b39afeaa43d2d4d86e730f1a3e16c7435e3ed430d5 |
-| C-sta    | preset STA=1, no mode dialog  | log-tail dialog only | e0bddc95d36f2d8edd20ff3317e687a63cab91803bc629c7e4a6481871ef4b46 |
-| D-p2p    | preset P2P=2, no mode dialog  | log-tail dialog only | 1b2ca93410d3e83a2b4aff32645a907f5e5381081fcd83d318ee876d14cecc02 |
+## Test steps (single install)
 
-Test order: D -> C -> A -> B. Uninstall between installs.
+1. Uninstall previous build, install `SonyLiveMonitor-a6000-apmodes-K-memlog.apk`.
+2. Launch → dialog → **Connect router (STA)**.
+3. Wait ~10 s, then from the PC: `curl http://<camera-ip>:8099/`.
+   The log will show exactly where the flow stands:
+   - `SR: STA IPv4 found - firing GROUP_CREATE_SUCCESS` as the LAST line
+     (heartbeats continue) → the broadcast chain hangs (prime suspect:
+     NwStandbyState.saveConfiguration without Direct enabled) → next build
+     bypasses it.
+   - `SR: STA waiting DHCP, try #N` looping → camera has no IPv4 after all.
+   - nothing after dialog selection → startStaConnect path issue.
+4. P2P: stock behaviour.
 
-## Interpretation
-- Dialog message ends at "SR: onResume enter" on the NEXT launch -> previous
-  run died before/at onResume (suspect: class-load or early crash).
-- Message shows "CRASH thread=..." -> uncaught exception with stack; read it.
-- C freezes while A/B dialogs would show tail ending inside
-  "STA: calling handleGroupCreateSuccess" -> hang inside SSDP/WsController.
-- D freezes -> poison is common to the instrumentation, compare with the
-  working avcontent APK.
+SHA-256: 8341a48f5214e2155658d83d32bd0f1129b5cda4a971a8b3b6609363f7e63a0b
 
-## Firmware facts (evidence in ufu_analysis + docs/firmware-*.txt)
-- ro.build.version.sdk=10 (Android 2.3.7), model ScalarA, device dslr-diadem
-- dalvik.vm.heapsize=24m
-- init.rc: EXTERNAL_STORAGE=/mnt/sdcard; mkdir 0000 system system; no
-  vold.fstab / dev_mount anywhere in the firmware tree
-- platform.xml: WRITE_EXTERNAL_STORAGE -> gid sdcard_rw (API 10 install-time grant)
-- Lifecycle: sub-state onResume is ONLY called from FakeFragment.start()
-  (state add/replace); manual re-call duplicates Handler/IntentFilter/receiver
-  registration (SafeBroadcastReceiver has no idempotence), re-adds APP_NETWORK
-  child state, resets StateController globals, overwrites wsController without
-  unbind. This is the primary suspected crash/freeze mechanism.
+Install note: first K build failed INSTALL_FAILED_DEXOPT — SLog$Mem.append used a
+StringBuffer register as int source (Dalvik verifier hard failure) and
+const/16 0x8000 overflowed signed-16 (-32768, trim always true) → 0x7fff.
+Register-index scanning cannot catch type confusion; only on-device dexopt can.
 
-## Note on the other conversation
-Only camera-patches/* files were touched; no git operations; the old
-SonyLiveMonitor-a6000-avcontent-apmodes.apk (ca4a23e0...) is superseded by
-rev2 builds.
+## Verification done (static, no device)
+
+- Final APK re-baksmali: SLog → SLog$Mem append (w/wDirect), Http readLog →
+  Mem.dump, no Writer.start in onResume.
+- Register scan srctrl package 275 methods: 0 violations.
+- apksigner V1 verify OK; python verify_ap_modes.py OK.
+
+rev9 verdict (device): camera associated to the phone hotspot (hotspot showed
+the camera connected) but app stayed on STANDBY "Wi-Fi待机..." — the poll
+watched `WifiInfo.getIpAddress()`, which stays 0 on this camera because DHCP
+runs on the native stack (wlan_tool dhcpcd_ath0), not through Android's
+WifiInfo. Association succeeded; IP-visibility did not.
+
+## rev10 change
+
+Connected-detection replaced: StaConnectPoll now enumerates
+`NetworkInterface.getNetworkInterfaces()` (skip "lo", any non-loopback
+Inet4Address = connected) — sees IPs from ANY DHCP source (Android or native
+dhcpcd). Phase B simplified to always start the poll. Timeout 300 tries
+(10 min); WifiSettings (with ComponentName + try/catch) opens at try 15
+(30 s) as fallback.
+
+## Test steps (single install)
+
+1. Uninstall previous build, install `SonyLiveMonitor-a6000-apmodes-J-ipscan.apk`.
+2. Dialog → **Connect router (STA)**.
+3. Expected: camera associates (hotspot/router shows it) → poll finds the
+   interface IPv4 → WAITING screen with router SSID → phone SSDP discovery.
+4. P2P: stock behaviour.
+5. Failure data: `http://<camera-ip>:8099/` while app alive.
+
+SHA-256: 68c2f23e8ab238d352c2af1a591226cfed6bfbbbfd12cb51f60d8e4a4377ac7b
+
+## Verification done (static, no device)
+
+- Final APK re-baksmali: NetworkInterface/getInetAddresses/isLoopbackAddress
+  present in StaConnectPoll; getIpAddress fully removed.
+- Register scan srctrl package 275 methods: 0 violations.
+- apksigner V1 verify OK; python verify_ap_modes.py OK.
+
+---
+
+# rev9 — I-launchfix (superseded, kept for history)
+
+rev8 verdict: **no freeze** — AlertDialog$Builder was the freeze source;
+store-style plain Dialog + deferred re-entry works. Photo evidence: rev8 STA
+sat on STANDBY forever — WifiSettings never appeared. Root cause: store's
+startSettings does `Intent(action).setComponent(ComponentName(
+"com.sony.scalar.app.wifisettings", "...WifiSettingsActivity"))`; we passed
+the action only → resolution threw → SafeBroadcastReceiver swallowed it →
+poll never started. rev9 = poll starts immediately; WifiSettings (action +
+ComponentName + try/catch) at try 15; fatal at 150. Store mechanism
+confirmed: ScalarAMarketStarter (WifiEnabler + showStatus "正在连接
+SSID:AirStation" + updateConnectionState + startBrowser) does NOT connect
+itself — the SYSTEM auto-reconnects to the saved AP.
+
+rev8 verdict (device): **no freeze** — AlertDialog$Builder was the freeze
+source; store-style plain Dialog + deferred re-entry works. Photo evidence:
+rev8 STA sat on the STANDBY screen ("Wi-Fi待机...") forever — the system
+WifiSettings UI never appeared.
+
+## rev9 diagnosis + fix
+
+Store mechanism confirmed (ScalarAMarketStarter): WifiEnabler (just enables
+Wi-Fi) + own progress screen ("正在连接... SSID:AirStation" = showStatus) +
+connection-state receiver + startBrowser. **The store does not connect by
+itself — the SYSTEM auto-reconnects to the saved AP once Wi-Fi is on.**
+startSettings() is only a fallback and it does `Intent(action).setComponent(
+ComponentName("com.sony.scalar.app.wifisettings",
+"com.sony.scalar.app.wifisettings.WifiSettingsActivity"))` — we passed the
+action only; resolution threw, SafeBroadcastReceiver swallowed it, poll never
+started → standby forever.
+
+rev9: phase B = IP check → if IP: fire GROUP_CREATE_SUCCESS; else start
+StaConnectPoll immediately; poll opens WifiSettings (action + **ComponentName**
++ try/catch, logged) at try 15 (30 s) if still no IP; fatal at try 150 (5 min).
+System auto-reconnect handles the normal case; 图三 menu appears only when no
+saved profile exists.
+
+## Test steps (single install)
+
+1. Uninstall previous build, install `SonyLiveMonitor-a6000-apmodes-I-launchfix.apk`.
+2. Dialog (plain list, d-pad+OK) → **Connect router (STA)**.
+3. Expected: short "Wi-Fi待机" → system auto-connects to saved AP (e.g.
+   AirStation) → app jumps to WAITING screen with router SSID → phone SSDP.
+   If no saved AP: after ~30 s the native 网络设置 menu (WPS按压/访问点手动
+   设置/热点) opens — connect there; app continues automatically.
+4. P2P: stock behaviour like avcontent build.
+5. Failure data: `http://<camera-ip>:8099/` while app alive.
+
+SHA-256: d6230d8e6c0f5506d2bb31b26637eebd3196ab6245c878e0037167b1d8e77c75
+
+## Verification done (static, no device)
+
+- Final APK re-baksmali: launchWifiSettings with explicit ComponentName +
+  try/catch present; StaConnectPoll calls access$launchSettings at try 15;
+  phase B starts poll without launching UI.
+- Register scan srctrl package 275 methods: 0 violations.
+- apksigner V1 verify OK; python verify_ap_modes.py OK.
+
+## Open question (user): native Scalar menu UI for the mode chooser
+
+图三 (网络设置: WPS按压/访问点手动设置/热点) IS com.sony.scalar.app.wifisettings
+— the native menu our STA flow opens; native look already arrives there.
+Converting OUR chooser to a native Scalar layout needs new layout resources
+(apktool resource rebuild on this firmware is high risk) — deferred until STA
+works end-to-end.
