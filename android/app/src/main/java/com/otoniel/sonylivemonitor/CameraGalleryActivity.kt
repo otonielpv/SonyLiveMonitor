@@ -316,7 +316,7 @@ class CameraGalleryActivity : Activity() {
                 return
             } catch (e: Exception) { error = e; Thread.sleep(400) }
         }
-        throw error ?: CameraException("Could not enable Contents Transfer")
+        throw error ?: CameraException(Strings.t("Could not enable Contents Transfer"))
     }
 
     /** deleteContent pertenece a avContent y no aparece en getAvailableApiList. */
@@ -492,7 +492,7 @@ class CameraGalleryActivity : Activity() {
     private fun resetGallery() {
         images.clear(); selected.clear(); selectionMarks.clear(); thumbnailCache.clear()
         grid.removeAllViews(); nextIndex = 0; loadingPage = false; selectMode = false
-        selectButton.text = "Select"; more.visibility = View.GONE
+        selectButton.text = Strings.t("Select"); more.visibility = View.GONE
         updateSelectionUi()
     }
 
@@ -519,13 +519,17 @@ class CameraGalleryActivity : Activity() {
             val expected = ++generation
             val jpeg = current.originals.firstOrNull { it.kind == "jpeg" }
             val raw = current.originals.firstOrNull { it.kind == "raw" }
-            title.text = jpeg?.fileName ?: raw?.fileName ?: "Camera photo"
+            title.text = jpeg?.fileName ?: raw?.fileName ?: Strings.t("Camera photo")
             image.resetZoom()
             image.setImageBitmap(thumbnailCache[current.thumbnail])
             actions.removeAllViews()
             actions.addView(Button(this).apply {
                 text = Strings.t("Close"); setOnClickListener { dialog.dismiss() }
             })
+            jpeg?.let { _ -> actions.addView(Button(this).apply {
+                text = "EXIF"
+                setOnClickListener { showExifDialog(current) }
+            }) }
             jpeg?.let { original -> actions.addView(Button(this).apply {
                 text = Strings.t("Save JPEG")
                 setOnClickListener { enqueueDownloads(listOf(DownloadJob(current, original))) }
@@ -538,7 +542,7 @@ class CameraGalleryActivity : Activity() {
                 text = Strings.t("Delete")
                 setOnClickListener {
                     AlertDialog.Builder(this@CameraGalleryActivity)
-                        .setTitle("Delete from camera?")
+                        .setTitle(Strings.t("Delete from camera?"))
                         .setMessage(Strings.t("Permanently delete this photo from the camera card? This cannot be undone."))
                         .setNegativeButton(Strings.t("Cancel"), null)
                         .setPositiveButton(Strings.t("Delete")) { _, _ -> deleteImages(listOf(current), dialog) }
@@ -576,6 +580,193 @@ class CameraGalleryActivity : Activity() {
         }
         dialog.setContentView(frame); dialog.show()
         render()
+    }
+
+    /**
+     * EXIF de disparo comun: modelo, fecha, exposicion (ISO/velocidad/f/EV),
+     * balance de blanco, medicion, programa, flash, foco, objetivo y GPS.
+     * Solo se baja la cabecera del JPEG (primera franja de 256 KiB): los tags
+     * EXIF viven en el segmento APP1 al principio del archivo, asi elvisor
+     * no espera a un original de 20 MB.
+     */
+    private fun showExifDialog(item: CameraImage) {
+        val jpeg = item.originals.firstOrNull { it.kind == "jpeg" }
+        if (jpeg == null) { toast(Strings.t("EXIF: only available for JPEG photos")); return }
+        val dialog = Dialog(this).apply {
+            requestWindowFeature(Window.FEATURE_NO_TITLE)
+            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        }
+        val rows = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        val status = TextView(this).apply {
+            text = Strings.t("Reading EXIF..."); setTextColor(Color.LTGRAY); textSize = 13f
+        }
+        val scroll = ScrollView(this).apply { addView(rows) }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(28, 22, 28, 22)
+            background = GradientDrawable().apply { setColor(Color.rgb(24, 26, 30)); cornerRadius = 24f }
+            addView(TextView(this@CameraGalleryActivity).apply {
+                text = "EXIF"; setTextColor(Color.WHITE); textSize = 16f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            })
+            addView(status)
+            addView(scroll, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 24 })
+            addView(Button(this@CameraGalleryActivity).apply {
+                text = Strings.t("Close"); setOnClickListener { dialog.dismiss() }
+            })
+        }
+        dialog.setContentView(card)
+        dialog.window?.setLayout(resources.displayMetrics.widthPixels * 9 / 10, -2)
+        dialog.show()
+        previewExecutor.execute {
+            val lines = runCatching { readExifLines(jpeg.url) }
+                .getOrElse { listOf(Strings.t("EXIF: could not be read") + " (${it.message})") }
+            runOnUiThread {
+                if (!dialog.isShowing) return@runOnUiThread
+                status.visibility = View.GONE
+                lines.forEach { line ->
+                    val idx = line.indexOf(':')
+                    val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                    if (idx > 0) {
+                        row.addView(TextView(this).apply {
+                            text = line.substring(0, idx + 1); setTextColor(Color.LTGRAY); textSize = 14f
+                        }, LinearLayout.LayoutParams(0, -2, 0.42f))
+                        row.addView(TextView(this).apply {
+                            text = line.substring(idx + 1).trim(); setTextColor(Color.WHITE); textSize = 14f
+                        }, LinearLayout.LayoutParams(0, -2, 0.58f))
+                    } else {
+                        row.addView(TextView(this).apply {
+                            text = line; setTextColor(Color.WHITE); textSize = 14f
+                        }, LinearLayout.LayoutParams(-1, -2))
+                    }
+                    rows.addView(row, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 12, 0, 0) })
+                }
+                scroll.post { scroll.fullScroll(View.FOCUS_UP) }
+            }
+        }
+    }
+
+    /** Descarga solo la cabecera del JPEG y extrae los tags EXIF de foto. */
+    private fun readExifLines(url: String): List<String> {
+        var conn: HttpURLConnection? = null
+        try {
+            conn = open(url)
+            conn.readTimeout = 30_000
+            val head = conn.inputStream.use { input ->
+                val buf = java.io.ByteArrayOutputStream()
+                val chunk = ByteArray(32 * 1024)
+                var total = 0
+                while (total < 256 * 1024) {
+                    val n = input.read(chunk, 0, minOf(chunk.size, 256 * 1024 - total))
+                    if (n < 0) break
+                    buf.write(chunk, 0, n); total += n
+                }
+                buf.toByteArray()
+            }
+            val exif = ExifInterface(java.io.ByteArrayInputStream(head))
+            return buildExifLines(exif)
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    private fun exifExposureProgram(code: Int): String? = when (code) {
+        1 -> Strings.t("Manual")
+        2 -> Strings.t("Program AE")
+        3 -> Strings.t("Aperture priority")
+        4 -> Strings.t("Shutter priority")
+        5 -> Strings.t("Creative")
+        6 -> Strings.t("Action")
+        7 -> Strings.t("Portrait")
+        8 -> Strings.t("Landscape")
+        else -> null
+    }
+
+    private fun exifMeteringMode(code: Int): String? = when (code) {
+        1 -> Strings.t("Average")
+        2 -> Strings.t("Center-weighted")
+        3 -> Strings.t("Spot")
+        5 -> Strings.t("Multi-segment")
+        6 -> Strings.t("Partial")
+        255 -> Strings.t("Manual")
+        else -> null
+    }
+
+    private fun exifWhiteBalance(code: Int): String? = when (code) {
+        0 -> Strings.t("Auto")
+        1 -> Strings.t("Manual")
+        else -> null
+    }
+
+    private fun exifFlash(code: Int): String? {
+        if (code == 0) return Strings.t("did not fire")
+        val fired = (code and 0x1) == 0x1
+        return if (fired) Strings.t("fired") else Strings.t("did not fire")
+    }
+
+    private fun buildExifLines(exif: ExifInterface): List<String> = buildList {
+        fun add(label: String, value: String?) {
+            if (!value.isNullOrBlank()) add("$label: $value")
+        }
+        val takenAt = exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL)
+            ?: exif.getAttribute(ExifInterface.TAG_DATETIME)
+        add(Strings.t("Shot at"), takenAt?.takeIf { it.isNotBlank() })
+        val w = exif.getAttributeInt(ExifInterface.TAG_IMAGE_WIDTH, 0)
+        val h = exif.getAttributeInt(ExifInterface.TAG_IMAGE_LENGTH, 0)
+        if (w > 0 && h > 0) add(Strings.t("Resolution"), "$w x $h")
+        add("ISO", exif.getAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS)
+            ?.trim('[', ']', ' ')?.takeIf { it.isNotBlank() }
+            ?: exif.getAttribute(ExifInterface.TAG_ISO_SPEED)
+                ?.trim('[', ']', ' ')?.takeIf { it.isNotBlank() })
+        // getAttributeDouble resuelve directamente el formato "a/b" que Sony
+        // usa en Racional; el retorno default denota tag ausente.
+        val exposureTime = exif.getAttributeDouble(ExifInterface.TAG_EXPOSURE_TIME, -1.0)
+        if (exposureTime > 0) {
+            val speed = if (exposureTime >= 1.0) String.format("%.1f s", exposureTime)
+            else String.format("1/%d s", Math.round(1.0 / exposureTime))
+            add(Strings.t("Shutter speed"), speed)
+        }
+        val fNumber = exif.getAttributeDouble(ExifInterface.TAG_F_NUMBER, -1.0)
+        if (fNumber > 0) add(Strings.t("Aperture"), String.format("f/%.1f", fNumber))
+        val bias = exif.getAttributeDouble(ExifInterface.TAG_EXPOSURE_BIAS_VALUE, 0.0)
+        if (bias != 0.0) add(Strings.t("Exposure bias"), String.format("%+.1f EV", bias))
+        exif.getAttributeInt(ExifInterface.TAG_EXPOSURE_PROGRAM, 0)
+            .takeIf { it != 0 }?.let { add(Strings.t("Program"), exifExposureProgram(it)) }
+        exif.getAttributeInt(ExifInterface.TAG_WHITE_BALANCE, -1)
+            .takeIf { it >= 0 }?.let { add(Strings.t("White balance"), exifWhiteBalance(it)) }
+        exif.getAttributeInt(ExifInterface.TAG_METERING_MODE, 0)
+            .takeIf { it != 0 && it != 65535 }?.let { add(Strings.t("Meter"), exifMeteringMode(it)) }
+        exif.getAttributeInt(ExifInterface.TAG_FLASH, -1)
+            .takeIf { it >= 0 }?.let { add(Strings.t("Flash"), exifFlash(it)) }
+        // Sony etiqueta "Standard"/"Landscape" etc. en SceneCaptureType con
+        // codigos 0-7; traducir los conocidos y mostrar el numero en el resto.
+        val scene = exif.getAttribute(ExifInterface.TAG_SCENE_CAPTURE_TYPE)
+            ?.takeIf { it.isNotBlank() && it != "0" }
+        if (scene != null) {
+            val sceneLabel = when (scene) {
+                "1" -> Strings.t("Portrait")
+                "2" -> Strings.t("Landscape")
+                "3" -> Strings.t("Night")
+                "4" -> Strings.t("Auto")
+                "6" -> Strings.t("Action")
+                "7" -> Strings.t("Portrait")
+                "8" -> Strings.t("Landscape")
+                else -> scene
+            }
+            add(Strings.t("Scene"), sceneLabel)
+        }
+        val focal = exif.getAttributeDouble(ExifInterface.TAG_FOCAL_LENGTH, -1.0)
+        if (focal > 0) add(Strings.t("Focal length"), String.format("%.1f mm", focal))
+        val lens = exif.getAttribute(ExifInterface.TAG_LENS_MODEL)?.takeIf { it.isNotBlank() }
+            ?: exif.getAttribute(ExifInterface.TAG_LENS_SPECIFICATION)?.takeIf { it.isNotBlank() }
+        add(Strings.t("Lens"), lens)
+        val latLong = exif.latLong
+        if (latLong != null && latLong.size == 2) {
+            add("GPS", String.format("%.4f, %.4f", latLong[0], latLong[1]))
+        }
+        if (isEmpty()) add(Strings.t("EXIF: could not be read"))
     }
 
     /** Visor ligero con pellizco para zoom, arrastre y swipe lateral, sin dependencias externas. */
@@ -716,7 +907,7 @@ class CameraGalleryActivity : Activity() {
             val length = conn.contentLengthLong
             runOnUiThread {
                 downloadTitle.text = job.original.fileName
-                downloadDetail.text = "$position of $totalJobs"
+                downloadDetail.text = Strings.tf("%d of %d", position, totalJobs)
                 downloadProgress.isIndeterminate = length <= 0
                 downloadProgress.progress = 0
                 downloadImage.setImageBitmap(thumbnailCache[job.image.thumbnail])
@@ -728,7 +919,7 @@ class CameraGalleryActivity : Activity() {
                 conn.inputStream.use { input -> copyWithProgress(input, output, length) { percent ->
                     runOnUiThread {
                         downloadProgress.isIndeterminate = false; downloadProgress.progress = percent
-                        downloadDetail.text = "$position of $totalJobs · $percent%"
+                        downloadDetail.text = Strings.tf("%d of %d", position, totalJobs) + " · $percent%"
                     }
                 } }
             }
@@ -744,9 +935,9 @@ class CameraGalleryActivity : Activity() {
                 temp.inputStream().use { input -> input.copyTo(output, 64 * 1024) }
             }
             if (GeotagManager.isEnabled(this) && location == null) {
-                runOnUiThread { toast("${job.original.fileName}: no matching location; saved unchanged") }
+                runOnUiThread { toast(Strings.tf("%s: no matching location; saved unchanged", job.original.fileName)) }
             } else if (geotagFailure != null) {
-                runOnUiThread { toast("${job.original.fileName}: geotag failed; saved unchanged") }
+                runOnUiThread { toast(Strings.tf("%s: geotag failed; saved unchanged", job.original.fileName)) }
             }
         } catch (e: Exception) {
             toast("${job.original.fileName}: ${e.message}")
@@ -765,7 +956,7 @@ class CameraGalleryActivity : Activity() {
         val enable = !GeotagManager.isEnabled(this)
         GeotagManager.setEnabled(this, enable)
         updateGeotagLabel()
-        toast(if (enable) "Geotagging enabled for future photos" else "Geotagging disabled")
+        toast(if (enable) Strings.t("Geotagging enabled for future photos") else Strings.t("Geotagging disabled"))
     }
 
     private fun updateGeotagLabel() {
@@ -777,10 +968,10 @@ class CameraGalleryActivity : Activity() {
         if (requestCode == GeotagManager.PERMISSION_REQUEST) {
             if (grantResults.any { it == PackageManager.PERMISSION_GRANTED }) {
                 GeotagManager.start(applicationContext)
-                toast("Geotagging enabled for future photos")
+                toast(Strings.t("Geotagging enabled for future photos"))
             } else {
                 GeotagManager.setEnabled(this, false)
-                toast("Location permission is required for geotagging")
+                toast(Strings.t("Location permission is required for geotagging"))
             }
             updateGeotagLabel()
         }
@@ -802,8 +993,8 @@ class CameraGalleryActivity : Activity() {
         destinationTree()?.let { tree ->
             val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
             val file = DocumentsContract.createDocument(contentResolver, parent, mime, name)
-                ?: throw IllegalStateException("Cannot create file in selected folder")
-            return contentResolver.openOutputStream(file) ?: throw IllegalStateException("Cannot open destination")
+                ?: throw IllegalStateException(Strings.t("Cannot create file in selected folder"))
+            return contentResolver.openOutputStream(file) ?: throw IllegalStateException(Strings.t("Cannot open destination"))
         }
         if (Build.VERSION.SDK_INT >= 29) {
             val values = ContentValues().apply {
@@ -811,8 +1002,8 @@ class CameraGalleryActivity : Activity() {
                 put(MediaStore.Downloads.RELATIVE_PATH, "Download/SonyLiveMonitor")
             }
             val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                ?: throw IllegalStateException("Cannot create download")
-            return contentResolver.openOutputStream(uri) ?: throw IllegalStateException("Cannot open download")
+                ?: throw IllegalStateException(Strings.t("Cannot create download"))
+            return contentResolver.openOutputStream(uri) ?: throw IllegalStateException(Strings.t("Cannot open download"))
         }
         val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
             "SonyLiveMonitor").apply { mkdirs() }
@@ -821,7 +1012,7 @@ class CameraGalleryActivity : Activity() {
 
     private fun showFolderOptions() {
         val options = if (destinationTree() == null) arrayOf(Strings.t("Choose folder"))
-            else arrayOf(Strings.t("Choose another folder"), "Use Download/SonyLiveMonitor")
+            else arrayOf(Strings.t("Choose another folder"), Strings.t("Use Download/SonyLiveMonitor"))
         AlertDialog.Builder(this).setTitle(Strings.t("Saving destination")).setItems(options) { _, which ->
             if (options.size == 2 && which == 1) {
                 getPreferences(MODE_PRIVATE).edit().remove("download_tree").apply(); updateFolderLabel()
@@ -847,20 +1038,26 @@ class CameraGalleryActivity : Activity() {
     private fun destinationTree(): Uri? = getPreferences(MODE_PRIVATE)
         .getString("download_tree", null)?.let(Uri::parse)
     private fun destinationDescription() = if (destinationTree() == null)
-        "Download/SonyLiveMonitor" else "the selected folder"
+        Strings.t("Download/SonyLiveMonitor") else Strings.t("the selected folder")
     private fun updateFolderLabel() { if (::folderButton.isInitialized)
-        folderButton.text = if (destinationTree() == null) "Folder: default" else "Folder: custom" }
+        folderButton.text = if (destinationTree() == null) Strings.t("Folder: default") else Strings.t("Folder: custom") }
 
     private fun getBytes(url: String): ByteArray {
         val conn = open(url)
         return try { conn.inputStream.use { it.readBytes() } } finally { conn.disconnect() }
     }
 
-    private fun open(url: String) = (URL(url).openConnection() as HttpURLConnection).apply {
+    private fun open(rawUrl: String) = (URL(rewriteUrl(rawUrl)).openConnection() as HttpURLConnection).apply {
         connectTimeout = 8_000; readTimeout = 120_000; useCaches = false
         setRequestProperty("Connection", "close"); connect()
         if (responseCode !in 200..299) throw CameraException("HTTP $responseCode")
     }
+
+    // La camara devuelve URLs de contenido con la IP fija del modo P2P aunque
+    // este en la red local: reemplazar solo el host legacy por la IP real
+    // aprendida por SSDP/STA (puerto y ruta intactos).
+    private fun rewriteUrl(url: String): String =
+        CameraHostRewriter.rewriteHost(url, SonyCamera.cameraHost ?: CameraHostRewriter.hostOf(SonyCamera.cameraEndpoint))
 
     private fun closeCard() {
         if (closing) return

@@ -233,7 +233,6 @@ class MainActivity : Activity() {
     private val topSettingButtons = mutableMapOf<Setting, View>()
     private lateinit var chipEv: Button
     private lateinit var chipWb: Button
-    private lateinit var chipShootMode: Button
 
     @Volatile private var hudOn = true
     // HUD able to pick which items show and how the exposure line is rendered.
@@ -555,7 +554,7 @@ class MainActivity : Activity() {
                         startActivity(Intent.createChooser(
                             Intent(Intent.ACTION_SEND).setType("text/plain")
                                 .putExtra(Intent.EXTRA_TEXT, text),
-                            "Share crash",
+                            Strings.t("Share crash"),
                         ))
                         runCatching { f.delete() }
                     }
@@ -845,7 +844,7 @@ class MainActivity : Activity() {
                 setMargins(dp(6), 0, dp(6), 0)
             })
         }
-        val settingsButton = topIconButton(FontAwesomeIcons.GEAR, "Show or hide controls") {
+        val settingsButton = topIconButton(FontAwesomeIcons.GEAR, Strings.t("Show or hide controls")) {
             togglePanelVisibility()
         }
         entries.addView(settingsButton, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
@@ -867,11 +866,6 @@ class MainActivity : Activity() {
     }
 
     private fun onTopSettingClick(setting: Setting) {
-        if (panelVisible) {
-            panelVisible = false
-            panelContainer.visibility = View.GONE
-            updateVideoInsets()
-        }
         if (SonyCamera.modelName == null) {
             toast(Strings.tf("%s: camera not connected. Tap Link first.", Strings.t(setting.title)))
             return
@@ -998,7 +992,7 @@ class MainActivity : Activity() {
         ))
 
         val row = FrameLayout(this)
-        val gallery = dockIconButton(FontAwesomeIcons.IMAGES, "Gallery", 20f) {
+        val gallery = dockIconButton(FontAwesomeIcons.IMAGES, Strings.t("Gallery"), 20f) {
             openingGallery = true
             startActivity(Intent(this, CameraGalleryActivity::class.java))
         }
@@ -1013,7 +1007,7 @@ class MainActivity : Activity() {
         }
         row.addView(btnShutter, FrameLayout.LayoutParams(dp(84), dp(84), Gravity.CENTER))
 
-        val rotate = dockIconButton(FontAwesomeIcons.ARROWS_ROTATE, "Rotate view", 20f) {
+        val rotate = dockIconButton(FontAwesomeIcons.ARROWS_ROTATE, Strings.t("Rotate view"), 20f) {
             cycleViewRotation()
         }
         row.addView(rotate, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.END or Gravity.CENTER_VERTICAL).apply {
@@ -1189,9 +1183,6 @@ class MainActivity : Activity() {
             .forEach { s -> chips[s] = Button(this).apply { visibility = View.GONE } }
         chipEv = chip(cameraChips, "EV") { toggleEvStrip() }
         chipWb = chip(cameraChips, "WB") { toggleWbStrip() }
-        chipShootMode = chip(cameraChips, "Photo") { toggleModeStrip() }.apply {
-            setFaTrailingIcon(FontAwesomeIcons.CAMERA, Strings.t("Photo"))
-        }
 
         // Botones de la app, en el mismo panel para que nada flote sobre
         // el monitor. Conectar: un toque conecta con lo guardado; mantener
@@ -1444,12 +1435,6 @@ class MainActivity : Activity() {
     }
 
     private fun syncShootModeUi() {
-        val movie = shootMode == "movie"
-        val label = if (movie) "Video" else "Photo"
-        chipShootMode.setFaTrailingIcon(
-            if (movie) FontAwesomeIcons.VIDEO else FontAwesomeIcons.CAMERA,
-            Strings.t(label),
-        )
         btnShutter.update(shootMode, movieRecording)
         syncDockModeUi()
     }
@@ -1463,10 +1448,18 @@ class MainActivity : Activity() {
 
     private fun setShootModeFromDock(mode: String) {
         if (shootMode == mode) return
-        applySetting("setShootMode", mode) {
-            shootMode = mode
-            movieRecording = false
-            syncShootModeUi()
+        apiExecutor.execute {
+            try {
+                cancelTouchFocusBeforeSetting()
+                callSettingWhenAvailable("setShootMode", JSONArray().put(mode))
+                runOnUiThread {
+                    shootMode = mode
+                    movieRecording = false
+                    syncShootModeUi()
+                }
+            } catch (e: Exception) {
+                toast(Strings.t("Mode switch failed: use the camera's mode dial to switch between Photo and Video"))
+            }
         }
     }
 
@@ -1610,6 +1603,7 @@ class MainActivity : Activity() {
             closeValueStrip()
             return
         }
+        collapsePanelForValueStrip()
         setStripOwner(setting, chips[setting])
         apiExecutor.execute {
             try {
@@ -1617,10 +1611,11 @@ class MainActivity : Activity() {
                 val current = r.getString(0)
                 val candidates = r.getJSONArray(1)
                 val values = List(candidates.length()) { candidates.getString(it) }
-                if (values.isEmpty()) throw CameraException("not available in this mode")
+                if (values.isEmpty()) throw CameraException(Strings.t("not available in this mode"))
                 runOnUiThread { if (openSetting === setting) fillValueStrip(setting, values, current) }
             } catch (e: Exception) {
-                toast("${Strings.t(setting.title)}: ${e.message}")
+                if (isCameraBusyError(e)) toastCameraBusy()
+                else toast("${Strings.t(setting.title)}: ${e.message}")
                 runOnUiThread { closeValueStrip() }
             }
         }
@@ -1633,6 +1628,7 @@ class MainActivity : Activity() {
             closeValueStrip()
             return
         }
+        collapsePanelForValueStrip()
         setStripOwner(setting, chips[setting])
         apiExecutor.execute {
             if (shootMode == "movie") {
@@ -1652,7 +1648,7 @@ class MainActivity : Activity() {
                 val current = state.getString("contShootingMode")
                 val candidates = state.getJSONArray("candidate")
                 val values = List(candidates.length()) { candidates.getString(it) }
-                if (values.isEmpty()) throw CameraException("not available in this mode")
+                if (values.isEmpty()) throw CameraException(Strings.t("not available in this mode"))
                 runOnUiThread {
                     if (openSetting === setting) {
                         showValueStrip(setting, values, current) { value, view ->
@@ -1805,13 +1801,7 @@ class MainActivity : Activity() {
             closeValueStrip()
             return
         }
-        // Collapse the settings panel so its chip grid does not stack on top
-        // of this horizontal strip.
-        if (panelVisible) {
-            panelVisible = false
-            panelContainer.visibility = View.GONE
-            updateVideoInsets()
-        }
+        collapsePanelForValueStrip()
         setStripOwner("HUD_ITEMS", btnHudItems)
         renderHudItemsStrip()
     }
@@ -1871,6 +1861,7 @@ class MainActivity : Activity() {
             closeValueStrip()
             return
         }
+        collapsePanelForValueStrip()
         setStripOwner("EV", chipEv)
         apiExecutor.execute {
             try {
@@ -1891,7 +1882,8 @@ class MainActivity : Activity() {
                     }
                 }
             } catch (e: Exception) {
-                toast(Strings.tf("EV: %s", e.message ?: ""))
+                if (isCameraBusyError(e)) toastCameraBusy()
+                else toast(Strings.tf("EV: %s", e.message ?: ""))
                 runOnUiThread { closeValueStrip() }
             }
         }
@@ -1903,6 +1895,7 @@ class MainActivity : Activity() {
             closeValueStrip()
             return
         }
+        collapsePanelForValueStrip()
         setStripOwner("WB", chipWb)
         apiExecutor.execute {
             try {
@@ -1926,43 +1919,15 @@ class MainActivity : Activity() {
                                     markSelected(view)
                                 }
                             } catch (e: Exception) {
-                                toast(Strings.tf("WB: %s", e.message ?: ""))
+                                if (isCameraBusyError(e)) toastCameraBusy()
+                                else toast(Strings.tf("WB: %s", e.message ?: ""))
                             }
                         }
                     }
                 }
             } catch (e: Exception) {
-                toast(Strings.tf("WB: %s", e.message ?: ""))
-                runOnUiThread { closeValueStrip() }
-            }
-        }
-    }
-
-    /** Cambio entre foto y video (el disparador pasa a iniciar/parar REC). */
-    private fun toggleModeStrip() {
-        if (openSetting == "MODE") {
-            closeValueStrip()
-            return
-        }
-        setStripOwner("MODE", chipShootMode)
-        apiExecutor.execute {
-            try {
-                val r = SonyCamera.call(SonyCamera.cameraEndpoint, "getAvailableShootMode")
-                val current = r.getString(0)
-                val cand = r.getJSONArray(1)
-                val modes = List(cand.length()) { cand.getString(it) }
-                runOnUiThread {
-                    showValueStrip("MODE", modes, current) { mode, view ->
-                        applySetting("setShootMode", mode) {
-                            shootMode = mode
-                            movieRecording = false
-                            syncShootModeUi()
-                            markSelected(view)
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                toast(Strings.tf("Mode: %s", e.message ?: ""))
+                if (isCameraBusyError(e)) toastCameraBusy()
+                else toast(Strings.tf("WB: %s", e.message ?: ""))
                 runOnUiThread { closeValueStrip() }
             }
         }
@@ -1989,7 +1954,8 @@ class MainActivity : Activity() {
                 callSettingWhenAvailable(setMethod, JSONArray().put(value))
                 runOnUiThread(onOk)
             } catch (e: Exception) {
-                toast(Strings.tf("Error: %s", e.message ?: ""))
+                if (isCameraBusyError(e)) toastCameraBusy()
+                else toast(Strings.tf("Error: %s", e.message ?: ""))
             }
         }
     }
@@ -2138,7 +2104,7 @@ class MainActivity : Activity() {
         )
         var evLabel: String? = null
         var wbLabel: String? = null
-        var modeLabel: String? = null
+        var modeChanged = false
         var zoomPosition: Int? = null
 
         objects.forEach { event ->
@@ -2164,9 +2130,9 @@ class MainActivity : Activity() {
                 wbLabel = Strings.t("WB") + " " + Strings.tv(wb.removeSuffix(" WB"))
             }
             val mode = event.optString("currentShootMode")
-            if (mode.isNotBlank()) {
+            if (mode.isNotBlank() && mode != shootMode) {
                 shootMode = mode
-                modeLabel = mode
+                modeChanged = true
             }
             if (event.has("zoomPosition")) zoomPosition = event.optInt("zoomPosition")
         }
@@ -2176,12 +2142,12 @@ class MainActivity : Activity() {
             zoomText = "Zoom %d%%  ~%.0f mm".format(pct, mm)
             zoomTextUntil = SystemClock.elapsedRealtime() + 2500
         }
-        if (labels.isNotEmpty() || evLabel != null || wbLabel != null || modeLabel != null) {
+        if (labels.isNotEmpty() || evLabel != null || wbLabel != null || modeChanged) {
             runOnUiThread {
                 labels.forEach { (setting, label) -> chips[setting]?.text = label }
                 evLabel?.let { chipEv.text = it }
                 wbLabel?.let { chipWb.text = it }
-                modeLabel?.let { syncShootModeUi() }
+                if (modeChanged) syncShootModeUi()
             }
         }
     }
@@ -2236,7 +2202,7 @@ class MainActivity : Activity() {
                                 Intent(Intent.ACTION_SEND)
                                     .setType("text/plain")
                                     .putExtra(Intent.EXTRA_TEXT, report),
-                                "Share diagnostics",
+                                Strings.t("Share diagnostics"),
                             ))
                         }
                         .setNeutralButton(Strings.t("Copy")) { _, _ ->
@@ -2268,7 +2234,8 @@ class MainActivity : Activity() {
                     }
                     runOnUiThread { syncShootModeUi() }
                 } catch (e: Exception) {
-                    toast(Strings.tf("Video: %s", e.message ?: ""))
+                    if (isCameraBusyError(e)) toastCameraBusy()
+                    else toast(Strings.tf("Video: %s", e.message ?: ""))
                 }
             }
             return
@@ -2282,7 +2249,8 @@ class MainActivity : Activity() {
                 toast("Photo taken")
             } catch (e: Exception) {
                 synchronized(captureEventLock) { appCapturePendingAt = 0L }
-                toast(Strings.tf("Shutter: %s", e.message ?: ""))
+                if (isCameraBusyError(e)) toastCameraBusy()
+                else toast(Strings.tf("Shutter: %s", e.message ?: ""))
             } finally {
                 capturing = false
             }
@@ -2413,13 +2381,13 @@ class MainActivity : Activity() {
     /** Conecta a la red local de la camara usando la API adecuada del sistema. */
     private fun connectDirect(ssid: String, pass: String) {
         if (ssid.isEmpty()) {
-            toast("Missing SSID")
+            toast(Strings.t("Missing SSID"))
             showConnectDialog()
             return
         }
         if (pass.length !in 8..63) {
             // WPA2 exige 8-63 caracteres; la red de la camara siempre tiene clave
-            toast("The password is shown on the camera screen (8+ characters)")
+            toast(Strings.t("The password is shown on the camera screen (8+ characters)"))
             showConnectDialog()
             return
         }
@@ -2457,17 +2425,17 @@ class MainActivity : Activity() {
         if (requestCode == GeotagManager.PERMISSION_REQUEST) {
             if (grantResults.any { it == PackageManager.PERMISSION_GRANTED }) {
                 GeotagManager.start(applicationContext)
-                toast("Geotagging enabled for future photos")
+                toast(Strings.t("Geotagging enabled for future photos"))
             } else {
                 GeotagManager.setEnabled(this, false)
-                toast("Location permission is required for geotagging")
+                toast(Strings.t("Location permission is required for geotagging"))
             }
             updateGeotagChip()
             return
         }
         if (requestCode == CAMERA_PERMISSION_REQUEST) {
             if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
-                toast("HDMI capture enabled")
+                toast(Strings.t("HDMI capture enabled"))
                 restartMonitor()
             } else {
                 videoSource = VideoSource.WIFI
@@ -2476,7 +2444,7 @@ class MainActivity : Activity() {
                     syncVideoSourceChip()
                     highlightValue(btnVideoSource, false)
                 }
-                toast("Camera permission is required for the HDMI capture device")
+                toast(Strings.t("Camera permission is required for the HDMI capture device"))
                 restartMonitor()
             }
             return
@@ -2487,7 +2455,7 @@ class MainActivity : Activity() {
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED && credentials != null) {
             connectDirect(credentials.first, credentials.second)
         } else {
-            toast("WiFi permission is required to connect to the camera")
+            toast(Strings.t("WiFi permission is required to connect to the camera"))
         }
     }
 
@@ -2502,7 +2470,7 @@ class MainActivity : Activity() {
     private fun connectDirectModern(ssid: String, pass: String) {
         val wifi = applicationContext.getSystemService(WifiManager::class.java)
         if (!wifi.isWifiEnabled) {
-            toast("Enable WiFi and try again")
+            toast(Strings.t("Enable WiFi and try again"))
             return
         }
 
@@ -2529,7 +2497,7 @@ class MainActivity : Activity() {
                     val ok = SonyCamera.locate()
                     runOnUiThread {
                         btnConnect.text = if (ok) Strings.t("Unlink") else Strings.t("Linking")
-                        if (!ok) toast("Connected WiFi, but the camera did not respond")
+                        if (!ok) toast(Strings.t("Connected WiFi, but the camera did not respond"))
                     }
                 }
             }
@@ -2538,7 +2506,7 @@ class MainActivity : Activity() {
                 directNetwork = null
                 runOnUiThread {
                     btnConnect.text = Strings.t("Link")
-                    toast("Camera WiFi connection was cancelled or unavailable")
+                    toast(Strings.t("Camera WiFi connection was cancelled or unavailable"))
                 }
             }
 
@@ -2570,7 +2538,7 @@ class MainActivity : Activity() {
             }
             netId = wifi.addNetwork(conf)
             if (netId < 0) {
-                toast("Could not register the network (forget the camera WiFi in Settings > WiFi and retry)")
+                toast(Strings.t("Could not register the network (forget the camera WiFi in Settings > WiFi and retry)"))
                 return
             }
             prefs.edit().putInt("netId_$quotedSsid", netId).apply()
@@ -2582,7 +2550,7 @@ class MainActivity : Activity() {
         if (!wifi.enableNetwork(netId, true)) {
             // el netId guardado puede haber caducado: reintentar limpio
             prefs.edit().remove("netId_$quotedSsid").apply()
-            toast("Retrying network registration...")
+            toast(Strings.t("Retrying network registration..."))
             connectDirect(ssid, pass)
             return
         }
@@ -2599,7 +2567,7 @@ class MainActivity : Activity() {
             directNetwork = null
             connectivity.bindProcessToNetwork(null)
             btnConnect.text = Strings.t("Link")
-            toast("Camera disconnected")
+            toast(Strings.t("Camera disconnected"))
             return
         }
 
@@ -2614,7 +2582,7 @@ class MainActivity : Activity() {
         directNetwork = null
         connectivity.bindProcessToNetwork(null)
         btnConnect.text = Strings.t("Link")
-        toast("Camera disconnected")
+        toast(Strings.t("Camera disconnected"))
     }
 
     /** Actualiza el boton cuando la WiFi de la camara este realmente arriba. */
@@ -2680,7 +2648,8 @@ class MainActivity : Activity() {
                 touchFocusActive = true
             } catch (e: Exception) {
                 touchFocusActive = false
-                toast(Strings.tf("Focus: %s", e.message ?: ""))
+                if (isCameraBusyError(e)) toastCameraBusy()
+                else toast(Strings.tf("Focus: %s", e.message ?: ""))
             }
         }
         v.performClick()
@@ -2689,6 +2658,24 @@ class MainActivity : Activity() {
 
     private fun toast(message: String?) {
         runOnUiThread { Toast.makeText(this, Strings.t(message ?: "error"), Toast.LENGTH_SHORT).show() }
+    }
+
+    /** Sony marca camara ocupada con "Not Available Now" (a veces sin espacios). */
+    private fun isCameraBusyError(e: Exception): Boolean =
+        e.message?.replace(" ", "")?.contains("notavailablenow", ignoreCase = true) == true
+
+    private fun toastCameraBusy() {
+        toast(Strings.t("The camera is not available now. Wait a moment or check the camera's mode dial."))
+    }
+
+    /** La tira de valores flota bajo el top bar y taparia la rejilla del panel:
+     *  cerrar el panel al abrir cualquier tira, igual que hace HUD items. */
+    private fun collapsePanelForValueStrip() {
+        if (panelVisible) {
+            panelVisible = false
+            panelContainer.visibility = View.GONE
+            updateVideoInsets()
+        }
     }
 
     // -- bucle principal (hilo propio, nunca bloquea la UI) ---------------------------
@@ -2710,7 +2697,7 @@ class MainActivity : Activity() {
                 bindToWifi()
                 drawMessage(Strings.t("Connecting to the camera..."), true)
                 if (!SonyCamera.locate()) {
-                    throw CameraException("Camera not found on this WiFi")
+                    throw CameraException(Strings.t("Camera not found on this WiFi"))
                 }
                 val url = SonyCamera.startLiveview(SonyCamera.cameraEndpoint)
                 if (!isSessionActive(generation)) return
@@ -2892,12 +2879,14 @@ class MainActivity : Activity() {
                         // Reset del contador para no forzar reconexion tras
                         // una exposicion larga.
                         lastFrameAt = now
-                        drawFrame(bitmap, "CAPTURING...", fps, -1, stream.framesDropped, exposure, peakingOverlay)
+                        drawFrame(bitmap, Strings.t("CAPTURING..."), fps, -1, stream.framesDropped, exposure, peakingOverlay)
                         continue
                     }
-                    if (stalled > 20_000) throw IllegalStateException("no frames for 20s")
+                    if (stalled > 20_000) {
+                        throw IllegalStateException(Strings.t("no frames for 20s"))
+                    }
                     if (stalled > 1200) {
-                        drawFrame(bitmap, "NO SIGNAL ${stalled / 1000}s (${stream.status})", fps, -1, stream.framesDropped, exposure, peakingOverlay)
+                        drawFrame(bitmap, Strings.tf("NO SIGNAL %d s (%s)", stalled / 1000, stream.status), fps, -1, stream.framesDropped, exposure, peakingOverlay)
                     }
                     continue
                 }
