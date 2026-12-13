@@ -1,6 +1,6 @@
 # Android 相机风格界面分支
 
-[English](android-camera-style-ui_en.md) · [Español](android-camera-style-ui_es.md)
+[English](android-camera-style-ui.md) · [Español](android-camera-style-ui_es.md)
 
 本分支只改动 Android `SonyLiveMonitor` 应用的界面呈现。它基于干净的上游 `main` 提交（`7444e93`），可作为独立 PR 提交。相机 API 调用、拍摄、连接和实时预览逻辑均未改动。
 

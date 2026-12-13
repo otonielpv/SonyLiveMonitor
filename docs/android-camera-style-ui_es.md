@@ -1,6 +1,6 @@
 # Rama de interfaz de cámara para Android
 
-[English](android-camera-style-ui_en.md) · [中文](android-camera-style-ui_zh.md)
+[English](android-camera-style-ui.md) · [中文](android-camera-style-ui_zh.md)
 
 Esta rama solo modifica la presentación de la app Android `SonyLiveMonitor`. Está basada en el commit limpio de `main` (`7444e93`) para poder proponerse como pull request independiente. Las llamadas a la API de la cámara, la captura, la conexión y el renderizado del liveview no cambian.
 
