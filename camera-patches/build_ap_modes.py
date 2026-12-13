@@ -22,6 +22,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+import _slog_patch
+
 HERE = Path(__file__).resolve().parent
 BASE_APK = HERE / "SonyLiveMonitor-a6000-avcontent.apk"
 OUT_APK = HERE / "SonyLiveMonitor-a6000-avcontent-apmodes.apk"
@@ -145,7 +147,15 @@ def insert_helpers(text):
     iput-boolean v2, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isRetrying:Z
 
     .line 5
+    const-string v2, "STA: calling handleGroupCreateSuccess"
+
+    invoke-static {v2}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
     invoke-direct {p0, v1}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->handleGroupCreateSuccess(Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pConfiguration;)V
+
+    const-string v2, "STA: handleGroupCreateSuccess returned"
+
+    invoke-static {v2}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
 
     return-void
 .end method
@@ -173,6 +183,10 @@ def patch_on_resume(text):
 
     invoke-static {v1, v2}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
 
+    const-string v1, "STA: onResume wifi branch - preserving connection"
+
+    invoke-static {v1}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
     goto :goto_sta_keep
 
     :cond_p2p_wifi_check
@@ -185,7 +199,15 @@ def patch_on_resume(text):
 """
     replacement = """    .line 174
     :goto_sta_keep
+    const-string v1, "SR: calling startStaServices"
+
+    invoke-static {v1}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
     invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->startStaServices()V
+
+    const-string v1, "SR: startStaServices returned"
+
+    invoke-static {v1}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
 
     :goto_1
     invoke-static {}, Lcom/sony/imaging/app/srctrl/util/StateController;->getInstance()Lcom/sony/imaging/app/srctrl/util/StateController;
@@ -335,7 +357,15 @@ def patch_dd_fallback(text):
     return replace_in_method(text, sig, anchor, replacement)
 
 
-def write_network_mode_dialog_classes(work):
+def patch_dialog_relog(text):
+    """Variant: dialog click logs selected mode then just logs; no onResume re-entry.
+    Application re-enters onResume naturally when dialog dismisses? No - the
+    framework does not; so this variant only makes sense combined with a
+    delayed-post re-entry. Provided for isolating re-entry as crash cause."""
+    return text
+
+
+def write_network_mode_dialog_classes(work, reentry="direct"):
     d = work / "smali/com/sony/imaging/app/srctrl"
     d.mkdir(parents=True, exist_ok=True)
 
@@ -353,6 +383,10 @@ def write_network_mode_dialog_classes(work):
 .method public static show(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
     .locals 6
 
+    const-string v0, "SR: NetworkModeDialog.show enter"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
     invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->getActivity()Landroid/app/Activity;
 
     move-result-object v0
@@ -361,9 +395,17 @@ def write_network_mode_dialog_classes(work):
 
     invoke-direct {v1, v0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
 
-    const-string v2, "Network mode"
+    const-string v2, "Network mode (log tail below)"
 
     invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    invoke-static {}, Lcom/sony/imaging/app/srctrl/SLog;->tail()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v1, v0}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 
     move-result-object v1
 
@@ -401,6 +443,49 @@ def write_network_mode_dialog_classes(work):
 
     return-void
 .end method
+
+.method public static showLog(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 4
+
+    const-string v0, "SR: NetworkModeDialog.showLog enter"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_0
+
+    new-instance v1, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v1, v0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v2, "SRCTRL LOG TAIL"
+
+    invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    invoke-static {}, Lcom/sony/imaging/app/srctrl/SLog;->tail()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    const/4 v3, 0x1
+
+    invoke-virtual {v1, v3}, Landroid/app/AlertDialog$Builder;->setCancelable(Z)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    :cond_0
+    return-void
+.end method
 '''
     (d / "NetworkModeDialog.smali").write_text(dialog, encoding="utf8")
 
@@ -427,6 +512,30 @@ def write_network_mode_dialog_classes(work):
 .method public onClick(Landroid/content/DialogInterface;I)V
     .locals 2
 
+    const-string v0, "SR: dialog clicked"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "SR: selected item index "
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
     const/4 v0, 0x1
 
     add-int v0, p2, v0
@@ -442,14 +551,111 @@ def write_network_mode_dialog_classes(work):
     return-void
 .end method
 '''
+    if reentry == "post":
+        tail = """    new-instance v0, Landroid/os/Handler;
+
+    invoke-direct {v0}, Landroid/os/Handler;-><init>()V
+
+    new-instance v1, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;
+
+    iget-object v2, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-direct {v1, v0, v2}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;-><init>(Landroid/os/Handler;Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    const-wide/16 v2, 0x1f4
+
+    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+.end method
+"""
+    else:
+        tail = """    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-virtual {v0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->onResume()V
+
+    return-void
+.end method
+"""
+    listener = listener.replace('''    invoke-virtual {v0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->onResume()V
+
+    return-void
+.end method
+''', tail)
+
+    if reentry == "post":
+        listener2 = r'''.class final Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+# instance fields
+.field private final val$handler:Landroid/os/Handler;
+
+.field private final val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+
+# direct methods
+.method constructor <init>(Landroid/os/Handler;Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;->val$handler:Landroid/os/Handler;
+
+    iput-object p2, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
+    .locals 2
+
+    const-string v0, "SR: postDelayed re-entry firing"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-virtual {v0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->onResume()V
+
+    return-void
+.end method
+'''
+        (d / "NetworkModeDialog$2.smali").write_text(listener2, encoding="utf8")
+
     (d / "NetworkModeDialog$1.smali").write_text(listener, encoding="utf8")
 
 
-def patch_state_field(text):
+def patch_state_field(text, preset=0):
     anchor = ".field private bReceiver:Lcom/sony/imaging/app/srctrl/util/SafeBroadcastReceiver;"
     assert anchor in text, "state field anchor missing"
     field = ".field private networkMode:I\n\n"
     return text.replace(anchor, field + anchor, 1)
+
+
+def patch_state_init_preset(text, preset):
+    """Set networkMode in <init> so the dialog never shows (--preset builds)."""
+    if not preset:
+        return text
+    sig = ".method public constructor <init>()V"
+    anchor = """    const/4 v0, 0x4
+
+    iput v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->curWifiMgrState:I
+"""
+    ins = """    const/4 v0, 0x%x
+
+    iput v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->networkMode:I
+
+    const-string v0, "SR: preset networkMode=%d (no dialog)"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+""" % (preset, preset)
+    return replace_in_method(text, sig, anchor, ins + anchor)
 
 
 def patch_state_methods(text):
@@ -467,7 +673,7 @@ def patch_state_methods(text):
     return text.replace(anchor, setter + anchor, 1)
 
 
-def patch_on_resume_dialog(text):
+def patch_on_resume_dialog(text, preset=0):
     sig = ".method public onResume()V"
     anchor = """.method public onResume()V
     .locals 6
@@ -475,35 +681,60 @@ def patch_on_resume_dialog(text):
     .prologue
     const/4 v5, 0x1
 """
-    replacement = """.method public onResume()V
-    .locals 6
+    head = """.method public onResume()V
+    .locals 7
 
     .prologue
-    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->maybeShowNetworkModeDialog()Z
+    invoke-static {}, Lcom/sony/imaging/app/srctrl/SLog$Heartbeat;->start()V
 
-    move-result v0
+    invoke-static {}, Lcom/sony/imaging/app/srctrl/SLog$Http;->start()V
 
-    if-eqz v0, :cond_network_mode_chosen
+    const-string v6, "SR: onResume enter"
+
+    invoke-static {v6}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+"""
+    if preset:
+        tail_block = """    invoke-static {p0}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog;->showLog(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    const/4 v5, 0x1
+"""
+    else:
+        tail_block = """    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->maybeShowNetworkModeDialog()Z
+
+    move-result v6
+
+    if-eqz v6, :cond_network_mode_chosen
+
+    const-string v6, "SR: dialog shown, onResume deferred"
+
+    invoke-static {v6}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
 
     return-void
 
     :cond_network_mode_chosen
     const/4 v5, 0x1
 """
+    replacement = head + tail_block
     return replace_in_method(text, sig, anchor, replacement)
 
 
 
-def patch_tree(work):
-    write_network_mode_dialog_classes(work)
+def patch_tree(work, reentry="direct", preset=0):
+    _slog_patch.write_slog_classes(work)
+    _slog_patch.patch_uncaught_handler(work)
+    write_network_mode_dialog_classes(work, reentry=reentry)
     p = work / ROOT_STATE
     s = p.read_text(encoding="utf-8")
     original = s
     s = patch_state_field(s)
     s = patch_state_methods(s)
     s = insert_helpers(s)
-    s = patch_on_resume_dialog(s)
+    s = patch_on_resume_dialog(s, preset=preset)
+    s = _slog_patch.patch_slog_entries(s)
     s = patch_on_resume(s)
+    if preset:
+        s = patch_state_init_preset(s, preset)
     s = patch_wifi_state(s)
     s = patch_direct_state(s)
     s = patch_group_failure(s)
@@ -525,7 +756,8 @@ def verify(apk):
         package_utf16 = "mod.sony.imaging.app.srctrl".encode("utf-16le")
         assert package_utf16 in manifest, "package name missing from binary manifest"
         for token in (b"NetworkModeDialog", b"maybeShowNetworkModeDialog",
-                      b"networkMode", b"STA_KEEP",
+                      b"networkMode", b"STA_KEEP", b"SLog",
+                      b"srctrl_debug.log", b"heartbeat alive #",
                       b"/sony/avContent", b"startGroupOwner", b"setDirectEnabled",
                       b"enqueueStartServer", b"encodeAtPlay"):
             assert token in dex, f"missing DEX token: {token!r}"
@@ -541,7 +773,19 @@ def main():
     ap.add_argument("--zipalign", default=os.environ.get("ZIPALIGN_EXE") or shutil.which("zipalign"))
     ap.add_argument("--keystore", default=str(HERE / "apmodes.keystore"))
     ap.add_argument("--keep-unsigned", action="store_true")
+    ap.add_argument("--reentry", choices=["direct", "post"], default="direct",
+                    help="dialog click re-entry: direct call or 500ms postDelayed")
+    ap.add_argument("--preset", type=int, choices=[0, 1, 2], default=0,
+                    help="0=show dialog, 1=force STA (no dialog), 2=force P2P (no dialog)")
+    ap.add_argument("--out", default=None, help="override output apk path")
     args = ap.parse_args()
+
+    global OUT_APK, UNSIGNED_APK, SIGNED_TMP
+    if args.out:
+        out = Path(args.out)
+        OUT_APK = out
+        UNSIGNED_APK = out.with_name(out.stem + "-unsigned.apk")
+        SIGNED_TMP = out.with_name(out.stem + "-v1.apk")
 
     assert BASE_APK.exists(), BASE_APK
     apktool = Path(args.apktool)
@@ -565,7 +809,7 @@ def main():
     try:
         base = [args.java, "-jar", str(apktool)] if args.java else [str(apktool)]
         run(*(base + ["d", "-r", "-f", "-o", str(work / "src"), str(BASE_APK)]))
-        patch_tree(work / "src")
+        patch_tree(work / "src", reentry=args.reentry, preset=args.preset)
         run(*(base + ["b", "-f", "-o", str(UNSIGNED_APK), str(work / "src")]))
         run(args.javac, "-d", str(signclasses), str(SIGNER_JAVA))
         run(args.java, "-cp", str(signclasses), "SignV1", str(UNSIGNED_APK), str(SIGNED_TMP),
