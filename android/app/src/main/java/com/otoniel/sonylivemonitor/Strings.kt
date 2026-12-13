@@ -43,6 +43,8 @@ object Strings {
         "Drive" to "Ráfaga",
         "Flash" to "Flash",
         "Timer" to "Tempor.",
+        "WB" to "WB",
+        "T:%ds" to "Autodisparo %d s",
         // Notices and toasts
         "%s: camera not connected. Tap Link first." to "%s: sin conexión. Pulsa Enlace.",
         "Drive: available only in Photo mode" to "Ráfaga: solo en modo Foto",
@@ -173,6 +175,8 @@ object Strings {
         "Drive" to "连拍",
         "Flash" to "闪光",
         "Timer" to "定时",
+        "WB" to "白平衡",
+        "T:%ds" to "定时 %d 秒",
         "%s: camera not connected. Tap Link first." to "%s：相机未连接，先点连接。",
         "Drive: available only in Photo mode" to "连拍仅限拍照模式",
         "Zoom: requires a power zoom lens" to "变焦需要电动变焦镜头",
@@ -272,6 +276,79 @@ object Strings {
         language.startsWith("zh") -> zh[en] ?: en
         language.startsWith("es") -> es[en] ?: en
         else -> en
+    }
+
+    // Camera-returned enum values (flash / focus / drive / WB / shoot mode).
+    // Unknown values fall back unchanged so numeric ones (ISO, f-number,
+    // shutter) pass through untouched.
+    private val enumZh = mapOf(
+        "on" to "开",
+        "off" to "关",
+        "slowSync" to "慢速同步",
+        "rearSync" to "后帘同步",
+        "AF-S" to "单次AF",
+        "AF-C" to "连续AF",
+        "AF-A" to "自动AF",
+        "DMF" to "DMF",
+        "MF" to "手动对焦",
+        "Single Shooting" to "单张拍摄",
+        "Continuous Shooting" to "连拍",
+        "Speed Priority Continuous Shooting" to "速度优先连拍",
+        "Self-timer" to "自拍定时",
+        "Self-timer 10 Sec" to "10秒自拍",
+        "Self-timer 5 Sec" to "5秒自拍",
+        "Self-timer 2 Sec" to "2秒自拍",
+        "Continuous Bracketing" to "连拍阶段曝光",
+        "Single Bracketing" to "单拍阶段曝光",
+        "White Balance Bracketing" to "白平衡阶段曝光",
+        "Auto WB" to "自动白平衡",
+        "Daylight" to "日光",
+        "Shade" to "阴影",
+        "Cloudy" to "阴天",
+        "Incandescent" to "白炽灯",
+        "Fluorescent: Warm White" to "荧光灯（暖白）",
+        "Fluorescent: Cool White" to "荧光灯（冷白）",
+        "Fluorescent: Day White" to "荧光灯（日光白）",
+        "Fluorescent: Daylight" to "荧光灯（日光）",
+        "Flash" to "闪光灯",
+        "Color Temperature/Filter" to "色温/滤光片",
+        "Custom" to "自定义",
+        "Custom 1" to "自定义1",
+        "Custom 2" to "自定义2",
+        "Underwater" to "水下",
+        "still" to "拍照",
+        "movie" to "录像",
+    )
+
+    private val enumEs = mapOf(
+        "on" to "Encendido",
+        "off" to "Apagado",
+        "slowSync" to "Sync. lenta",
+        "rearSync" to "2.ª cortina",
+        "MF" to "MF manual",
+        "Single Shooting" to "Disparo simple",
+        "Continuous Shooting" to "Disparo continuo",
+        "Speed Priority Continuous Shooting" to "Continuo prioritario",
+        "Self-timer" to "Autodisparador",
+        "Self-timer 10 Sec" to "Autodisparo 10 s",
+        "Self-timer 5 Sec" to "Autodisparo 5 s",
+        "Self-timer 2 Sec" to "Autodisparo 2 s",
+        "Auto WB" to "Auto WB",
+        "Daylight" to "Luz día",
+        "Shade" to "Sombra",
+        "Cloudy" to "Nublado",
+        "Incandescent" to "Incandescente",
+        "Flash" to "Flash",
+        "Custom" to "Personalizado",
+        "still" to "Foto",
+        "movie" to "Vídeo",
+    )
+
+    /** Translates a camera-returned enum [value]; unknown values pass through. */
+    fun tv(value: String): String = when {
+        language.startsWith("zh") -> enumZh[value] ?: value
+        language.startsWith("es") -> enumEs[value] ?: value
+        else -> value
     }
 
     /** Translates then formats [en] with [args]. */

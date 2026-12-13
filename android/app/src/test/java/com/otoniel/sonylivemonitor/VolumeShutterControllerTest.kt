@@ -6,9 +6,9 @@ import org.junit.Test
 
 class VolumeShutterControllerTest {
     @Test
-    fun `volume shutter is disabled by default`() {
-        assertFalse(VolumeShutterSettings.DEFAULT_ENABLED)
-        assertFalse(VolumeShutterSettings.enabledOrDefault(null))
+    fun `volume shutter is enabled by default`() {
+        assertTrue(VolumeShutterSettings.DEFAULT_ENABLED)
+        assertTrue(VolumeShutterSettings.enabledOrDefault(null))
     }
 
     @Test

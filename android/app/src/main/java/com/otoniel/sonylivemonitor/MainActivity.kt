@@ -100,10 +100,10 @@ class MainActivity : Activity() {
         Setting("ISO", "getAvailableIsoSpeedRate", "setIsoSpeedRate") { "ISO $it" },
         Setting("Shutter", "getAvailableShutterSpeed", "setShutterSpeed") { it },
         Setting("Aperture", "getAvailableFNumber", "setFNumber") { "f/$it" },
-        Setting("Focus", "getAvailableFocusMode", "setFocusMode") { it },
-        Setting("Drive", "getAvailableContShootingMode", "setContShootingMode") { "Drive $it" },
-        Setting("Flash", "getAvailableFlashMode", "setFlashMode") { "Flash $it" },
-        Setting("Timer", "getAvailableSelfTimer", "setSelfTimer", numeric = true) { "T:${it}s" },
+        Setting("Focus", "getAvailableFocusMode", "setFocusMode") { Strings.tv(it) },
+        Setting("Drive", "getAvailableContShootingMode", "setContShootingMode") { "${Strings.t("Drive")} ${Strings.tv(it)}" },
+        Setting("Flash", "getAvailableFlashMode", "setFlashMode") { "${Strings.t("Flash")} ${Strings.tv(it)}" },
+        Setting("Timer", "getAvailableSelfTimer", "setSelfTimer", numeric = true) { Strings.tf("T:%ds", it) },
     )
 
     private lateinit var surface: SurfaceView
@@ -208,7 +208,6 @@ class MainActivity : Activity() {
     private lateinit var btnVideoSource: Button
     private lateinit var btnGallery: Button
     private lateinit var btnGeotag: Button
-    private lateinit var btnVolumeShutter: Button
     private val zoomChips = mutableListOf<Button>()
     private lateinit var btnGrid: Button
     private lateinit var btnMeter: Button
@@ -232,6 +231,13 @@ class MainActivity : Activity() {
     @Volatile private var movieRecording = false
     @Volatile private var evStepIndex = 1
 
+    // Valores de exposicion actuales para la linea HUD sobre el zoom W/T.
+    // Se escriben desde el hilo UI y se leen desde el hilo de render.
+    @Volatile private var hudIso: String? = null
+    @Volatile private var hudShutter: String? = null
+    @Volatile private var hudF: String? = null
+    @Volatile private var hudEv: String? = null
+
     // Salud del WiFi de la camara: ayuda a saber si unos fps bajos vienen de la
     // senal (RSSI/velocidad de enlace) o de la propia camara. Se muestrea en el
     // bucle del monitor y se pinta como segunda linea del HUD.
@@ -251,12 +257,21 @@ class MainActivity : Activity() {
 
     private val hudPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.rgb(0, 255, 128); textSize = 34f
-    }
-    private val hudShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.BLACK; textSize = 34f; strokeWidth = 6f; style = Paint.Style.STROKE
+        setShadowLayer(3f, 0f, 2f, 0xCC000000.toInt())
     }
     // Segunda linea del HUD (WiFi): mismo tamano, color segun la calidad de senal
-    private val wifiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 30f }
+    private val wifiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 30f
+        setShadowLayer(3f, 0f, 2f, 0xCC000000.toInt())
+    }
+    // Linea de exposicion (ISO/obturador/EV/F) sobre el zoom W/T: blanca, negrita,
+    // semitransparente.
+    private val expoPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(190, 255, 255, 255)
+        textSize = 30f
+        typeface = Typeface.DEFAULT_BOLD
+        setShadowLayer(3f, 0f, 2f, 0x99000000)
+    }
     private val alertPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.rgb(255, 64, 64); textSize = 44f
     }
@@ -385,10 +400,8 @@ class MainActivity : Activity() {
         videoSource = VideoSource.entries.getOrElse(
             getPreferences(MODE_PRIVATE).getInt("video_source", VideoSource.WIFI.ordinal)
         ) { VideoSource.WIFI }
-        volumeShutterEnabled = getPreferences(MODE_PRIVATE).getBoolean(
-            VolumeShutterSettings.PREF_KEY,
-            VolumeShutterSettings.DEFAULT_ENABLED,
-        )
+        // El disparador por volumen es siempre-on: ignorar cualquier valor viejo.
+        volumeShutterEnabled = true
 
         val root = FrameLayout(this)
         // Superficie diminuta y oculta tras el monitor. SurfaceFlinger consume
@@ -687,12 +700,7 @@ class MainActivity : Activity() {
                 topBar.setPadding(left, top, right, 0)
             }
             updatePanelTopMargin()
-            val density = resources.displayMetrics.density
-            val valueLp = valueStrip.layoutParams as? FrameLayout.LayoutParams
-            if (valueLp != null) {
-                valueLp.topMargin = top + (58 * density).toInt()
-                valueStrip.layoutParams = valueLp
-            }
+            updateValueStripTopMargin()
             updateVideoInsets()
             positionZoomBar()
             insets
@@ -750,7 +758,10 @@ class MainActivity : Activity() {
             topMargin = dp(4)
             bottomMargin = dp(4)
         })
-        bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updatePanelTopMargin() }
+        bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            updatePanelTopMargin()
+            updateValueStripTopMargin()
+        }
         return bar
     }
 
@@ -1039,11 +1050,16 @@ class MainActivity : Activity() {
      * para no solaparse y cada grupo puede crecer sin saturar la pantalla.
      */
     private fun buildBottomBar(): View {
-        valueRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        valueRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
         valueStrip = HorizontalScrollView(this).apply {
             addView(valueRow)
             visibility = View.GONE
             setBackgroundColor(Color.argb(150, 0, 0, 0))
+            isHorizontalScrollBarEnabled = false
+            isFillViewport = true
         }
 
         fun chip(group: MutableList<Button>, text: String, onClick: () -> Unit) = Button(this).apply {
@@ -1157,14 +1173,6 @@ class MainActivity : Activity() {
             toast(if (enable) "Geotagging enabled for future photos" else "Geotagging disabled")
         }.apply { setFaTrailingIcon(FontAwesomeIcons.LOCATION, Strings.t("GPS")) }
         highlightValue(btnGeotag, GeotagManager.isEnabled(this))
-        btnVolumeShutter = chip(appChips, "Vol key") {
-            volumeShutterEnabled = !volumeShutterEnabled
-            getPreferences(MODE_PRIVATE).edit()
-                .putBoolean(VolumeShutterSettings.PREF_KEY, volumeShutterEnabled).apply()
-            highlightValue(btnVolumeShutter, volumeShutterEnabled)
-            if (!volumeShutterEnabled) volumeShutterPresses.clear()
-        }.apply { setFaTrailingIcon(FontAwesomeIcons.VOLUME, text.toString()) }
-        highlightValue(btnVolumeShutter, volumeShutterEnabled)
         chip(appChips, "Diag") { showDiagnostics() }.apply {
             setFaTrailingIcon(FontAwesomeIcons.SLIDERS, Strings.t("Diag"))
         }
@@ -1415,6 +1423,18 @@ class MainActivity : Activity() {
         }
     }
 
+    /** El strip de valores cuelga pegado al borde inferior del top bar (+4dp). */
+    private fun updateValueStripTopMargin() {
+        if (!::valueStrip.isInitialized || !::topBar.isInitialized) return
+        val lp = valueStrip.layoutParams as? FrameLayout.LayoutParams ?: return
+        val density = resources.displayMetrics.density
+        val margin = topBar.height + (4 * density).toInt()
+        if (lp.topMargin != margin) {
+            lp.topMargin = margin
+            valueStrip.layoutParams = lp
+        }
+    }
+
     /** El panel de ajustes se ancla arriba; el dock queda libre abajo. */
     private fun applyPanelLayout() {
         tabButtons.forEachIndexed { i, b -> highlightValue(b, i == panelTab) }
@@ -1449,18 +1469,13 @@ class MainActivity : Activity() {
         updateVideoInsets()
     }
 
-    /** Solo el dock resta espacio al liveview; el panel flota arriba. */
+    /** Solo el dock resta espacio al liveview; el panel flota arriba sin empujarlo. */
     private fun updateVideoInsets() {
         val density = resources.displayMetrics.density
         val dockInset = if (dockHeight > 0) dockHeight else (148 * density).toInt()
         val topBarInset = (48 * density).toInt()
-        val panelInset = if (panelVisible && panelContainer.height > 0) {
-            panelContainer.height + (8 * density).toInt()
-        } else {
-            0
-        }
         hudTopInset = safeInsetTop + topBarInset
-        videoTopInset = hudTopInset + panelInset
+        videoTopInset = hudTopInset
         videoBottomInset = dockInset
         videoRightInset = safeInsetRight
     }
@@ -1472,7 +1487,7 @@ class MainActivity : Activity() {
         )
     }
 
-    private fun effectiveRotation(): Int = (rotation + deviceRotation) % 360
+    private fun effectiveRotation(): Int = (rotation - deviceRotation + 360) % 360
 
     private fun applyDeviceRotation() {
         val degrees = ((360 - deviceRotation) % 360).toFloat()
@@ -1506,7 +1521,7 @@ class MainActivity : Activity() {
                 if (values.isEmpty()) throw CameraException("not available in this mode")
                 runOnUiThread { if (openSetting === setting) fillValueStrip(setting, values, current) }
             } catch (e: Exception) {
-                toast("${setting.title}: ${e.message}")
+                toast("${Strings.t(setting.title)}: ${e.message}")
                 runOnUiThread { closeValueStrip() }
             }
         }
@@ -1569,6 +1584,7 @@ class MainActivity : Activity() {
             val payload: Any = if (setting.numeric) value.toInt() else value
             applySetting(setting.setMethod, payload) {
                 chips[setting]?.text = setting.chipLabel(value)
+                applyHudExposureValue(setting.title, value)
                 markSelected(view)
             }
         }
@@ -1586,7 +1602,7 @@ class MainActivity : Activity() {
         var currentView: View? = null
         values.forEach { value ->
             val b = Button(this).apply {
-                text = value
+                text = Strings.tv(value)
                 textSize = 13f
                 isAllCaps = false
                 maxLines = 1
@@ -1703,6 +1719,7 @@ class MainActivity : Activity() {
                     showValueStrip("EV", labels, String.format("%+.1f", current * stepEv)) { label, view ->
                         applySetting("setExposureCompensation", steps[labels.indexOf(label)]) {
                             chipEv.text = "$label EV"
+                            hudEv = label
                             markSelected(view)
                         }
                     }
@@ -1739,7 +1756,7 @@ class MainActivity : Activity() {
                                     JSONArray().put(mode).put(temp).put(if (temp) 5500 else 0),
                                 )
                                 runOnUiThread {
-                                    chipWb.text = "WB ${mode.removeSuffix(" WB")}"
+                                    chipWb.text = "${Strings.t("WB")} ${Strings.tv(mode.removeSuffix(" WB"))}"
                                     markSelected(view)
                                 }
                             } catch (e: Exception) {
@@ -1834,9 +1851,17 @@ class MainActivity : Activity() {
         throw CameraException("$method failed")
     }
 
+    /** Espeja ISO/obturador/F para la linea HUD de exposicion (raw, sin formato). */
+    private fun applyHudExposureValue(title: String, raw: String) {
+        when (title) {
+            "ISO" -> hudIso = raw
+            "Shutter" -> hudShutter = raw
+            "Aperture" -> hudF = raw
+        }
+    }
+
     /** Actualiza las etiquetas de los chips con los valores actuales de la camara. */
-    private fun refreshChips() {
-        apiExecutor.execute {
+    private fun refreshChips() {        apiExecutor.execute {
             val currentByTitle = mutableMapOf<String, String>()
             settings.forEach { setting ->
                 runCatching {
@@ -1866,7 +1891,10 @@ class MainActivity : Activity() {
             }
             runOnUiThread {
                 settings.forEach { s ->
-                    currentByTitle[s.title]?.let { chips[s]?.text = s.chipLabel(it) }
+                    currentByTitle[s.title]?.let {
+                        chips[s]?.text = s.chipLabel(it)
+                        applyHudExposureValue(s.title, it)
+                    }
                 }
             }
             runCatching {
@@ -1874,12 +1902,13 @@ class MainActivity : Activity() {
                 evStepIndex = r.getInt(3)
                 val stepEv = if (evStepIndex == 2) 0.5 else 1.0 / 3.0
                 val label = String.format("%+.1f EV", r.getInt(0) * stepEv)
+                hudEv = String.format("%+.1f", r.getInt(0) * stepEv)
                 runOnUiThread { chipEv.text = label }
             }
             runCatching {
                 val mode = SonyCamera.call(SonyCamera.cameraEndpoint, "getAvailableWhiteBalance")
                     .getJSONObject(0).getString("whiteBalanceMode")
-                runOnUiThread { chipWb.text = "WB ${mode.removeSuffix(" WB")}" }
+                runOnUiThread { chipWb.text = "${Strings.t("WB")} ${Strings.tv(mode.removeSuffix(" WB"))}" }
             }
             runCatching {
                 val mode = SonyCamera.call(SonyCamera.cameraEndpoint, "getAvailableShootMode").getString(0)
@@ -1952,6 +1981,7 @@ class MainActivity : Activity() {
                 if (event.has(key) && !event.isNull(key)) {
                     settings.firstOrNull { it.title == title }?.let { setting ->
                         labels[setting] = setting.chipLabel(event.get(key).toString())
+                        applyHudExposureValue(setting.title, event.get(key).toString())
                     }
                 }
             }
@@ -1961,10 +1991,11 @@ class MainActivity : Activity() {
                 }
                 val step = if (evStepIndex == 2) 0.5 else 1.0 / 3.0
                 evLabel = String.format("%+.1f EV", event.optInt("currentExposureCompensation") * step)
+                hudEv = String.format("%+.1f", event.optInt("currentExposureCompensation") * step)
             }
             val wb = event.optString("currentWhiteBalanceMode")
             if (wb.isNotBlank()) {
-                wbLabel = "WB " + wb.removeSuffix(" WB")
+                wbLabel = Strings.t("WB") + " " + Strings.tv(wb.removeSuffix(" WB"))
             }
             val mode = event.optString("currentShootMode")
             if (mode.isNotBlank()) {
@@ -2824,7 +2855,6 @@ class MainActivity : Activity() {
                 } else {
                     "%.1f fps | drops %d".format(fps, dropped)
                 }
-                canvas.drawText(hud, hudX, hudY, hudShadow)
                 canvas.drawText(hud, hudX, hudY, hudPaint)
                 // Segunda linea: salud del WiFi de la camara (si hay lectura)
                 if (wifiRssi != 0) {
@@ -2845,7 +2875,6 @@ class MainActivity : Activity() {
                         wifiRssi >= -70 -> Color.rgb(255, 200, 0)   // ambar
                         else -> Color.rgb(255, 80, 80)              // rojo
                     }
-                    canvas.drawText(wifiLine, hudX, hudY + 40f, hudShadow)
                     canvas.drawText(wifiLine, hudX, hudY + 40f, wifiPaint)
                     hudY += 40f  // el alert/zoom bajan para no solaparse
                 }
@@ -2860,10 +2889,30 @@ class MainActivity : Activity() {
             }
             zoomText?.let {
                 if (SystemClock.elapsedRealtime() < zoomTextUntil) {
-                    canvas.drawText(it, hudX, hudY + 100f, hudShadow)
                     canvas.drawText(it, hudX, hudY + 100f, hudPaint)
                 } else {
                     zoomText = null
+                }
+            }
+            // Linea de exposicion (ISO/obturador/EV/F) centrada sobre el zoom W/T.
+            if (hudOn) {
+                val expoLine = listOfNotNull(
+                    hudIso?.let { "ISO $it" },
+                    hudShutter,
+                    hudEv?.let { "EV $it" },
+                    hudF?.let { "F$it" },
+                ).joinToString("   ")
+                if (expoLine.isNotEmpty()) {
+                    val density = resources.displayMetrics.density
+                    val dockIns = if (dockHeight > 0) dockHeight else (148 * density).toInt()
+                    val zoomH = if (::zoomBar.isInitialized && zoomBar.height > 0) {
+                        zoomBar.height
+                    } else {
+                        (30 * density).toInt()
+                    }
+                    val y = canvas.height - dockIns - (8 * density).toInt() - zoomH - (6 * density).toInt()
+                    val w = expoPaint.measureText(expoLine)
+                    canvas.drawText(expoLine, canvas.width / 2f - w / 2f, y.toFloat(), expoPaint)
                 }
             }
         } finally {

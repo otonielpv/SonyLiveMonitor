@@ -3,12 +3,12 @@ package com.otoniel.sonylivemonitor
 /**
  * Configuracion del disparador por teclas de volumen.
  *
- * El valor por defecto es false: la funcion solo se activa cuando el usuario la
- * enciende desde la pestana App del panel de la pantalla principal.
+ * El disparador por volumen esta siempre activo: los botones W/T son tactiles,
+ * las teclas de volumen no tienen otro uso en la app, asi que no hay interruptor.
  */
 object VolumeShutterSettings {
     const val PREF_KEY = "volume_shutter"
-    const val DEFAULT_ENABLED = false
+    const val DEFAULT_ENABLED = true
 
     /** Resuelve el valor guardado; null representa "clave no configurada". */
     fun enabledOrDefault(saved: Boolean?): Boolean = saved ?: DEFAULT_ENABLED
