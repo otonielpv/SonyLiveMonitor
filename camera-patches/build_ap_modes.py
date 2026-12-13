@@ -67,6 +67,8 @@ def insert_helpers(text):
 
     invoke-static {p0}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog;->show(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
 
+    invoke-static {p0}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog;->showLog(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
     const/4 v0, 0x1
 
     return v0
@@ -395,17 +397,9 @@ def write_network_mode_dialog_classes(work, reentry="direct"):
 
     invoke-direct {v1, v0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
 
-    const-string v2, "Network mode (log tail below)"
+    const-string v2, "Network mode"
 
     invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
-
-    move-result-object v1
-
-    invoke-static {}, Lcom/sony/imaging/app/srctrl/SLog;->tail()Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-virtual {v1, v0}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 
     move-result-object v1
 
@@ -445,7 +439,7 @@ def write_network_mode_dialog_classes(work, reentry="direct"):
 .end method
 
 .method public static showLog(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
-    .locals 4
+    .locals 6
 
     const-string v0, "SR: NetworkModeDialog.showLog enter"
 
@@ -467,15 +461,43 @@ def write_network_mode_dialog_classes(work, reentry="direct"):
 
     move-result-object v1
 
-    invoke-static {}, Lcom/sony/imaging/app/srctrl/SLog;->tail()Ljava/lang/String;
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "OK - close log\n"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v2
 
-    invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+    invoke-static {}, Lcom/sony/imaging/app/srctrl/SLog;->tail()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    const-string v3, "\n"
+
+    invoke-virtual {v2, v3}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+
+    move-result-object v2
+
+    new-instance v3, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$3;
+
+    invoke-direct {v3}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$3;-><init>()V
+
+    invoke-virtual {v1, v2, v3}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 
     move-result-object v1
 
-    const/4 v3, 0x1
+    const/4 v3, 0x0
 
     invoke-virtual {v1, v3}, Landroid/app/AlertDialog$Builder;->setCancelable(Z)Landroid/app/AlertDialog$Builder;
 
@@ -486,8 +508,44 @@ def write_network_mode_dialog_classes(work, reentry="direct"):
     :cond_0
     return-void
 .end method
+
+.method public static showLogDismiss(Landroid/content/DialogInterface;)V
+    .locals 2
+
+    const-string v0, "SR: log tail dialog dismissed by user"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-interface {p0}, Landroid/content/DialogInterface;->dismiss()V
+
+    return-void
+.end method
 '''
     (d / "NetworkModeDialog.smali").write_text(dialog, encoding="utf8")
+
+    dismiss = r'''.class final Lcom/sony/imaging/app/srctrl/NetworkModeDialog$3;
+.super Ljava/lang/Object;
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 1
+
+    invoke-static {p1}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog;->showLogDismiss(Landroid/content/DialogInterface;)V
+
+    return-void
+.end method
+'''
+    (d / "NetworkModeDialog$3.smali").write_text(dismiss, encoding="utf8")
 
     listener = r'''.class final Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;
 .super Ljava/lang/Object;
