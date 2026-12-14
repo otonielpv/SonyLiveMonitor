@@ -1,5 +1,46 @@
 # Release notes
 
+## v0.14
+
+**New**
+
+- Router (STA) mode: with the patched Smart Remote, the camera can join a router
+  instead of creating its own Wi-Fi Direct network, so the Wi-Fi channel is chosen
+  on the router and the phone can stay on 5 GHz (#5, thanks @xRetia in #9).
+  - Android: choose STA or P2P when tapping **Link**; type the IP shown in the
+    camera's password field or leave it empty to search automatically (SSDP).
+    P2P stays the default and still reconnects with the saved password.
+  - iOS: type the camera IP in the **WiFi** sheet (no automatic search on iOS).
+  - The camera-side patch is built with the scripts in `camera-patches/`; the
+    device-tested build is in @xRetia's repository
+    (https://github.com/xRetia/SonyLiveMonitor). See `docs/ap-infrastructure-mode.md`.
+- Android: camera-style interface: ISO / shutter / aperture / flash in the top
+  bar, a bottom dock with Photo/Video, shutter and gallery, a W/T zoom bar and
+  Camera / View / App settings tabs. All the monitor tools (peaking, grids,
+  meter, HUD, touch AF, HDMI/UVC, geotagging) are kept (thanks @xRetia in #10).
+- Android: Bluetooth selfie remotes (volume keys) trigger the shutter while the
+  live view is open. It can be turned off with the **Vol shutter** chip in the
+  App tab.
+- Android: EXIF panel in the gallery photo viewer (only the first 256 KiB of the
+  photo is downloaded).
+- Android: interface in English, Spanish and Chinese.
+
+**Fixed**
+
+- Android live view: a corrupted frame header no longer crashes the app; the
+  stream reconnects instead.
+
+**Downloads**
+
+- `SonyLiveMonitor-Installer-v0.14-windows.exe` — desktop installer (Windows).
+- `SonyLiveMonitor-Installer-v0.14-macos.dmg` — desktop installer (macOS).
+- `SonyLiveMonitor-Installer-v0.14-linux` — desktop installer (Linux).
+- `SonyLiveMonitor-v0.14.apk` — Android phone app.
+- `SonyLiveMonitor-v0.14-unsigned.ipa` — iOS/iPadOS, sideload with AltStore.
+- `SonyLiveMonitor-a6000-avcontent-ONLY-FOR-CAMERA.apk` — unchanged patched
+  camera app (P2P only; do **not** install it on the phone).
+- `SmartRemote-a6000-original-v4.30.apk` — Sony's original camera app.
+
 ## v0.13
 
 **New**
