@@ -526,6 +526,10 @@ class CameraGalleryActivity : Activity() {
             actions.addView(Button(this).apply {
                 text = "Close"; setOnClickListener { dialog.dismiss() }
             })
+            jpeg?.let { _ -> actions.addView(Button(this).apply {
+                text = "EXIF"
+                setOnClickListener { showExifDialog(current) }
+            }) }
             jpeg?.let { original -> actions.addView(Button(this).apply {
                 text = "Save JPEG"
                 setOnClickListener { enqueueDownloads(listOf(DownloadJob(current, original))) }
@@ -576,6 +580,190 @@ class CameraGalleryActivity : Activity() {
         }
         dialog.setContentView(frame); dialog.show()
         render()
+    }
+
+    /**
+     * EXIF de disparo comun: modelo, fecha, exposicion (ISO/velocidad/f/EV),
+     * balance de blanco, medicion, programa, flash, foco, objetivo y GPS.
+     * Solo se baja la cabecera del JPEG (primera franja de 256 KiB): los tags
+     * EXIF viven en el segmento APP1 al principio del archivo, asi el visor
+     * no espera a un original de 20 MB.
+     */
+    private fun showExifDialog(item: CameraImage) {
+        val jpeg = item.originals.firstOrNull { it.kind == "jpeg" }
+        if (jpeg == null) { toast("EXIF: only available for JPEG photos"); return }
+        val dialog = Dialog(this).apply {
+            requestWindowFeature(Window.FEATURE_NO_TITLE)
+            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        }
+        val rows = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        val status = TextView(this).apply {
+            text = "Reading EXIF..."; setTextColor(Color.LTGRAY); textSize = 13f
+        }
+        val scroll = ScrollView(this).apply { addView(rows) }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(28, 22, 28, 22)
+            background = GradientDrawable().apply { setColor(Color.rgb(24, 26, 30)); cornerRadius = 24f }
+            addView(TextView(this@CameraGalleryActivity).apply {
+                text = "EXIF"; setTextColor(Color.WHITE); textSize = 16f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            })
+            addView(status)
+            addView(scroll, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 24 })
+            addView(Button(this@CameraGalleryActivity).apply {
+                text = "Close"; setOnClickListener { dialog.dismiss() }
+            })
+        }
+        dialog.setContentView(card)
+        dialog.window?.setLayout(resources.displayMetrics.widthPixels * 9 / 10, -2)
+        dialog.show()
+        previewExecutor.execute {
+            val lines = runCatching { readExifLines(jpeg.url) }
+                .getOrElse { listOf("EXIF: could not be read (${it.message})") }
+            runOnUiThread {
+                if (!dialog.isShowing) return@runOnUiThread
+                status.visibility = View.GONE
+                lines.forEach { line ->
+                    val idx = line.indexOf(':')
+                    val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                    if (idx > 0) {
+                        row.addView(TextView(this).apply {
+                            text = line.substring(0, idx + 1); setTextColor(Color.LTGRAY); textSize = 14f
+                        }, LinearLayout.LayoutParams(0, -2, 0.42f))
+                        row.addView(TextView(this).apply {
+                            text = line.substring(idx + 1).trim(); setTextColor(Color.WHITE); textSize = 14f
+                        }, LinearLayout.LayoutParams(0, -2, 0.58f))
+                    } else {
+                        row.addView(TextView(this).apply {
+                            text = line; setTextColor(Color.WHITE); textSize = 14f
+                        }, LinearLayout.LayoutParams(-1, -2))
+                    }
+                    rows.addView(row, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 12, 0, 0) })
+                }
+                scroll.post { scroll.fullScroll(View.FOCUS_UP) }
+            }
+        }
+    }
+
+    /** Descarga solo la cabecera del JPEG y extrae los tags EXIF de foto. */
+    private fun readExifLines(url: String): List<String> {
+        var conn: HttpURLConnection? = null
+        try {
+            conn = open(url)
+            val head = conn.inputStream.use { input ->
+                val buf = java.io.ByteArrayOutputStream()
+                val chunk = ByteArray(32 * 1024)
+                var total = 0
+                while (total < 256 * 1024) {
+                    val n = input.read(chunk, 0, minOf(chunk.size, 256 * 1024 - total))
+                    if (n < 0) break
+                    buf.write(chunk, 0, n); total += n
+                }
+                buf.toByteArray()
+            }
+            val exif = ExifInterface(java.io.ByteArrayInputStream(head))
+            return buildExifLines(exif)
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    private fun exifExposureProgram(code: Int): String? = when (code) {
+        1 -> "Manual"
+        2 -> "Program AE"
+        3 -> "Aperture priority"
+        4 -> "Shutter priority"
+        5 -> "Creative"
+        6 -> "Action"
+        7 -> "Portrait"
+        8 -> "Landscape"
+        else -> null
+    }
+
+    private fun exifMeteringMode(code: Int): String? = when (code) {
+        1 -> "Average"
+        2 -> "Center-weighted"
+        3 -> "Spot"
+        5 -> "Multi-segment"
+        6 -> "Partial"
+        255 -> "Manual"
+        else -> null
+    }
+
+    private fun exifWhiteBalance(code: Int): String? = when (code) {
+        0 -> "Auto"
+        1 -> "Manual"
+        else -> null
+    }
+
+    private fun exifFlash(code: Int): String? {
+        if (code == 0) return "did not fire"
+        val fired = (code and 0x1) == 0x1
+        return if (fired) "fired" else "did not fire"
+    }
+
+    private fun buildExifLines(exif: ExifInterface): List<String> = buildList {
+        fun add(label: String, value: String?) {
+            if (!value.isNullOrBlank()) add("$label: $value")
+        }
+        val takenAt = exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL)
+            ?: exif.getAttribute(ExifInterface.TAG_DATETIME)
+        add("Shot at", takenAt?.takeIf { it.isNotBlank() })
+        val w = exif.getAttributeInt(ExifInterface.TAG_IMAGE_WIDTH, 0)
+        val h = exif.getAttributeInt(ExifInterface.TAG_IMAGE_LENGTH, 0)
+        if (w > 0 && h > 0) add("Resolution", "$w x $h")
+        add("ISO", exif.getAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS)
+            ?.trim('[', ']', ' ')?.takeIf { it.isNotBlank() }
+            ?: exif.getAttribute(ExifInterface.TAG_ISO_SPEED)
+                ?.trim('[', ']', ' ')?.takeIf { it.isNotBlank() })
+        // getAttributeDouble resuelve directamente el formato "a/b" que Sony
+        // usa en Racional; el retorno default denota tag ausente.
+        val exposureTime = exif.getAttributeDouble(ExifInterface.TAG_EXPOSURE_TIME, -1.0)
+        if (exposureTime > 0) {
+            val speed = if (exposureTime >= 1.0) String.format("%.1f s", exposureTime)
+            else String.format("1/%d s", Math.round(1.0 / exposureTime))
+            add("Shutter speed", speed)
+        }
+        val fNumber = exif.getAttributeDouble(ExifInterface.TAG_F_NUMBER, -1.0)
+        if (fNumber > 0) add("Aperture", String.format("f/%.1f", fNumber))
+        val bias = exif.getAttributeDouble(ExifInterface.TAG_EXPOSURE_BIAS_VALUE, 0.0)
+        if (bias != 0.0) add("Exposure bias", String.format("%+.1f EV", bias))
+        exif.getAttributeInt(ExifInterface.TAG_EXPOSURE_PROGRAM, 0)
+            .takeIf { it != 0 }?.let { add("Program", exifExposureProgram(it)) }
+        exif.getAttributeInt(ExifInterface.TAG_WHITE_BALANCE, -1)
+            .takeIf { it >= 0 }?.let { add("White balance", exifWhiteBalance(it)) }
+        exif.getAttributeInt(ExifInterface.TAG_METERING_MODE, 0)
+            .takeIf { it != 0 && it != 65535 }?.let { add("Metering", exifMeteringMode(it)) }
+        exif.getAttributeInt(ExifInterface.TAG_FLASH, -1)
+            .takeIf { it >= 0 }?.let { add("Flash", exifFlash(it)) }
+        val scene = exif.getAttribute(ExifInterface.TAG_SCENE_CAPTURE_TYPE)
+            ?.takeIf { it.isNotBlank() && it != "0" }
+        if (scene != null) {
+            val sceneLabel = when (scene) {
+                "1" -> "Portrait"
+                "2" -> "Landscape"
+                "3" -> "Night"
+                "4" -> "Auto"
+                "6" -> "Action"
+                "7" -> "Portrait"
+                "8" -> "Landscape"
+                else -> scene
+            }
+            add("Scene", sceneLabel)
+        }
+        val focal = exif.getAttributeDouble(ExifInterface.TAG_FOCAL_LENGTH, -1.0)
+        if (focal > 0) add("Focal length", String.format("%.1f mm", focal))
+        val lens = exif.getAttribute(ExifInterface.TAG_LENS_MODEL)?.takeIf { it.isNotBlank() }
+            ?: exif.getAttribute(ExifInterface.TAG_LENS_SPECIFICATION)?.takeIf { it.isNotBlank() }
+        add("Lens", lens)
+        val latLong = exif.latLong
+        if (latLong != null && latLong.size == 2) {
+            add("GPS", String.format("%.4f, %.4f", latLong[0], latLong[1]))
+        }
+        if (isEmpty()) add("EXIF: could not be read")
     }
 
     /** Visor ligero con pellizco para zoom, arrastre y swipe lateral, sin dependencias externas. */
@@ -856,11 +1044,17 @@ class CameraGalleryActivity : Activity() {
         return try { conn.inputStream.use { it.readBytes() } } finally { conn.disconnect() }
     }
 
-    private fun open(url: String) = (URL(url).openConnection() as HttpURLConnection).apply {
+    private fun open(rawUrl: String) = (URL(rewriteUrl(rawUrl)).openConnection() as HttpURLConnection).apply {
         connectTimeout = 8_000; readTimeout = 120_000; useCaches = false
         setRequestProperty("Connection", "close"); connect()
         if (responseCode !in 200..299) throw CameraException("HTTP $responseCode")
     }
+
+    // La camara devuelve URLs de contenido con la IP fija del modo P2P aunque
+    // este en la red local: reemplazar solo el host legacy por la IP real
+    // aprendida por SSDP/STA (puerto y ruta intactos).
+    private fun rewriteUrl(url: String): String =
+        CameraHostRewriter.rewriteHost(url, SonyCamera.cameraHost ?: CameraHostRewriter.hostOf(SonyCamera.cameraEndpoint))
 
     private fun closeCard() {
         if (closing) return

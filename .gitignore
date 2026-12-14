@@ -36,3 +36,6 @@ dist/
 # ---- Varios ----
 *.log
 .env
+
+# ---- Local build artifacts (no versionar) ----
+/artifacts/
