@@ -46,10 +46,18 @@ the reference if something fails.
 | Piece | Where it runs | What it is |
 |---|---|---|
 | **Desktop installer** (`installer/`) | Windows / macOS / Linux | Detects the camera over USB and installs the patched Smart Remote |
-| **Patched Smart Remote** (`camera-patches/`) | On the camera | Smart Remote with `avContent` enabled, so the card gallery and RAW download work |
+| **Patched Smart Remote** (`camera-patches/`) | On the camera | Smart Remote with `avContent` enabled plus a startup **network-mode dialog** — Wi-Fi Direct (P2P, stock hotspot) or STA (camera joins your router) — so the card gallery and RAW download work |
 | **Android app** (`android/`) | Android phone | The main monitor. Validated on a real a6000: ~25 fps, ~5 ms frame age |
 | **iOS app** (`ios/`, SwiftUI) | iPhone | Full port of the Android app |
 | **Python prototype** (root) | Desktop | Useful for diagnostics and development |
+
+> **Camera patch sources.** This repository ships only the patch **build
+> scripts** (`camera-patches/build_ap_modes.py`, `_slog_patch.py`,
+> `verify_ap_modes.py`, `SignV1.java`), which you run against your own copy of
+> Sony's Smart Remote Control. The device-verified patched build and the full
+> reverse-engineering notes are maintained in the contributor's repository:
+> <https://github.com/xRetia/SonyLiveMonitor>. No Sony binaries are redistributed
+> here.
 
 ---
 
@@ -99,6 +107,34 @@ the reference if something fails.
 Android saves to `Download/SonyLiveMonitor`; iOS saves to the Files app under
 *Sony Live Monitor*. Either can be pointed at a folder you pick.
 
+### STA mode — camera joins your Wi-Fi network
+
+At startup the patched Smart Remote offers a network-mode dialog: **Wi-Fi
+Direct (P2P)** — the stock behaviour, the camera broadcasts its own
+`DIRECT-xxxx` hotspot — or **Keep current Wi-Fi (STA)**, where the camera joins
+an existing router as a client and the phone talks to it over that network.
+STA mode is what makes demanding setups possible:
+
+- **Fighting urban interference.** The camera's internal hotspot is weak, and
+  in dense city areas the 2.4 GHz band is saturated — remote live view stutters
+  or will not connect. Put a dual-band router between camera and phone: the
+  camera connects on 2.4G (better range and penetration), the phone on
+  5.8G (clean, fast). The router decouples the two links and each side gets
+  the better band.
+- **Cameras on jibs and RC aircraft.** The camera can be mounted on a camera
+  jib or a model aircraft where the phone cannot follow, and the link is
+  carried by a high-power Wi-Fi base station — impossible with the stock
+  hotspot.
+- **Multi-camera sets.** One high-power router covers the whole set; every
+  camera runs the patched Smart Remote in STA mode and each phone on the same
+  network manages its own camera — one network, all cameras under unified
+  control.
+
+> ⚠️ **Important:** STA requires the camera to already be connected to the
+> router. First add the access point in the **camera's own Wi-Fi settings**,
+> then launch the patched Smart Remote and choose STA. If you choose STA before
+> the camera has joined the network, it stays stuck on the connecting screen.
+
 ### HDMI capture setup
 
 The camera's Micro/Multi-USB port does not carry video. Use this chain instead:
@@ -115,8 +151,11 @@ camera Wi-Fi connected when ISO, focus, shutter and card-gallery controls are ne
 
 ## How it works
 
-In **Smart Remote Control** mode the camera creates a Wi-Fi access point and
-exposes a JSON-RPC API. The app:
+In **Smart Remote Control** mode the patched camera app exposes a JSON-RPC API,
+either from its own Wi-Fi Direct access point or — in STA mode — from the
+router network it joined. SSDP discovery returns the real camera address and
+the app rewrites the legacy `192.168.122.1` host (see
+[ap-infrastructure-mode.md](docs/ap-infrastructure-mode.md)). The app:
 
 1. Discovers the endpoint over SSDP (or uses
    `http://192.168.122.1:8080/sony/camera`).

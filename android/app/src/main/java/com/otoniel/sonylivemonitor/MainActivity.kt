@@ -40,6 +40,8 @@ import android.widget.GridLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.Toast
 import org.json.JSONArray
 import org.json.JSONObject
@@ -118,6 +120,8 @@ class MainActivity : Activity() {
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
     @Volatile private var directNetwork: Network? = null
+    /** Conectado a la camara en modo STA (misma red local, sin Wi-Fi Direct). */
+    @Volatile private var staConnected = false
     private var directCallback: ConnectivityManager.NetworkCallback? = null
     private var pendingWifiCredentials: Pair<String, String>? = null
 
@@ -720,11 +724,8 @@ class MainActivity : Activity() {
         btnConnect = chip(appChips, "Connect") {
             when {
                 directNetwork != null -> disconnectCamera()
-                getPreferences(MODE_PRIVATE).getString("pass", "").isNullOrEmpty() -> showConnectDialog()
-                else -> connectDirect(
-                    getPreferences(MODE_PRIVATE).getString("ssid", "") ?: "",
-                    getPreferences(MODE_PRIVATE).getString("pass", "") ?: "",
-                )
+                staConnected -> disconnectSta()
+                else -> showModeDialog()
             }
         }
         btnConnect.setOnLongClickListener {
@@ -1531,7 +1532,106 @@ class MainActivity : Activity() {
                 val ssid = ssidInput.text.toString().trim()
                 val pass = passInput.text.toString()
                 prefs.edit().putString("ssid", ssid).putString("pass", pass).apply()
+                if (ssid.startsWith("DIRECT-00000")) {
+                    // DIRECT-00000... is an internal label the camera uses when
+                    // it joined an existing Wi-Fi network (STA), not a hotspot
+                    // the phone should join: ask for the camera's IP instead.
+                    showStaDialog()
+                    return@setPositiveButton
+                }
                 connectDirect(ssid, pass)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    /** STA mode: the camera joined an existing Wi-Fi network; enter its IP. */
+    private fun showStaDialog() {
+        val prefs = getPreferences(MODE_PRIVATE)
+        val ipInput = EditText(this).apply {
+            hint = "Camera IP shown in password field"
+            inputType = InputType.TYPE_CLASS_TEXT
+            setText(prefs.getString("staIp", ""))
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 8)
+            addView(ipInput)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Direct LAN connection")
+            .setMessage(
+                "The camera joined an existing Wi-Fi network (its screens " +
+                "show DIRECT-00000... as an internal label). Type the IP address that " +
+                "appears in the password field on the camera screen, or leave the " +
+                "field empty to search automatically."
+            )
+            .setView(box)
+            .setPositiveButton("Connect") { _, _ ->
+                val ip = ipInput.text.toString().trim()
+                prefs.edit().putString("staIp", ip).apply()
+                btnConnect.text = "Connecting..."
+                apiExecutor.execute {
+                    val ok = if (ip.isEmpty()) {
+                        SonyCamera.locate()
+                    } else {
+                        SonyCamera.useStaHost(ip)
+                        SonyCamera.locate()
+                    }
+                    runOnUiThread {
+                        staConnected = ok
+                        btnConnect.text = if (ok) "Disconnect" else "Connect"
+                        if (!ok) toast("Camera not found")
+                    }
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    /** Chooses how the camera is reachable: local network (STA) or its own hotspot. */
+    private fun showModeDialog() {
+        val radioGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
+        val rbSta = RadioButton(this).apply {
+            id = 1001
+            text = "STA (same Wi-Fi network, enter IP)"
+        }
+        val rbP2p = RadioButton(this).apply {
+            id = 1002
+            text = "P2P (join the camera's own Wi-Fi)"
+        }
+        radioGroup.addView(rbSta)
+        radioGroup.addView(rbP2p)
+        // P2P (Wi-Fi Direct) es el modo de la app de Sony sin parchear: es el
+        // valor por defecto; despues se recuerda el ultimo modo usado.
+        val prefs = getPreferences(MODE_PRIVATE)
+        if (prefs.getString("netMode", "p2p") == "sta") rbSta.isChecked = true else rbP2p.isChecked = true
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 8)
+            addView(radioGroup)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Select connection mode")
+            .setMessage(
+                "Check the camera screen: an IP address in the password " +
+                "field means LAN mode; a Wi-Fi password means direct mode."
+            )
+            .setView(box)
+            .setPositiveButton("Connect") { _, _ ->
+                if (radioGroup.checkedRadioButtonId == 1002) {
+                    prefs.edit().putString("netMode", "p2p").apply()
+                    SonyCamera.useStaHost(null)
+                    // Como antes: con credenciales guardadas se conecta directamente
+                    // (pulsacion larga en Connect para cambiarlas).
+                    val ssid = prefs.getString("ssid", "") ?: ""
+                    val pass = prefs.getString("pass", "") ?: ""
+                    if (pass.isEmpty() || ssid.startsWith("DIRECT-00000")) showConnectDialog()
+                    else connectDirect(ssid, pass)
+                } else {
+                    prefs.edit().putString("netMode", "sta").apply()
+                    showStaDialog()
+                }
             }
             .setNegativeButton("Cancel", null)
             .show()
@@ -1715,6 +1815,14 @@ class MainActivity : Activity() {
         }
         wifi.reconnect()
         watchForCameraNetwork()
+    }
+
+    /** Modo STA: olvida la IP manual; la red del movil no se toca. */
+    private fun disconnectSta() {
+        staConnected = false
+        SonyCamera.useStaHost(null)
+        btnConnect.text = "Connect"
+        toast("Camera disconnected")
     }
 
     /** Suelta la WiFi de la camara y deja al movil volver a su red anterior. */
@@ -1946,6 +2054,21 @@ class MainActivity : Activity() {
         // Con conexion integrada (boton Conectar) ya tenemos la red objetivo.
         directNetwork?.let {
             connectivity.bindProcessToNetwork(it)
+            return
+        }
+
+        // Modo STA (camara en la red local). Si el movil esta en una Wi-Fi
+        // (router), atarse a ella: un router portatil sin Internet no es la
+        // ruta por defecto y con datos moviles activos el trafico se iria por
+        // la red movil. Si no hay Wi-Fi (la camara esta en el hotspot del
+        // propio movil) no hay red que esperar: sin binding.
+        if (SonyCamera.cameraHost != null) {
+            @Suppress("DEPRECATION")
+            val wifiNetwork = connectivity.allNetworks.firstOrNull {
+                connectivity.getNetworkCapabilities(it)
+                    ?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+            }
+            connectivity.bindProcessToNetwork(wifiNetwork)
             return
         }
 

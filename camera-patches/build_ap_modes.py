@@ -1,0 +1,1665 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Build camera-side dual-network-mode APK from the existing avContent patch.
+
+Input : camera-patches/SonyLiveMonitor-a6000-avcontent.apk
+Output: camera-patches/SonyLiveMonitor-a6000-avcontent-apmodes.apk
+
+STA_KEEP selection (persistent Android system setting):
+    settings put system mod_srctrl_network_mode sta_keep   # or 1
+    settings put system mod_srctrl_network_mode p2p        # or 0 / unset
+
+P2P remains the default. The original avContent patch (encodeAtPlay true,
+movie model blacklist removal, mod.sony package, /sony/avContent) is the
+input and is preserved byte-for-byte apart from the targeted smali edits.
+"""
+
+import argparse
+import os
+import shutil
+import subprocess
+import tempfile
+import zipfile
+from pathlib import Path
+
+import _slog_patch
+
+HERE = Path(__file__).resolve().parent
+BASE_APK = HERE / "SonyLiveMonitor-a6000-avcontent.apk"
+OUT_APK = HERE / "SonyLiveMonitor-a6000-apmodes-K-memlog.apk"
+UNSIGNED_APK = HERE / "SonyLiveMonitor-a6000-avcontent-apmodes-unsigned.apk"
+SIGNED_TMP = HERE / "SonyLiveMonitor-a6000-avcontent-apmodes-v1.apk"
+SIGNER_JAVA = HERE / "SignV1.java"
+
+ROOT_STATE = Path("smali/com/sony/imaging/app/srctrl/SRCtrlRootState.smali")
+DD_STATE = Path("smali/com/sony/imaging/app/srctrl/network/dd/SRCtrlDeviceDescription.smali")
+
+
+def run(*cmd, **kw):
+    print("[+]", " ".join(str(x) for x in cmd))
+    subprocess.run([str(x) for x in cmd], check=True, **kw)
+
+
+def method_span(text, signature):
+    a = text.index(signature)
+    b = text.index("\n.end method", a) + len("\n.end method")
+    return a, b
+
+
+def replace_in_method(text, signature, old, new, count=1):
+    a, b = method_span(text, signature)
+    method = text[a:b]
+    assert old in method, f"pattern not found in {signature}: {old[:70]!r}"
+    method = method.replace(old, new, count)
+    return text[:a] + method + text[b:]
+
+
+def insert_helpers(text):
+    anchor = ".method public onResume()V"
+    assert anchor in text, "onResume anchor missing"
+    helpers = r'''.method private maybeShowNetworkModeDialog()Z
+    .locals 1
+
+    .prologue
+    iget v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->networkMode:I
+
+    if-nez v0, :cond_0
+
+    invoke-static {p0}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog;->show(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method private isStaMode()Z
+    .locals 4
+
+    .prologue
+    iget v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->networkMode:I
+
+    if-eqz v0, :cond_detect
+
+    const/4 v1, 0x1
+
+    if-eq v0, v1, :cond_sta
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_sta
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_detect
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->wifiManager:Landroid/net/wifi/WifiManager;
+
+    if-eqz v0, :cond_p2p
+
+    invoke-virtual {v0}, Landroid/net/wifi/WifiManager;->getConnectionInfo()Landroid/net/wifi/WifiInfo;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_p2p
+
+    invoke-virtual {v0}, Landroid/net/wifi/WifiInfo;->getSSID()Ljava/lang/String;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_p2p
+
+    const-string v1, "<unknown ssid>"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_p2p
+
+    const-string v1, "<no ssid>"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_p2p
+
+    const-string v1, ""
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_p2p
+
+    const/4 v1, 0x1
+
+    iput v1, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->networkMode:I
+
+    const-string v1, "SR: auto-detected STA (AP already associated), mode=1"
+
+    invoke-static {v1}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_p2p
+    const/4 v1, 0x2
+
+    iput v1, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->networkMode:I
+
+    const-string v1, "SR: auto-detected P2P (no AP), mode=2"
+
+    invoke-static {v1}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method private startStaServices()V
+    .locals 4
+
+    .prologue
+    sget-object v0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->TAG:Ljava/lang/String;
+
+    const-string v1, "STA_KEEP: broadcast fabricated GROUP_CREATE_SUCCESS"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
+
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isGroupCreateActionFiltered:Z
+
+    iput-boolean v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isRetrying:Z
+
+    const-string v0, "SR: STA broadcasting fabricated GROUP_CREATE_SUCCESS"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "DIRECT-00000"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v1, "model.name"
+
+    invoke-static {v1}, Lcom/sony/scalar/sysutil/ScalarProperties;->getString(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_sony
+
+    invoke-virtual {v1}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_append
+
+    :cond_sony
+    const-string v1, "SONY"
+
+    :cond_append
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    :goto_have_ssid
+    new-instance v1, Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pConfiguration;
+
+    invoke-direct {v1}, Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pConfiguration;-><init>()V
+
+    invoke-virtual {v1, v0}, Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pConfiguration;->setSsid(Ljava/lang/String;)V
+
+    sget-object v0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->staIp:Ljava/lang/String;
+
+    if-eqz v0, :cond_psk_empty
+
+    invoke-virtual {v1, v0}, Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pConfiguration;->setPreSharedKey(Ljava/lang/String;)V
+
+    goto :goto_psk_done
+
+    :cond_psk_empty
+    const-string v0, ""
+
+    invoke-virtual {v1, v0}, Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pConfiguration;->setPreSharedKey(Ljava/lang/String;)V
+
+    :goto_psk_done
+
+    new-instance v2, Landroid/content/Intent;
+
+    sget-object v0, Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pManagerFactory$IWifiP2pManager;->GROUP_CREATE_SUCCESS_ACTION:Ljava/lang/String;
+
+    invoke-direct {v2, v0}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+
+    const-string v0, "direct_config"
+
+    invoke-virtual {v2, v0, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Landroid/os/Parcelable;)Landroid/content/Intent;
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v2}, Landroid/app/Activity;->sendBroadcast(Landroid/content/Intent;)V
+
+    const-string v0, "SR: STA broadcast sent"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method private startStaConnect()V
+    .locals 4
+
+    .prologue
+    const-string v0, "SR: STA connect phase A"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->wifiManager:Landroid/net/wifi/WifiManager;
+
+    invoke-virtual {v0}, Landroid/net/wifi/WifiManager;->getWifiState()I
+
+    move-result v1
+
+    const/4 v2, 0x3
+
+    if-eq v1, v2, :cond_sta_wifi_on
+
+    const-string v0, "SR: STA enabling Wi-Fi, waiting for WIFI_STATE_ENABLED"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->wifiManager:Landroid/net/wifi/WifiManager;
+
+    const/4 v2, 0x1
+
+    invoke-virtual {v0, v2}, Landroid/net/wifi/WifiManager;->setWifiEnabled(Z)Z
+
+    return-void
+
+    :cond_sta_wifi_on
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->connectStaPhase2()V
+
+    return-void
+.end method
+
+.method private connectStaPhase2()V
+    .locals 6
+
+    .prologue
+    iget-boolean v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->staPhaseB:Z
+
+    if-eqz v0, :cond_do_phaseb
+
+    const-string v0, "SR: STA phase B already ran, skip"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    return-void
+
+    :cond_do_phaseb
+    const/4 v0, 0x1
+
+    iput-boolean v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->staPhaseB:Z
+
+    const-string v0, "SR: STA connect phase B (system auto-reconnect + poll)"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    :cond_sta_launch_ui
+    const-string v0, "SR: STA no IP yet - poll starts, WifiSettings after 30s"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    new-instance v2, Landroid/os/Handler;
+
+    invoke-direct {v2}, Landroid/os/Handler;-><init>()V
+
+    new-instance v3, Lcom/sony/imaging/app/srctrl/StaConnectPoll;
+
+    invoke-direct {v3, v2, p0}, Lcom/sony/imaging/app/srctrl/StaConnectPoll;-><init>(Landroid/os/Handler;Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    const-wide/16 v4, 0x7d0
+
+    invoke-virtual {v2, v3, v4, v5}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+.end method
+
+.method static synthetic access$staStart(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 0
+
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->startStaServices()V
+
+    return-void
+.end method
+
+.method static synthetic access$staFatal(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 0
+
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->goToFatalErrorState()V
+
+    return-void
+.end method
+
+.method private launchWifiSettings()V
+    .locals 5
+
+    const-string v0, "SR: launching WifiSettings (ScalarAMarket style)"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    :try_start_0
+    new-instance v0, Landroid/content/Intent;
+
+    const-string v1, "com.sony.scalar.app.wifisettings.WifiSettings"
+
+    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+
+    new-instance v1, Landroid/content/ComponentName;
+
+    const-string v2, "com.sony.scalar.app.wifisettings"
+
+    const-string v3, "com.sony.scalar.app.wifisettings.WifiSettingsActivity"
+
+    invoke-direct {v1, v2, v3}, Landroid/content/ComponentName;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->setComponent(Landroid/content/ComponentName;)Landroid/content/Intent;
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->getActivity()Landroid/app/Activity;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :goto_0
+    return-void
+
+    :catch_0
+    move-exception v0
+
+    invoke-virtual {v0}, Ljava/lang/Throwable;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "SR: WifiSettings launch failed"
+
+    invoke-static {v2, v1}, Lcom/sony/imaging/app/srctrl/SLog;->wt(Ljava/lang/String;Ljava/lang/String;)V
+
+    goto :goto_0
+.end method
+
+.method static synthetic access$launchSettings(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 0
+
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->launchWifiSettings()V
+
+    return-void
+.end method
+
+'''
+    return text.replace(anchor, helpers + anchor, 1)
+
+
+def patch_on_resume(text):
+    sig = ".method public onResume()V"
+    anchor = """    .line 163
+    iget-object v1, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->wifiManager:Landroid/net/wifi/WifiManager;
+
+    invoke-virtual {v1}, Landroid/net/wifi/WifiManager;->getWifiState()I
+"""
+    sta = """    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isStaMode()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_p2p_wifi_check
+
+    sget-object v1, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->TAG:Ljava/lang/String;
+
+    const-string v2, "STA_KEEP: preserve existing Wi-Fi connection"
+
+    invoke-static {v1, v2}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
+
+    const-string v1, "STA: onResume wifi branch - preserving connection"
+
+    invoke-static {v1}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    goto :goto_sta_keep
+
+    :cond_p2p_wifi_check
+"""
+    text = replace_in_method(text, sig, anchor, sta + anchor)
+
+    marker = """    .line 174
+    :goto_1
+    invoke-static {}, Lcom/sony/imaging/app/srctrl/util/StateController;->getInstance()Lcom/sony/imaging/app/srctrl/util/StateController;
+"""
+    replacement = """    .line 174
+    :goto_sta_keep
+    const-string v1, "SR: STA mode selected - startStaConnect"
+
+    invoke-static {v1}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->startStaConnect()V
+
+    :goto_1
+    invoke-static {}, Lcom/sony/imaging/app/srctrl/util/StateController;->getInstance()Lcom/sony/imaging/app/srctrl/util/StateController;
+"""
+    return replace_in_method(text, sig, marker, replacement)
+
+
+def patch_wifi_state(text):
+    sig = ".method private handleWifiStateChanged(I)V"
+    anchor = """    .line 239
+    :pswitch_0
+    iget-boolean v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isEnableActionFiltered:Z
+
+    if-eqz v0, :cond_0
+"""
+    replacement = """    .line 239
+    :pswitch_0
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isStaMode()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_nosta
+
+    const-string v0, "SR: STA WIFI_STATE_ENABLED - clear filter, connectStaPhase2"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isEnableActionFiltered:Z
+
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->connectStaPhase2()V
+
+    goto :goto_0
+
+    :cond_nosta
+    iget-boolean v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isEnableActionFiltered:Z
+
+    if-eqz v0, :cond_0
+"""
+    text = replace_in_method(text, sig, anchor, replacement)
+    anchor2 = """    .line 242
+    :cond_0
+    iput-boolean v3, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isRetrying:Z
+
+    .line 243
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->wifiP2pManager:Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pManagerFactory$IWifiP2pManager;
+
+    invoke-interface {v0, v4}, Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pManagerFactory$IWifiP2pManager;->setDirectEnabled(Z)Z
+"""
+    replacement2 = """    .line 242
+    :cond_0
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isStaMode()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_p2p_direct
+
+    sget-object v0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->TAG:Ljava/lang/String;
+
+    const-string v1, "STA_KEEP: skip setDirectEnabled(true)"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
+
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->connectStaPhase2()V
+
+    goto :goto_0
+
+    :cond_p2p_direct
+    iput-boolean v3, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isRetrying:Z
+
+    .line 243
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->wifiP2pManager:Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pManagerFactory$IWifiP2pManager;
+
+    invoke-interface {v0, v4}, Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pManagerFactory$IWifiP2pManager;->setDirectEnabled(Z)Z
+"""
+    return replace_in_method(text, sig, anchor2, replacement2)
+
+
+def patch_direct_state(text):
+    sig = ".method private handleDirectStateChanged(II)V"
+    anchor = """    .line 297
+    :cond_1
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->startGroupOwner()V
+"""
+    replacement = """    .line 297
+    :cond_1
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isStaMode()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_p2p_go
+
+    sget-object v0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->TAG:Ljava/lang/String;
+
+    const-string v1, "STA_KEEP: skip startGroupOwner()"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
+
+    goto :goto_0
+
+    :cond_p2p_go
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->startGroupOwner()V
+"""
+    return replace_in_method(text, sig, anchor, replacement)
+
+
+def patch_group_failure(text):
+    sig = ".method private handleGroupCreateFailure(I)V"
+    anchor = """    .line 386
+    iget-boolean v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isGroupCreateActionFiltered:Z
+"""
+    replacement = """    .line 386
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isStaMode()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_p2p_group_fail
+
+    sget-object v0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->TAG:Ljava/lang/String;
+
+    const-string v1, "STA_KEEP: ignore stale P2P group failure"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+
+    :cond_p2p_group_fail
+    iget-boolean v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isGroupCreateActionFiltered:Z
+"""
+    return replace_in_method(text, sig, anchor, replacement)
+
+
+def patch_finish(text):
+    sig = ".method private invokeFinishProcess()V"
+    anchor = """    .line 510
+    .end local v1    # "startTime":J
+    :cond_1
+    iget-object v4, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->wifiP2pManager:Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pManagerFactory$IWifiP2pManager;
+"""
+    replacement = """    .line 510
+    .end local v1    # "startTime":J
+    :cond_1
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isStaMode()Z
+
+    move-result v4
+
+    if-eqz v4, :cond_p2p_finish
+
+    sget-object v4, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->TAG:Ljava/lang/String;
+
+    const-string v5, "STA_KEEP: keep STA Wi-Fi enabled on exit"
+
+    invoke-static {v4, v5}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+
+    :cond_p2p_finish
+    iget-object v4, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->wifiP2pManager:Lcom/sony/imaging/app/srctrl/network/wifiWrapper/WifiP2pManagerFactory$IWifiP2pManager;
+"""
+    return replace_in_method(text, sig, anchor, replacement)
+
+
+def patch_dd_fallback(text):
+    """In STA mode getMyDevice() may be unavailable; fall back to model.name."""
+    sig = ".method private getFriendlyName()Ljava/lang/String;"
+    anchor = """    :cond_0
+    const/4 v2, 0x0
+
+    goto :goto_0
+.end method"""
+    replacement = """    :cond_0
+    const-string v2, "model.name"
+
+    invoke-static {v2}, Lcom/sony/scalar/sysutil/ScalarProperties;->getString(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    goto :goto_0
+.end method"""
+    return replace_in_method(text, sig, anchor, replacement)
+
+
+def patch_dialog_relog(text):
+    """Variant: dialog click logs selected mode then just logs; no onResume re-entry.
+    Application re-enters onResume naturally when dialog dismisses? No - the
+    framework does not; so this variant only makes sense combined with a
+    delayed-post re-entry. Provided for isolating re-entry as crash cause."""
+    return text
+
+
+def write_network_mode_dialog_classes(work, reentry="direct"):
+    d = work / "smali/com/sony/imaging/app/srctrl"
+    d.mkdir(parents=True, exist_ok=True)
+
+    dialog = r'''.class public final Lcom/sony/imaging/app/srctrl/NetworkModeDialog;
+.super Ljava/lang/Object;
+
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method public static show(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 6
+
+    const-string v0, "SR: NetworkModeDialog.show enter"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    new-instance v1, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v1, v0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v2, "Network mode"
+
+    invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    const/4 v3, 0x2
+
+    new-array v3, v3, [Ljava/lang/CharSequence;
+
+    const/4 v4, 0x0
+
+    const-string v5, "Keep current Wi-Fi (STA)"
+
+    aput-object v5, v3, v4
+
+    const/4 v4, 0x1
+
+    const-string v5, "Wi-Fi Direct (P2P)"
+
+    aput-object v5, v3, v4
+
+    new-instance v4, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;
+
+    invoke-direct {v4, p0}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;-><init>(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    invoke-virtual {v1, v3, v4}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v1, v3}, Landroid/app/AlertDialog$Builder;->setCancelable(Z)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    return-void
+.end method
+
+.method public static showLog(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 6
+
+    const-string v0, "SR: NetworkModeDialog.showLog enter"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_0
+
+    new-instance v1, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v1, v0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v2, "SRCTRL LOG TAIL"
+
+    invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "OK - close log\n"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-static {}, Lcom/sony/imaging/app/srctrl/SLog;->tail()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    const-string v3, "\n"
+
+    invoke-virtual {v2, v3}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+
+    move-result-object v2
+
+    new-instance v3, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$3;
+
+    invoke-direct {v3}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$3;-><init>()V
+
+    invoke-virtual {v1, v2, v3}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v1, v3}, Landroid/app/AlertDialog$Builder;->setCancelable(Z)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    :cond_0
+    return-void
+.end method
+
+.method public static showLogDismiss(Landroid/content/DialogInterface;)V
+    .locals 2
+
+    const-string v0, "SR: log tail dialog dismissed by user"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-interface {p0}, Landroid/content/DialogInterface;->dismiss()V
+
+    return-void
+.end method
+'''
+    (d / "NetworkModeDialog.smali").write_text(dialog, encoding="utf8")
+
+    dismiss = r'''.class final Lcom/sony/imaging/app/srctrl/NetworkModeDialog$3;
+.super Ljava/lang/Object;
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 1
+
+    invoke-static {p1}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog;->showLogDismiss(Landroid/content/DialogInterface;)V
+
+    return-void
+.end method
+'''
+    (d / "NetworkModeDialog$3.smali").write_text(dismiss, encoding="utf8")
+
+    listener = r'''.class final Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;
+.super Ljava/lang/Object;
+
+# instance fields
+.field private final val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+
+# direct methods
+.method constructor <init>(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 2
+
+    const-string v0, "SR: dialog clicked"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "SR: selected item index "
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    const/4 v0, 0x1
+
+    add-int v0, p2, v0
+
+    iget-object v1, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-virtual {v1, v0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->setNetworkMode(I)V
+
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-virtual {v0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->onResume()V
+
+    return-void
+.end method
+'''
+    if reentry == "post":
+        tail = """    new-instance v0, Landroid/os/Handler;
+
+    invoke-direct {v0}, Landroid/os/Handler;-><init>()V
+
+    new-instance v1, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;
+
+    iget-object v2, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-direct {v1, v0, v2}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;-><init>(Landroid/os/Handler;Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    const-wide/16 v2, 0x1f4
+
+    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+.end method
+"""
+    else:
+        tail = """    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-virtual {v0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->onResume()V
+
+    return-void
+.end method
+"""
+    listener = listener.replace('''    invoke-virtual {v0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->onResume()V
+
+    return-void
+.end method
+''', tail)
+
+    if reentry == "post":
+        listener2 = r'''.class final Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+# instance fields
+.field private final val$handler:Landroid/os/Handler;
+
+.field private final val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+
+# direct methods
+.method constructor <init>(Landroid/os/Handler;Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;->val$handler:Landroid/os/Handler;
+
+    iput-object p2, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
+    .locals 2
+
+    const-string v0, "SR: postDelayed re-entry firing"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-virtual {v0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->onResume()V
+
+    return-void
+.end method
+'''
+        (d / "NetworkModeDialog$2.smali").write_text(listener2, encoding="utf8")
+
+    (d / "NetworkModeDialog$1.smali").write_text(listener, encoding="utf8")
+
+
+def patch_state_field(text, preset=0):
+    anchor = ".field private bReceiver:Lcom/sony/imaging/app/srctrl/util/SafeBroadcastReceiver;"
+    assert anchor in text, "state field anchor missing"
+    field = ".field private networkMode:I\n\n.field private staPhaseB:Z\n\n.field public static staIp:Ljava/lang/String;\n\n"
+    return text.replace(anchor, field + anchor, 1)
+
+
+def patch_state_init_preset(text, preset):
+    """Set networkMode in <init> so the dialog never shows (--preset builds)."""
+    if not preset:
+        return text
+    sig = ".method public constructor <init>()V"
+    anchor = """    const/4 v0, 0x4
+
+    iput v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->curWifiMgrState:I
+"""
+    ins = """    const/4 v0, 0x%x
+
+    iput v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->networkMode:I
+
+    const-string v0, "SR: preset networkMode=%d (no dialog)"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+""" % (preset, preset)
+    return replace_in_method(text, sig, anchor, ins + anchor)
+
+
+STA_RUNNABLE_SMALI = r'''.class public final Lcom/sony/imaging/app/srctrl/StaRunnable;
+.super Ljava/lang/Object;
+.source "StaRunnable.java"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+# instance fields
+.field private final val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+
+# direct methods
+.method public constructor <init>(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/sony/imaging/app/srctrl/StaRunnable;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
+    .locals 2
+
+    const-string v0, "SR: deferred startStaServices running"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/StaRunnable;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->access$staStart(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    const-string v0, "SR: deferred startStaServices returned"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    return-void
+.end method
+'''
+
+
+def patch_sta_defer(work, text):
+    """STA mode: run startStaServices (and the whole server-start chain) after
+    onResume has returned, mirroring the stock async broadcast timing."""
+    d = work / "smali/com/sony/imaging/app/srctrl"
+    (d / "StaRunnable.smali").write_text(STA_RUNNABLE_SMALI, encoding="utf8")
+
+    # replace the onResume call site FIRST (only occurrence at this point),
+    # then insert the new methods - otherwise the inserted accessor body
+    # itself matches the call-site pattern and gets rewritten instead.
+    sig = "invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->startStaServices()V"
+    assert sig in text, "startStaServices call site missing"
+    text = text.replace(sig,
+        "invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->startStaServicesDefer()V", 1)
+
+    anchor = ".method public onResume()V"
+    assert anchor in text, "onResume anchor missing"
+    methods = r'''.method public startStaServicesDefer()V
+    .locals 4
+
+    const-string v0, "SR: deferring startStaServices to next looper pass"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    new-instance v0, Landroid/os/Handler;
+
+    invoke-direct {v0}, Landroid/os/Handler;-><init>()V
+
+    new-instance v1, Lcom/sony/imaging/app/srctrl/StaRunnable;
+
+    invoke-direct {v1, p0}, Lcom/sony/imaging/app/srctrl/StaRunnable;-><init>(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+
+    return-void
+.end method
+
+.method static synthetic access$staStart(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 0
+
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->startStaServices()V
+
+    return-void
+.end method
+
+'''
+    text = text.replace(anchor, methods + anchor, 1)
+    return text
+
+
+def patch_state_methods(text):
+    anchor = ".method public onResume()V"
+    assert anchor in text, "onResume anchor missing"
+    setter = r'''.method public setNetworkMode(I)V
+    .locals 0
+
+    iput p1, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->networkMode:I
+
+    return-void
+.end method
+
+'''
+    return text.replace(anchor, setter + anchor, 1)
+
+
+def patch_on_resume_head(text):
+    sig = ".method public onResume()V"
+    anchor = """.method public onResume()V
+    .locals 6
+
+    .prologue
+    const/4 v5, 0x1
+"""
+    head = """.method public onResume()V
+    .locals 7
+
+    .prologue
+    invoke-static {}, Lcom/sony/imaging/app/srctrl/SLog$Writer;->start()V
+
+    invoke-static {}, Lcom/sony/imaging/app/srctrl/SLog$Heartbeat;->start()V
+
+    invoke-static {}, Lcom/sony/imaging/app/srctrl/SLog$Http;->start()V
+
+    const-string v6, "SR: onResume enter"
+
+    invoke-static {v6}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->maybeShowNetworkModeDialog()Z
+
+    move-result v6
+
+    if-eqz v6, :cond_nm_chosen
+
+    const-string v6, "SR: dialog shown, onResume deferred"
+
+    invoke-static {v6}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    return-void
+
+    :cond_nm_chosen
+    const/4 v5, 0x1
+"""
+    return replace_in_method(text, sig, anchor, head)
+
+
+
+STA_CONNECT_POLL_SMALI = r'''.class public Lcom/sony/imaging/app/srctrl/StaConnectPoll;
+.super Ljava/lang/Object;
+.source "StaConnectPoll.java"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+# instance fields
+.field private handler:Landroid/os/Handler;
+
+.field private state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+.field private tries:I
+
+
+# direct methods
+.method public constructor <init>(Landroid/os/Handler;Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/sony/imaging/app/srctrl/StaConnectPoll;->handler:Landroid/os/Handler;
+
+    iput-object p2, p0, Lcom/sony/imaging/app/srctrl/StaConnectPoll;->state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
+    .locals 7
+
+    :try_start_0
+    invoke-static {}, Ljava/net/NetworkInterface;->getNetworkInterfaces()Ljava/util/Enumeration;
+
+    move-result-object v0
+
+    :goto_scan
+    invoke-interface {v0}, Ljava/util/Enumeration;->hasMoreElements()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_retry
+
+    invoke-interface {v0}, Ljava/util/Enumeration;->nextElement()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/net/NetworkInterface;
+
+    invoke-virtual {v1}, Ljava/net/NetworkInterface;->getName()Ljava/lang/String;
+
+    move-result-object v2
+
+    const-string v3, "lo"
+
+    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :goto_scan
+
+    invoke-virtual {v1}, Ljava/net/NetworkInterface;->getInetAddresses()Ljava/util/Enumeration;
+
+    move-result-object v2
+
+    :goto_addr
+    invoke-interface {v2}, Ljava/util/Enumeration;->hasMoreElements()Z
+
+    move-result v3
+
+    if-eqz v3, :goto_scan
+
+    invoke-interface {v2}, Ljava/util/Enumeration;->nextElement()Ljava/lang/Object;
+
+    move-result-object v3
+
+    instance-of v4, v3, Ljava/net/Inet4Address;
+
+    if-eqz v4, :goto_addr
+
+    check-cast v3, Ljava/net/Inet4Address;
+
+    invoke-virtual {v3}, Ljava/net/Inet4Address;->getHostAddress()Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-virtual {v3}, Ljava/net/Inet4Address;->isLoopbackAddress()Z
+
+    move-result v3
+
+    if-nez v3, :goto_addr
+
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    sput-object v5, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->staIp:Ljava/lang/String;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "SR: STA IPv4 found "
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const-string v3, " - firing GROUP_CREATE_SUCCESS"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    iget-object v3, p0, Lcom/sony/imaging/app/srctrl/StaConnectPoll;->state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-static {v3}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->access$staStart(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    return-void
+
+    :catch_0
+    move-exception v0
+
+    :cond_retry
+    iget v2, p0, Lcom/sony/imaging/app/srctrl/StaConnectPoll;->tries:I
+
+    add-int/lit8 v2, v2, 0x1
+
+    iput v2, p0, Lcom/sony/imaging/app/srctrl/StaConnectPoll;->tries:I
+
+    const/16 v3, 0x12c
+
+    if-lt v2, v3, :cond_post
+
+    const-string v2, "SR: STA connect timeout - fatal"
+
+    invoke-static {v2}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    iget-object v3, p0, Lcom/sony/imaging/app/srctrl/StaConnectPoll;->state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-static {v3}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->access$staFatal(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    return-void
+
+    :cond_post
+    const/16 v3, 0xf
+
+    if-ne v2, v3, :cond_log
+
+    iget-object v3, p0, Lcom/sony/imaging/app/srctrl/StaConnectPoll;->state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-static {v3}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->access$launchSettings(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    :cond_log
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v4, "SR: STA waiting DHCP, try #"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-static {v3}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    iget-object v4, p0, Lcom/sony/imaging/app/srctrl/StaConnectPoll;->handler:Landroid/os/Handler;
+
+    const-wide/16 v5, 0x7d0
+
+    invoke-virtual {v4, p0, v5, v6}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+
+    :cond_give
+    return-void
+.end method
+'''
+
+
+DIALOG_SMALI = r'''.class public final Lcom/sony/imaging/app/srctrl/NetworkModeDialog;
+.super Ljava/lang/Object;
+
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method public static show(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 7
+
+    const-string v0, "SR: NetworkModeDialog.show enter (plain Dialog)"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    new-instance v1, Landroid/app/Dialog;
+
+    invoke-direct {v1, v0}, Landroid/app/Dialog;-><init>(Landroid/content/Context;)V
+
+    new-instance v2, Landroid/widget/ListView;
+
+    invoke-direct {v2, v0}, Landroid/widget/ListView;-><init>(Landroid/content/Context;)V
+
+    sget v3, Landroid/R$layout;->simple_list_item_1:I
+
+    const/4 v4, 0x2
+
+    new-array v4, v4, [Ljava/lang/String;
+
+    const/4 v5, 0x0
+
+    const-string v6, "Connect router (STA)"
+
+    aput-object v6, v4, v5
+
+    const/4 v5, 0x1
+
+    const-string v6, "Wi-Fi Direct (P2P)"
+
+    aput-object v6, v4, v5
+
+    new-instance v5, Landroid/widget/ArrayAdapter;
+
+    invoke-direct {v5, v0, v3, v4}, Landroid/widget/ArrayAdapter;-><init>(Landroid/content/Context;I[Ljava/lang/Object;)V
+
+    invoke-virtual {v2, v5}, Landroid/widget/ListView;->setAdapter(Landroid/widget/ListAdapter;)V
+
+    new-instance v5, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;
+
+    invoke-direct {v5, p0, v1}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;-><init>(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;Landroid/app/Dialog;)V
+
+    invoke-virtual {v2, v5}, Landroid/widget/ListView;->setOnItemClickListener(Landroid/widget/AdapterView$OnItemClickListener;)V
+
+    invoke-virtual {v1, v2}, Landroid/app/Dialog;->setContentView(Landroid/view/View;)V
+
+    const-string v2, "Network mode"
+
+    invoke-virtual {v1, v2}, Landroid/app/Dialog;->setTitle(Ljava/lang/CharSequence;)V
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v1, v2}, Landroid/app/Dialog;->setCancelable(Z)V
+
+    invoke-virtual {v1}, Landroid/app/Dialog;->show()V
+
+    return-void
+.end method
+'''
+
+
+DIALOG_LISTENER_SMALI = r'''.class final Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/widget/AdapterView$OnItemClickListener;
+
+# instance fields
+.field private final val$dialog:Landroid/app/Dialog;
+
+.field private final val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+
+# direct methods
+.method constructor <init>(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;Landroid/app/Dialog;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    iput-object p2, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;->val$dialog:Landroid/app/Dialog;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V
+    .locals 5
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "SR: dialog selected mode "
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    const/4 v0, 0x1
+
+    add-int v1, p3, v0
+
+    iget-object v2, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-virtual {v2, v1}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->setNetworkMode(I)V
+
+    iget-object v2, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;->val$dialog:Landroid/app/Dialog;
+
+    invoke-virtual {v2}, Landroid/app/Dialog;->dismiss()V
+
+    new-instance v0, Landroid/os/Handler;
+
+    invoke-direct {v0}, Landroid/os/Handler;-><init>()V
+
+    new-instance v1, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;
+
+    iget-object v2, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$1;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-direct {v1, v2}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;-><init>(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    const-wide/16 v3, 0x12c
+
+    invoke-virtual {v0, v1, v3, v4}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+.end method
+'''
+
+
+DIALOG_RUNNABLE_SMALI = r'''.class final Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+# instance fields
+.field private final val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+
+# direct methods
+.method constructor <init>(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
+    .locals 1
+
+    const-string v0, "SR: deferred onResume re-entry after dialog dismiss"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/NetworkModeDialog$2;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-virtual {v0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->onResume()V
+
+    return-void
+.end method
+'''
+
+
+def write_dialog_classes(work):
+    d = work / "smali/com/sony/imaging/app/srctrl"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "NetworkModeDialog.smali").write_text(DIALOG_SMALI, encoding="utf8")
+    (d / "NetworkModeDialog$1.smali").write_text(DIALOG_LISTENER_SMALI, encoding="utf8")
+    (d / "NetworkModeDialog$2.smali").write_text(DIALOG_RUNNABLE_SMALI, encoding="utf8")
+
+
+def write_sta_connect_poll(work):
+    d = work / "smali/com/sony/imaging/app/srctrl"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "StaConnectPoll.smali").write_text(STA_CONNECT_POLL_SMALI, encoding="utf8")
+
+
+def patch_tree(work):
+    _slog_patch.write_slog_classes(work)
+    _slog_patch.patch_uncaught_handler(work)
+    write_dialog_classes(work)
+    write_sta_connect_poll(work)
+    p = work / ROOT_STATE
+    s = p.read_text(encoding="utf-8")
+    original = s
+    s = patch_state_field(s)
+    s = patch_state_methods(s)
+    s = insert_helpers(s)
+    s = patch_on_resume_head(s)
+    s = _slog_patch.patch_slog_entries(s)
+    s = patch_on_resume(s)
+    s = patch_wifi_state(s)
+    s = patch_direct_state(s)
+    s = patch_group_failure(s)
+    s = patch_finish(s)
+    assert s != original
+    p.write_text(s, encoding="utf-8")
+
+    p = work / DD_STATE
+    s = p.read_text(encoding="utf-8")
+    s = patch_dd_fallback(s)
+    p.write_text(s, encoding="utf-8")
+    print("[+] smali patched")
+
+
+def verify(apk):
+    with zipfile.ZipFile(apk) as z:
+        dex = z.read("classes.dex")
+        manifest = z.read("AndroidManifest.xml")
+        package_utf16 = "mod.sony.imaging.app.srctrl".encode("utf-16le")
+        assert package_utf16 in manifest, "package name missing from binary manifest"
+        for token in (b"SLog$Writer", b"StaConnectPoll",
+                      b"wifisettings.WifiSettings",
+                      b"fabricated GROUP_CREATE_SUCCESS",
+                      b"SLog", b"heartbeat alive #",
+                      b"/sony/avContent", b"startGroupOwner", b"setDirectEnabled",
+                      b"enqueueStartServer", b"encodeAtPlay"):
+            assert token in dex, f"missing DEX token: {token!r}"
+    print("[+] static verification passed")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--apktool", default=os.environ.get("APKTOOL_JAR", r"D:/Project/SonyCamera/_tools/apktool/apktool.jar"))
+    ap.add_argument("--java", default=os.environ.get("JAVA_EXE") or shutil.which("java"))
+    ap.add_argument("--javac", default=os.environ.get("JAVAC_EXE") or shutil.which("javac"))
+    ap.add_argument("--keytool", default=os.environ.get("KEYTOOL_EXE") or shutil.which("keytool"))
+    ap.add_argument("--zipalign", default=os.environ.get("ZIPALIGN_EXE") or shutil.which("zipalign"))
+    ap.add_argument("--keystore", default=str(HERE / "apmodes.keystore"))
+    ap.add_argument("--keep-unsigned", action="store_true")
+    ap.add_argument("--out", default=None, help="override output apk path")
+    args = ap.parse_args()
+
+    global OUT_APK, UNSIGNED_APK, SIGNED_TMP
+    if args.out:
+        out = Path(args.out)
+        OUT_APK = out
+        UNSIGNED_APK = out.with_name(out.stem + "-unsigned.apk")
+        SIGNED_TMP = out.with_name(out.stem + "-v1.apk")
+
+    assert BASE_APK.exists(), BASE_APK
+    apktool = Path(args.apktool)
+    assert apktool.exists(), apktool
+    assert SIGNER_JAVA.exists(), SIGNER_JAVA
+    for name in ("java", "javac", "keytool", "zipalign"):
+        assert getattr(args, name), f"--{name} or {name.upper()}_EXE is required"
+
+    jt = args.keytool
+    za = Path(args.zipalign)
+    ks = Path(args.keystore)
+
+    if not ks.exists():
+        run(jt, "-genkeypair", "-storetype", "JKS", "-alias", "apmodes", "-keyalg", "RSA",
+            "-keysize", "2048", "-validity", "10000", "-keystore", ks, "-storepass", "apmodes",
+            "-keypass", "apmodes", "-dname", "CN=SonyLiveMonitor AP modes")
+
+    work = Path(tempfile.mkdtemp(prefix="apmodes-"))
+    signclasses = work / "signclasses"
+    signclasses.mkdir()
+    try:
+        base = [args.java, "-jar", str(apktool)] if args.java else [str(apktool)]
+        run(*(base + ["d", "-r", "-f", "-o", str(work / "src"), str(BASE_APK)]))
+        patch_tree(work / "src")
+        run(*(base + ["b", "-f", "-o", str(UNSIGNED_APK), str(work / "src")]))
+        run(args.javac, "-d", str(signclasses), str(SIGNER_JAVA))
+        run(args.java, "-cp", str(signclasses), "SignV1", str(UNSIGNED_APK), str(SIGNED_TMP),
+            str(ks), "apmodes", "apmodes")
+        run(za, "-f", "4", str(SIGNED_TMP), str(OUT_APK))
+        verify(OUT_APK)
+        print("[+] wrote", OUT_APK)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+        SIGNED_TMP.unlink(missing_ok=True)
+        if not args.keep_unsigned:
+            UNSIGNED_APK.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    main()

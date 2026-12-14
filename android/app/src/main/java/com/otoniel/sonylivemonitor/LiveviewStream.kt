@@ -28,7 +28,12 @@ class Frame(val jpeg: ByteArray, val sequence: Int, val receivedAtMs: Long)
  *   reciente: los atrasados se descartan en vez de encolarse.
  * - Reconexion automatica si el stream se corta.
  */
-class LiveviewStream(private val url: String) {
+class LiveviewStream(url: String, actualHost: String? = null) {
+
+    // Defensa en profundidad: el llamador ya recibe la URL reescrita por
+    // SonyCamera.startLiveview, pero si llega una URL legacy la corregimos
+    // con la IP real aprendida por SSDP antes de abrir el socket.
+    private val url: String = CameraHostRewriter.rewriteHost(url, actualHost)
 
     @Volatile private var running = false
     private val lock = Object()
@@ -143,6 +148,15 @@ class LiveviewStream(private val url: String) {
                     ((payloadHeader[5].toInt() and 0xFF) shl 8) or
                     (payloadHeader[6].toInt() and 0xFF)
             val padding = payloadHeader[7].toInt() and 0xFF
+
+            // Sanity bound: a liveview JPEG is well under 8 MB. If the header is
+            // misaligned we could read a garbage size up to 16 MB here; a huge
+            // ByteArray allocation would throw OutOfMemoryError (an Error, not
+            // caught by readerLoop), killing the process. Treat it as a broken
+            // stream and reconnect instead.
+            if (dataSize <= 0 || dataSize > 8 * 1024 * 1024) {
+                throw IOException("implausible frame size $dataSize (stream misaligned)")
+            }
 
             val data = ByteArray(dataSize)
             readFully(input, data)
