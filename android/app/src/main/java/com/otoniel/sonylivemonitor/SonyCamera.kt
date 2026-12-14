@@ -107,11 +107,25 @@ object SonyCamera {
         }
     }
 
-    /** Modo STA: el usuario introduce la IP de la camara en la red local. */
-    fun useStaHost(ip: String) {
-        cameraHost = ip
-        cameraEndpoint = "http://$ip:8080/sony/camera"
-        avContentEndpoint = "http://$ip:8080/sony/avContent"
+    /** IP introducida a mano en modo STA; sobrevive a locate(). */
+    @Volatile private var staHost: String? = null
+
+    /**
+     * Modo STA: el usuario introduce la IP de la camara en la red local.
+     * Con null/vacio se olvida la IP manual y se vuelve a los endpoints P2P.
+     */
+    fun useStaHost(ip: String?) {
+        val host = ip?.let { CameraHostRewriter.plainHost(it) }?.takeIf { it.isNotEmpty() }
+        staHost = host
+        cameraHost = host
+        if (host != null) {
+            val h = if (host.contains(':')) "[$host]" else host
+            cameraEndpoint = "http://$h:8080/sony/camera"
+            avContentEndpoint = "http://$h:8080/sony/avContent"
+        } else {
+            cameraEndpoint = DEFAULT_ENDPOINT
+            avContentEndpoint = CONTENT_ENDPOINT
+        }
     }
 
     /**
@@ -121,8 +135,9 @@ object SonyCamera {
      */
     fun locate(): Boolean {
         // Una sesion anterior pudo dejar un host DHCP; no lo reutilicemos como
-        // "real" si esta vez la camara responde por su IP P2P fija.
-        cameraHost = null
+        // "real" si esta vez la camara responde por su IP P2P fija. Una IP STA
+        // introducida a mano si se conserva.
+        cameraHost = staHost
         val directFound = ping()
         // La IP fija de la a6000 suele responder antes de necesitar SSDP. Aun
         // asi hacemos un descubrimiento corto una vez para conocer el modelo.
