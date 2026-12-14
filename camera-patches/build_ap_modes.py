@@ -75,6 +75,7 @@ NATIVE_STRINGS = {
     "vi": ("Chế độ mạng", "Dùng Wi-Fi hiện tại (STA)"),
     "zh_CN": ("网络方式选择", "保持当前 Wi-Fi 连接（STA）"),
     "zh_TW": ("網路方式選擇", "保持目前 Wi-Fi 連線（STA）"),
+    "zh_HK": ("網路方式選擇", "保持目前 Wi-Fi 連線（STA）"),
 }
 P2P_LABEL = "Wi-Fi Direct (P2P)"
 
@@ -2348,19 +2349,6 @@ def write_native_ui_classes(work):
 
     invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->removeState()V
 
-    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->getActivity()Landroid/app/Activity;
-
-    move-result-object v0
-
-    if-eqz v0, :menu_done
-
-    check-cast v0, Lcom/sony/imaging/app/base/BaseApp;
-
-    const/4 v1, 0x0
-
-    invoke-virtual {v0, v1}, Lcom/sony/imaging/app/base/BaseApp;->finish(Z)V
-
-    :menu_done
     return-void
 .end method
 
@@ -2849,6 +2837,8 @@ def patch_root_state_factory(work):
 
     const-class v1, Lcom/sony/imaging/app/srctrl/Factory$NwModeSelectLayoutFactory;
 
+    const/4 v2, 0x0
+
     invoke-static {v0, v2, v1, v2}, Lcom/sony/imaging/app/srctrl/Factory;->access$200(Ljava/lang/Class;Ljava/lang/Class;Ljava/lang/Class;Ljava/lang/Class;)V
 
 """
@@ -3022,50 +3012,34 @@ def patch_tree(work):
     print("[+] smali patched")
 
 
-def patch_app_label_arsc(work):
-    import struct
-    p = work / "resources.arsc"
-    if not p.exists():
+def check_field_access(apk, field="staPhaseB"):
+    """Instance fields must not be touched via sget/sput: the old dalvik
+    verifier cannot resolve such a reference and throws NoSuchFieldError."""
+    dexdump = os.environ.get("DEXDUMP_EXE") or shutil.which("dexdump")
+    if not dexdump:
+        print("[!] dexdump not found (set DEXDUMP_EXE); field access check skipped")
         return
-    d = bytearray(p.read_bytes())
-    def u16(o): return struct.unpack_from("<H", d, o)[0]
-    def u32(o): return struct.unpack_from("<I", d, o)[0]
-    off = u16(2)
-    shsz = u16(off + 2); ssize = u32(off + 4); strcount = u32(off + 8)
-    flags = u32(off + 16); strsstart = u32(off + 20)
-    if not (flags & 0x100):  # not UTF-8 pool
-        print("[!] app label: pool not utf8, skipped")
-        return
-    gdata = off + strsstart
-    goffs = [u32(off + shsz + 4 * i) for i in range(strcount)]
-    mapping = {
-        "智能遥控": "刀法遥控",
-        "智慧遙控": "刀法遥控",
-        "智能\n遥控": "刀法\n遥控",
-        "智慧\n遙控": "刀法\n遥控",
-    }
-    changed = 0
-    for i in range(strcount):
-        q = gdata + goffs[i]
-        l0 = d[q]
-        q += 2 if (l0 & 0x80) else 1
-        l1 = d[q]
-        if l1 & 0x80:
-            nbytes = ((l1 & 0x7f) << 8) | d[q + 1]; q += 2
-        else:
-            nbytes = l1; q += 1
-        try:
-            val = bytes(d[q:q + nbytes]).decode("utf-8")
-        except Exception:
-            continue
-        if val in mapping:
-            new = mapping[val].encode("utf-8")
-            if len(new) == nbytes:
-                d[q:q + nbytes] = new
-                changed += 1
-    if changed:
-        p.write_bytes(bytes(d))
-    print(f"[+] app label zh -> 刀法遥控 ({changed} entries)")
+    with zipfile.ZipFile(apk) as z:
+        dex = z.read("classes.dex")
+    fd, tmp = tempfile.mkstemp(suffix=".dex")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(dex)
+        out = subprocess.run([dexdump, "-d", tmp], capture_output=True,
+                             text=True, errors="replace").stdout
+    finally:
+        os.remove(tmp)
+    lines = out.splitlines()
+    for i, line in enumerate(lines):
+        if f"name          : '{field}'" in line:
+            access = ""
+            for nxt in lines[i + 1:i + 6]:
+                if "access" in nxt:
+                    access = nxt.strip()
+                    break
+            assert "STATIC" not in access, f"{field} must be an instance field: {access}"
+    bad = [l.strip() for l in lines if f"->{field}" in l and ("sget" in l or "sput" in l)]
+    assert not bad, f"static access to instance field {field}: {bad[:3]}"
 
 
 def verify(apk):
@@ -3096,6 +3070,7 @@ def verify(apk):
             assert footer_png[:8] == b"\x89PNG\r\n\x1a\n", "WiFi Settings footer background missing or invalid"
             width, height = struct.unpack(">II", footer_png[16:24])
             assert (width, height) == (640, 52), f"unexpected footer background size: {width}x{height}"
+    check_field_access(apk)
     print("[+] static verification passed")
 
 
