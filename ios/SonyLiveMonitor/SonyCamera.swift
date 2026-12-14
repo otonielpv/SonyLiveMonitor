@@ -6,11 +6,73 @@ struct CameraError: LocalizedError {
     var errorDescription: String? { message }
 }
 
+/// Modo STA (camara conectada a un router): la camara recibe otra IP por
+/// DHCP pero sigue devolviendo URLs con la IP fija del modo P2P
+/// (192.168.122.1). Solo se reescribe ese host; puerto, ruta y query se
+/// conservan y cualquier otra URL queda intacta.
+enum CameraHostRewriter {
+
+    static let legacyHost = "192.168.122.1"
+
+    /// Host sin corchetes ni zona IPv6, sin espacios.
+    static func plainHost(_ host: String) -> String {
+        let trimmed = host.trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+        return trimmed.split(separator: "%", maxSplits: 1).first.map(String.init) ?? trimmed
+    }
+
+    static func rewriteHost(_ urlString: String, to actualHost: String?) -> String {
+        guard let candidate = actualHost.map(plainHost), !candidate.isEmpty,
+              candidate != legacyHost,
+              var parts = URLComponents(string: urlString),
+              let current = parts.host, plainHost(current) == legacyHost else { return urlString }
+        // URLComponents espera los literales IPv6 entre corchetes.
+        parts.host = candidate.contains(":") ? "[\(candidate)]" : candidate
+        return parts.string ?? urlString
+    }
+}
+
 /// Cliente minimo de la Sony Camera Remote API (JSON-RPC sobre HTTP).
 enum SonyCamera {
 
-    static let defaultEndpoint = "http://192.168.122.1:8080/sony/camera"
-    static let contentEndpoint = "http://192.168.122.1:8080/sony/avContent"
+    private static let staHostKey = "sta_host"
+    private static let hostLock = NSLock()
+    private static var storedStaHost: String? = {
+        let saved = UserDefaults.standard.string(forKey: "sta_host").map(CameraHostRewriter.plainHost)
+        return saved?.isEmpty == false ? saved : nil
+    }()
+
+    /// IP de la camara en modo STA (introducida a mano); nil = modo P2P.
+    static var staHost: String? {
+        hostLock.lock(); defer { hostLock.unlock() }
+        return storedStaHost
+    }
+
+    /// Guarda la IP STA; nil o vacio vuelve al modo P2P (192.168.122.1).
+    static func setStaHost(_ host: String?) {
+        let plain = host.map(CameraHostRewriter.plainHost).flatMap { $0.isEmpty ? nil : $0 }
+        hostLock.lock()
+        storedStaHost = plain
+        hostLock.unlock()
+        if let plain {
+            UserDefaults.standard.set(plain, forKey: staHostKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: staHostKey)
+        }
+    }
+
+    private static var baseUrl: String {
+        guard let host = staHost else { return "http://\(CameraHostRewriter.legacyHost):8080/sony" }
+        return "http://\(host.contains(":") ? "[\(host)]" : host):8080/sony"
+    }
+
+    static var defaultEndpoint: String { baseUrl + "/camera" }
+    static var contentEndpoint: String { baseUrl + "/avContent" }
+
+    /// Corrige URLs devueltas por la camara (liveview, galeria) en modo STA.
+    static func rewrite(_ urlString: String) -> String {
+        CameraHostRewriter.rewriteHost(urlString, to: staHost)
+    }
 
     private static let idLock = NSLock()
     private static var nextId = 0
@@ -100,6 +162,7 @@ enum SonyCamera {
         }
 
         var out = "SonyLiveMonitor diagnostics (iOS)\n"
+        out += "Network mode: \(staHost.map { "STA (\($0))" } ?? "P2P")\n"
         out += "Camera endpoint: \(defaultEndpoint)\n"
         out += "getVersions: \(probe("getVersions"))\n"
         out += "getApplicationInfo: \(probe("getApplicationInfo"))\n"
@@ -120,6 +183,6 @@ enum SonyCamera {
         guard let url = try call("startLiveview", endpoint: endpoint).first as? String else {
             throw CameraError("startLiveview: no URL in response")
         }
-        return url
+        return rewrite(url)
     }
 }

@@ -581,6 +581,7 @@ struct ShutterOverlay: View {
 
 struct ConnectHelpView: View {
     @Environment(\.dismiss) private var dismiss
+    @State private var staHost = SonyCamera.staHost ?? ""
 
     var body: some View {
         NavigationStack {
@@ -595,6 +596,15 @@ struct ConnectHelpView: View {
                           systemImage: "arrow.clockwise")
                     Label("The first time, iOS will ask permission to find devices on the local network — allow it, or the camera will be unreachable.",
                           systemImage: "exclamationmark.triangle")
+
+                    Divider()
+                    Text("Router (STA) mode").font(.headline)
+                    Text("With the patched Smart Remote the camera can join a router instead of creating its own network. Choose **Connect router (STA)** on the camera, join the same router on this iPhone and type the IP shown in the camera's password field. Leave it empty for the normal direct (P2P) mode.")
+                    TextField("Camera IP (empty = P2P)", text: $staHost)
+                        .keyboardType(.numbersAndPunctuation)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .textFieldStyle(.roundedBorder)
                 }
                 .padding()
             }
@@ -602,7 +612,10 @@ struct ConnectHelpView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button("Done") {
+                        SonyCamera.setStaHost(staHost)
+                        dismiss()
+                    }
                 }
             }
         }
