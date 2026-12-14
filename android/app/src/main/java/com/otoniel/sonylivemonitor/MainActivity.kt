@@ -120,6 +120,8 @@ class MainActivity : Activity() {
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
     @Volatile private var directNetwork: Network? = null
+    /** Conectado a la camara en modo STA (misma red local, sin Wi-Fi Direct). */
+    @Volatile private var staConnected = false
     private var directCallback: ConnectivityManager.NetworkCallback? = null
     private var pendingWifiCredentials: Pair<String, String>? = null
 
@@ -722,6 +724,7 @@ class MainActivity : Activity() {
         btnConnect = chip(appChips, "Connect") {
             when {
                 directNetwork != null -> disconnectCamera()
+                staConnected -> disconnectSta()
                 else -> showModeDialog()
             }
         }
@@ -1576,6 +1579,7 @@ class MainActivity : Activity() {
                         SonyCamera.locate()
                     }
                     runOnUiThread {
+                        staConnected = ok
                         btnConnect.text = if (ok) "Disconnect" else "Connect"
                         if (!ok) toast("Camera not found")
                     }
@@ -1598,7 +1602,10 @@ class MainActivity : Activity() {
         }
         radioGroup.addView(rbSta)
         radioGroup.addView(rbP2p)
-        rbSta.isChecked = true
+        // P2P (Wi-Fi Direct) es el modo de la app de Sony sin parchear: es el
+        // valor por defecto; despues se recuerda el ultimo modo usado.
+        val prefs = getPreferences(MODE_PRIVATE)
+        if (prefs.getString("netMode", "p2p") == "sta") rbSta.isChecked = true else rbP2p.isChecked = true
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 24, 48, 8)
@@ -1612,7 +1619,19 @@ class MainActivity : Activity() {
             )
             .setView(box)
             .setPositiveButton("Connect") { _, _ ->
-                if (radioGroup.checkedRadioButtonId == 1002) showConnectDialog() else showStaDialog()
+                if (radioGroup.checkedRadioButtonId == 1002) {
+                    prefs.edit().putString("netMode", "p2p").apply()
+                    SonyCamera.useStaHost(null)
+                    // Como antes: con credenciales guardadas se conecta directamente
+                    // (pulsacion larga en Connect para cambiarlas).
+                    val ssid = prefs.getString("ssid", "") ?: ""
+                    val pass = prefs.getString("pass", "") ?: ""
+                    if (pass.isEmpty() || ssid.startsWith("DIRECT-00000")) showConnectDialog()
+                    else connectDirect(ssid, pass)
+                } else {
+                    prefs.edit().putString("netMode", "sta").apply()
+                    showStaDialog()
+                }
             }
             .setNegativeButton("Cancel", null)
             .show()
@@ -1796,6 +1815,14 @@ class MainActivity : Activity() {
         }
         wifi.reconnect()
         watchForCameraNetwork()
+    }
+
+    /** Modo STA: olvida la IP manual; la red del movil no se toca. */
+    private fun disconnectSta() {
+        staConnected = false
+        SonyCamera.useStaHost(null)
+        btnConnect.text = "Connect"
+        toast("Camera disconnected")
     }
 
     /** Suelta la WiFi de la camara y deja al movil volver a su red anterior. */
@@ -2030,10 +2057,18 @@ class MainActivity : Activity() {
             return
         }
 
-        // Modo STA (camara en la red local): no hay red TRANSPORT_WIFI que
-        // esperar; la subred local responde sin binding.
+        // Modo STA (camara en la red local). Si el movil esta en una Wi-Fi
+        // (router), atarse a ella: un router portatil sin Internet no es la
+        // ruta por defecto y con datos moviles activos el trafico se iria por
+        // la red movil. Si no hay Wi-Fi (la camara esta en el hotspot del
+        // propio movil) no hay red que esperar: sin binding.
         if (SonyCamera.cameraHost != null) {
-            connectivity.bindProcessToNetwork(null)
+            @Suppress("DEPRECATION")
+            val wifiNetwork = connectivity.allNetworks.firstOrNull {
+                connectivity.getNetworkCapabilities(it)
+                    ?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+            }
+            connectivity.bindProcessToNetwork(wifiNetwork)
             return
         }
 
