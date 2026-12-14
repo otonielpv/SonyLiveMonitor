@@ -165,7 +165,7 @@ final class GalleryModel: ObservableObject {
 
     /// GET sincrono: usar siempre fuera del hilo principal.
     static func fetch(_ urlString: String) throws -> Data {
-        guard let url = URL(string: urlString) else { throw CameraError("bad url: \(urlString)") }
+        guard let url = URL(string: SonyCamera.rewrite(urlString)) else { throw CameraError("bad url: \(urlString)") }
         let semaphore = DispatchSemaphore(value: 0)
         var outcome: Result<Data, Error> = .failure(CameraError("no response"))
         session.dataTask(with: url) { data, response, error in
@@ -292,7 +292,7 @@ final class GalleryModel: ObservableObject {
             self.download = DownloadState(title: original.fileName, detail: "\(position) of \(total)",
                                           percent: nil, thumbKey: image.thumbnail)
         }
-        guard let url = URL(string: original.url) else { throw CameraError("bad url") }
+        guard let url = URL(string: SonyCamera.rewrite(original.url)) else { throw CameraError("bad url") }
         let (bytes, response) = try await Self.session.bytes(from: url)
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             throw CameraError("HTTP \(http.statusCode)")
