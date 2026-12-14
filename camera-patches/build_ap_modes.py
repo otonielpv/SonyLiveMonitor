@@ -17,6 +17,7 @@ input and is preserved byte-for-byte apart from the targeted smali edits.
 import argparse
 import os
 import shutil
+import struct
 import subprocess
 import tempfile
 import zipfile
@@ -1742,7 +1743,7 @@ def write_native_ui_classes(work):
     if-eq p1, v0, :cond_1
 
     :cond_0
-    const/4 v0, 0x0
+    const/4 v0, 0x1
 
     invoke-static {p0, v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->lookup(Landroid/content/res/Resources;I)Ljava/lang/String;
 
@@ -1766,6 +1767,91 @@ def write_native_ui_classes(work):
     invoke-static {p0, v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->lookup(Landroid/content/res/Resources;I)Ljava/lang/String;
 
     move-result-object v0
+
+    return-object v0
+.end method
+
+
+.method public static getFooter(Landroid/content/res/Resources;)Ljava/lang/String;
+    .locals 3
+
+    .prologue
+    invoke-virtual {p0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+
+    move-result-object v0
+
+    iget-object v0, v0, Landroid/content/res/Configuration;->locale:Ljava/util/Locale;
+
+    invoke-virtual {v0}, Ljava/util/Locale;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "zh_TW"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :check_zh_hk
+
+    const-string v0, "選擇  進入  "
+
+    return-object v0
+
+    :check_zh_hk
+    const-string v1, "zh_HK"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :check_zh_cn
+
+    const-string v0, "選擇  進入  "
+
+    return-object v0
+
+    :check_zh_cn
+    const-string v1, "zh"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :not_zh
+
+    const-string v0, "选择  确定  "
+
+    return-object v0
+
+    :not_zh
+    const-string v1, "es"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :not_es
+
+    const-string v0, "Seleccionar  Introducir  "
+
+    return-object v0
+
+    :not_es
+    const-string v1, "ja"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :not_ja
+
+    const-string v0, "選択  決定  "
+
+    return-object v0
+
+    :not_ja
+    const-string v0, "Select  Enter  "
 
     return-object v0
 .end method
@@ -1922,6 +2008,9 @@ def write_native_ui_classes(work):
 # virtual methods
 .method public abstract onSelect(I)V
 .end method
+
+.method public abstract onMenu()V
+.end method
 '''
 
     layout = r'''.class public Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;
@@ -1978,6 +2067,18 @@ def write_native_ui_classes(work):
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
     :cond_0
+    :try_start_deco
+    invoke-static {p0, v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->decorate(Lcom/sony/imaging/app/fw/Layout;Landroid/view/View;)V
+    :try_end_deco
+    .catch Ljava/lang/Throwable; {:try_start_deco .. :try_end_deco} :catch_deco
+
+    return-object v0
+
+    :catch_deco
+    const-string v1, "SR: deco outer err"
+
+    invoke-static {v1}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
     return-object v0
 .end method
 
@@ -2079,6 +2180,30 @@ def write_native_ui_classes(work):
     .locals 1
 
     .prologue
+    const/16 v0, 0x212
+
+    if-ne p2, v0, :check_menu_keycode
+
+    goto :handle_menu
+
+    :check_menu_keycode
+    const/16 v0, 0x52
+
+    if-ne p1, v0, :pass_key
+
+    :handle_menu
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->callback:Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;
+
+    if-eqz v0, :consume_menu
+
+    invoke-interface {v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;->onMenu()V
+
+    :consume_menu
+    const/4 v0, 0x1
+
+    return v0
+
+    :pass_key
     const/4 v0, -0x1
 
     return v0
@@ -2209,6 +2334,33 @@ def write_native_ui_classes(work):
     invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->removeState()V
 
     :goto_0
+    return-void
+.end method
+
+
+.method public onMenu()V
+    .locals 2
+
+    .prologue
+    const-string v0, "SR: NwModeSelect MENU exit"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->removeState()V
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :menu_done
+
+    check-cast v0, Lcom/sony/imaging/app/base/BaseApp;
+
+    const/4 v1, 0x0
+
+    invoke-virtual {v0, v1}, Lcom/sony/imaging/app/base/BaseApp;->finish(Z)V
+
+    :menu_done
     return-void
 .end method
 
@@ -2345,6 +2497,320 @@ def write_native_ui_classes(work):
 .end method
 '''
 
+    decorator = r'''.class public Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;
+.super Ljava/lang/Object;
+.source "NwModeSelectDecorator.java"
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    .prologue
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+.method public static decorate(Lcom/sony/imaging/app/fw/Layout;Landroid/view/View;)V
+    .locals 3
+
+    .prologue
+    :try_start_0
+    const-string v0, "SR: deco start"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/fw/Layout;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :done
+
+    if-eqz p1, :done
+
+    check-cast p1, Landroid/view/ViewGroup;
+
+    invoke-static {p0, p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->addFooter(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
+
+    invoke-static {p0, p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->addWifi(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
+
+    :done
+    const-string v0, "SR: deco end"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    const-string v0, "SR: deco err"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+
+.method public static addFooter(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
+    .locals 10
+
+    .prologue
+    :try_start_footer
+    invoke-virtual {p0}, Lcom/sony/imaging/app/fw/Layout;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :footer_done
+
+    new-instance v1, Landroid/widget/RelativeLayout;
+
+    invoke-direct {v1, v0}, Landroid/widget/RelativeLayout;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v0}, Landroid/app/Activity;->getAssets()Landroid/content/res/AssetManager;
+
+    move-result-object v2
+
+    const-string v3, "wifisettings_footer_background.png"
+
+    invoke-virtual {v2, v3}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+
+    move-result-object v3
+
+    invoke-static {v3}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
+
+    move-result-object v4
+
+    invoke-virtual {v3}, Ljava/io/InputStream;->close()V
+
+    invoke-virtual {v0}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v5
+
+    new-instance v6, Landroid/graphics/drawable/BitmapDrawable;
+
+    invoke-direct {v6, v5, v4}, Landroid/graphics/drawable/BitmapDrawable;-><init>(Landroid/content/res/Resources;Landroid/graphics/Bitmap;)V
+
+    invoke-virtual {v1, v6}, Landroid/view/View;->setBackgroundDrawable(Landroid/graphics/drawable/Drawable;)V
+
+    new-instance v2, Landroid/widget/RelativeLayout$LayoutParams;
+
+    const/4 v3, -0x1
+
+    const/16 v4, 0x34
+
+    invoke-direct {v2, v3, v4}, Landroid/widget/RelativeLayout$LayoutParams;-><init>(II)V
+
+    const/16 v3, 0xc
+
+    invoke-virtual {v2, v3}, Landroid/widget/RelativeLayout$LayoutParams;->addRule(I)V
+
+    new-instance v7, Landroid/widget/TextView;
+
+    invoke-direct {v7, v0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+
+    invoke-static {v5}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->getFooter(Landroid/content/res/Resources;)Ljava/lang/String;
+
+    move-result-object v8
+
+    invoke-virtual {v7, v8}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    const v8, 0x01030085
+
+    invoke-virtual {v7, v0, v8}, Landroid/widget/TextView;->setTextAppearance(Landroid/content/Context;I)V
+
+    const/16 v8, 0x15
+
+    invoke-virtual {v7, v8}, Landroid/widget/TextView;->setGravity(I)V
+
+    new-instance v8, Landroid/widget/RelativeLayout$LayoutParams;
+
+    const/16 v3, 0x262
+
+    const/16 v4, 0x28
+
+    invoke-direct {v8, v3, v4}, Landroid/widget/RelativeLayout$LayoutParams;-><init>(II)V
+
+    const/16 v3, 0xf
+
+    const/4 v4, 0x6
+
+    const/4 v9, 0x0
+
+    invoke-virtual {v8, v3, v4, v9, v9}, Landroid/widget/RelativeLayout$LayoutParams;->setMargins(IIII)V
+
+    invoke-virtual {v1, v7, v8}, Landroid/widget/RelativeLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    invoke-virtual {p1, v1, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    const-string v3, "SR: deco WiFi Settings footer ok"
+
+    invoke-static {v3}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    :footer_done
+    :try_end_footer
+    .catch Ljava/lang/Throwable; {:try_start_footer .. :try_end_footer} :footer_fallback
+
+    return-void
+
+    :footer_fallback
+    const-string v0, "SR: WiFi Settings footer background failed; using glyph text fallback"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-static {p0, p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->addFooterFallback(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
+
+    return-void
+.end method
+
+
+.method public static addFooterFallback(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
+    .locals 5
+
+    .prologue
+    :try_start_0
+    invoke-virtual {p0}, Lcom/sony/imaging/app/fw/Layout;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :done
+
+    new-instance v1, Landroid/widget/TextView;
+
+    invoke-direct {v1, v0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v0}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v2
+
+    invoke-static {v2}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->getFooter(Landroid/content/res/Resources;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    const v3, 0x01030085
+
+    invoke-virtual {v1, v0, v3}, Landroid/widget/TextView;->setTextAppearance(Landroid/content/Context;I)V
+
+    const/16 v2, 0x15
+
+    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setGravity(I)V
+
+    new-instance v2, Landroid/widget/RelativeLayout$LayoutParams;
+
+    const/4 v3, -0x1
+
+    const/16 v4, 0x34
+
+    invoke-direct {v2, v3, v4}, Landroid/widget/RelativeLayout$LayoutParams;-><init>(II)V
+
+    const/16 v3, 0xc
+
+    invoke-virtual {v2, v3}, Landroid/widget/RelativeLayout$LayoutParams;->addRule(I)V
+
+    invoke-virtual {p1, v1, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    const-string v3, "SR: deco footer ok"
+
+    invoke-static {v3}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    :done
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    const-string v0, "SR: deco footer err"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+
+.method public static addWifi(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
+    .locals 6
+
+    .prologue
+    :try_start_0
+    invoke-virtual {p0}, Lcom/sony/imaging/app/fw/Layout;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :done
+
+    new-instance v1, Landroid/widget/ImageView;
+
+    invoke-direct {v1, v0}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v0}, Landroid/app/Activity;->getAssets()Landroid/content/res/AssetManager;
+
+    move-result-object v2
+
+    const-string v3, "wifi_header.png"
+
+    invoke-virtual {v2, v3}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+
+    move-result-object v3
+
+    invoke-static {v3}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
+
+    move-result-object v4
+
+    invoke-virtual {v3}, Ljava/io/InputStream;->close()V
+
+    invoke-virtual {v1, v4}, Landroid/widget/ImageView;->setImageBitmap(Landroid/graphics/Bitmap;)V
+
+    new-instance v2, Landroid/widget/RelativeLayout$LayoutParams;
+
+    const/4 v3, -0x2
+
+    const/4 v4, -0x2
+
+    invoke-direct {v2, v3, v4}, Landroid/widget/RelativeLayout$LayoutParams;-><init>(II)V
+
+    const/16 v3, 0xa
+
+    invoke-virtual {v2, v3}, Landroid/widget/RelativeLayout$LayoutParams;->addRule(I)V
+
+    const/16 v3, 0xb
+
+    invoke-virtual {v2, v3}, Landroid/widget/RelativeLayout$LayoutParams;->addRule(I)V
+
+    const/4 v3, 0x0
+
+    const/16 v4, 0x11
+
+    const/16 v5, 0x28
+
+    invoke-virtual {v2, v3, v4, v5, v3}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
+
+    invoke-virtual {p1, v1, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    const-string v3, "SR: deco wifi ok"
+
+    invoke-static {v3}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    :done
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    const-string v0, "SR: deco wifi err"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    return-void
+.end method
+'''
+
     _write(work, "NwModeSelectStrings.smali", strings)
     _write(work, "NwModeSelectAdapter.smali", adapter)
     _write(work, "NwModeSelectAdapter$1.smali", adapter_click)
@@ -2352,6 +2818,7 @@ def write_native_ui_classes(work):
     _write(work, "NwModeSelectLayout.smali", layout)
     _write(work, "NwModeSelectState.smali", state)
     _write(work, "NwModeSelectState$1.smali", state_runnable)
+    _write(work, "NwModeSelectDecorator.smali", decorator)
 
     fac_path = work / "smali" / "com" / "sony" / "imaging" / "app" / "srctrl" / "Factory$NwModeSelectLayoutFactory.smali"
     fac_path.write_text(layout_factory, encoding="utf8")
@@ -2359,16 +2826,20 @@ def write_native_ui_classes(work):
 
 
 def patch_root_state_factory(work):
+    """Register ID_MODESELECT in Factory$RootStateFactory — mirrors the
+    EXITSCREEN reference: BaseApp.finish() opens the exit screen via
+    root(RootContainer).addChildState("EXITSCREEN", null), and RootContainer's
+    StateFactory is RootStateFactory (fw/Factory ctor registers RootContainer
+    with getTop()=RootStateFactory)."""
     p = work / ROOT_FACTORY
     s = p.read_text(encoding="utf-8")
     anchor = "Factory;->access$300(Ljava/lang/Class;Ljava/lang/Class;Ljava/lang/Class;Ljava/lang/Class;)V"
     assert s.count(anchor) == 1, "RootStateFactory FORCE_EXITSCREEN anchor not unique"
     a = s.index(anchor)
-    b = s.index("return-void", a) + len("return-void")
-    assert s[b:b + len("\n.end method")] == "\n.end method", "unexpected RootStateFactory tail"
-    add = """
-
-    const-string v0, "ID_MODESELECT"
+    b = s.index("return-void", a)
+    assert s[b:b + len("return-void\n.end method")] == "return-void\n.end method", \
+        "unexpected RootStateFactory tail"
+    add = """    const-string v0, "ID_MODESELECT"
 
     const-class v1, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;
 
@@ -2380,7 +2851,7 @@ def patch_root_state_factory(work):
 
     invoke-static {v0, v2, v1, v2}, Lcom/sony/imaging/app/srctrl/Factory;->access$200(Ljava/lang/Class;Ljava/lang/Class;Ljava/lang/Class;Ljava/lang/Class;)V
 
-    return-void"""
+"""
     s = s[:b] + add + s[b:]
     p.write_text(s, encoding="utf-8")
     print("[+] RootStateFactory: ID_MODESELECT registered")
@@ -2389,7 +2860,7 @@ def patch_root_state_factory(work):
 def patch_native_ui_helper(text):
     a, b = method_span(text, ".method private maybeShowNetworkModeDialog()Z")
     native = """.method private maybeShowNetworkModeDialog()Z
-    .locals 3
+    .locals 4
 
     .prologue
     iget v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->networkMode:I
@@ -2406,15 +2877,42 @@ def patch_native_ui_helper(text):
 
     invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
 
+    :try_start_0
     sput-object p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->owner:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
 
-    const-string v0, "ID_MODESELECT"
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->getActivity()Landroid/app/Activity;
 
-    const/4 v1, 0x0
+    move-result-object v0
 
-    invoke-virtual {p0, v0, v1}, Lcom/sony/imaging/app/fw/ContainerState;->addChildState(Ljava/lang/String;Landroid/os/Bundle;)Lcom/sony/imaging/app/fw/StateHandle;
+    check-cast v0, Lcom/sony/imaging/app/base/BaseApp;
 
-    move-result-object v2
+    iget-object v0, v0, Lcom/sony/imaging/app/base/BaseApp;->root:Lcom/sony/imaging/app/fw/RootContainer;
+
+    const-string v1, "ID_MODESELECT"
+
+    invoke-virtual {v0, v1}, Lcom/sony/imaging/app/fw/RootContainer;->getState(Ljava/lang/String;)Lcom/sony/imaging/app/fw/State;
+
+    move-result-object v3
+
+    if-eqz v3, :catch_0
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Lcom/sony/imaging/app/fw/RootContainer;->addChildState(Ljava/lang/String;Landroid/os/Bundle;)Lcom/sony/imaging/app/fw/StateHandle;
+
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :catch_0
+    const-string v0, "SR: native ui open failed - legacy dialog fallback"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-static {p0}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog;->show(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
 
     const/4 v0, 0x1
 
@@ -2454,9 +2952,20 @@ def patch_native_ui_helper(text):
 
     invoke-static {v1, v2, v3}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
 
-    move-result v0
+    move-result v1
+
+    const/4 v3, 0x1
+
+    if-eq v1, v3, :cond_0
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    return v0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    return v0
 
     :catch_0
     return v0
@@ -2472,6 +2981,18 @@ def patch_tree(work):
     write_dialog_classes(work)
     write_sta_connect_poll(work)
     if NATIVE_UI:
+        for asset_name, expected_size in (
+                ("wifi_header.png", (48, 32)),
+                ("wifisettings_footer_background.png", (640, 52))):
+            asset_src = HERE / "assets" / asset_name
+            assert asset_src.is_file(), f"native UI asset missing: {asset_src}"
+            asset_data = asset_src.read_bytes()
+            assert asset_data[:8] == b"\x89PNG\r\n\x1a\n", f"invalid PNG asset: {asset_name}"
+            actual_size = struct.unpack(">II", asset_data[16:24])
+            assert actual_size == expected_size, f"{asset_name}: expected {expected_size}, got {actual_size}"
+            asset_dst = work / "assets" / asset_name
+            asset_dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(asset_src, asset_dst)
         write_native_ui_classes(work)
     p = work / ROOT_STATE
     s = p.read_text(encoding="utf-8")
@@ -2501,6 +3022,52 @@ def patch_tree(work):
     print("[+] smali patched")
 
 
+def patch_app_label_arsc(work):
+    import struct
+    p = work / "resources.arsc"
+    if not p.exists():
+        return
+    d = bytearray(p.read_bytes())
+    def u16(o): return struct.unpack_from("<H", d, o)[0]
+    def u32(o): return struct.unpack_from("<I", d, o)[0]
+    off = u16(2)
+    shsz = u16(off + 2); ssize = u32(off + 4); strcount = u32(off + 8)
+    flags = u32(off + 16); strsstart = u32(off + 20)
+    if not (flags & 0x100):  # not UTF-8 pool
+        print("[!] app label: pool not utf8, skipped")
+        return
+    gdata = off + strsstart
+    goffs = [u32(off + shsz + 4 * i) for i in range(strcount)]
+    mapping = {
+        "智能遥控": "刀法遥控",
+        "智慧遙控": "刀法遥控",
+        "智能\n遥控": "刀法\n遥控",
+        "智慧\n遙控": "刀法\n遥控",
+    }
+    changed = 0
+    for i in range(strcount):
+        q = gdata + goffs[i]
+        l0 = d[q]
+        q += 2 if (l0 & 0x80) else 1
+        l1 = d[q]
+        if l1 & 0x80:
+            nbytes = ((l1 & 0x7f) << 8) | d[q + 1]; q += 2
+        else:
+            nbytes = l1; q += 1
+        try:
+            val = bytes(d[q:q + nbytes]).decode("utf-8")
+        except Exception:
+            continue
+        if val in mapping:
+            new = mapping[val].encode("utf-8")
+            if len(new) == nbytes:
+                d[q:q + nbytes] = new
+                changed += 1
+    if changed:
+        p.write_bytes(bytes(d))
+    print(f"[+] app label zh -> 刀法遥控 ({changed} entries)")
+
+
 def verify(apk):
     with zipfile.ZipFile(apk) as z:
         dex = z.read("classes.dex")
@@ -2516,9 +3083,19 @@ def verify(apk):
             assert token in dex, f"missing DEX token: {token!r}"
         if NATIVE_UI:
             for token in (b"NwModeSelectLayout", b"NwModeSelectStrings",
-                          b"NwModeSelectState", b"ID_MODESELECT",
-                          b"mod_srctrl_ui_style"):
+                          b"NwModeSelectState",
+                          b"onMenu", b"ID_MODESELECT",
+                          b"mod_srctrl_ui_style", b"NwModeSelectDecorator",
+                          b"wifisettings_footer_background.png"):
                 assert token in dex, f"missing native-ui DEX token: {token!r}"
+            wifi_png = z.read("assets/wifi_header.png")
+            assert wifi_png[:8] == b"\x89PNG\r\n\x1a\n", "bundled Wi-Fi asset missing or invalid"
+            width, height = struct.unpack(">II", wifi_png[16:24])
+            assert (width, height) == (48, 32), f"unexpected Wi-Fi PNG size: {width}x{height}"
+            footer_png = z.read("assets/wifisettings_footer_background.png")
+            assert footer_png[:8] == b"\x89PNG\r\n\x1a\n", "WiFi Settings footer background missing or invalid"
+            width, height = struct.unpack(">II", footer_png[16:24])
+            assert (width, height) == (640, 52), f"unexpected footer background size: {width}x{height}"
     print("[+] static verification passed")
 
 

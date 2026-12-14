@@ -53,9 +53,9 @@ the reference if something fails.
 
 > **Camera patch sources.** This repository ships only the patch **build
 > scripts** (`camera-patches/build_ap_modes.py`, `_slog_patch.py`,
-> `verify_ap_modes.py`, `SignV1.java`), which you run against your own copy of
-> Sony's Smart Remote Control. The device-verified patched build and the full
-> reverse-engineering notes are maintained in the contributor's repository:
+> `SignV1.java`), which you run against your own copy of Sony's Smart Remote
+> Control. The device-verified patched build and the full reverse-engineering
+> notes are maintained in the contributor's repository:
 > <https://github.com/xRetia/SonyLiveMonitor>. No Sony binaries are redistributed
 > here.
 
