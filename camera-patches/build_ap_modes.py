@@ -2635,17 +2635,6 @@ def write_native_ui_classes(work):
 
     invoke-virtual {v7, v8}, Landroid/widget/TextView;->setGravity(I)V
 
-    invoke-static {p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
-
-    move-result-object v8
-
-    if-eqz v8, :skip_footer_typeface
-
-    invoke-virtual {v7, v8}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
-
-    :skip_footer_typeface
-
-
     new-instance v8, Landroid/widget/RelativeLayout$LayoutParams;
 
     const/16 v3, 0x262
@@ -2753,124 +2742,8 @@ def write_native_ui_classes(work):
 .end method
 
 
-.method public static findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
-    .locals 5
-
-    .prologue
-    const/4 v0, 0x0
-
-    if-nez p0, :search_root
-
-    return-object v0
-
-    :search_root
-    invoke-virtual {p0}, Landroid/view/ViewGroup;->getChildCount()I
-
-    move-result v1
-
-    const/4 v2, 0x0
-
-    :child_loop
-    if-lt v2, v1, :inspect_child
-
-    return-object v0
-
-    :inspect_child
-    invoke-virtual {p0, v2}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
-
-    move-result-object v3
-
-    if-nez v3, :check_view
-
-    :next_child
-    add-int/lit8 v2, v2, 0x1
-
-    goto :child_loop
-
-    :check_view
-    instance-of v4, v3, Landroid/widget/TextView;
-
-    if-nez v4, :check_text
-
-    instance-of v4, v3, Landroid/view/ViewGroup;
-
-    if-nez v4, :recurse_group
-
-    goto :next_child
-
-    :check_text
-    move-object v4, v3
-
-    check-cast v4, Landroid/widget/TextView;
-
-    invoke-virtual {v4}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
-
-    move-result-object v4
-
-    if-nez v4, :compare_text
-
-    goto :next_child
-
-    :compare_text
-    invoke-virtual {v4}, Ljava/lang/Object;->toString()Ljava/lang/String;
-
-    move-result-object v4
-
-    const-string v5, "选择"
-
-    invoke-virtual {v4, v5}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result v5
-
-    if-nez v5, :match_text
-
-    const-string v5, "選擇"
-
-    invoke-virtual {v4, v5}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result v5
-
-    if-eqz v5, :try_recurse
-
-    :match_text
-    move-object v4, v3
-
-    check-cast v4, Landroid/widget/TextView;
-
-    invoke-virtual {v4}, Landroid/widget/TextView;->getTypeface()Landroid/graphics/Typeface;
-
-    move-result-object v0
-
-    if-eqz v0, :next_child
-
-    return-object v0
-
-    :try_recurse
-    instance-of v4, v3, Landroid/view/ViewGroup;
-
-    if-nez v4, :recurse_group
-
-    goto :next_child
-
-    :recurse_group
-    move-object v4, v3
-
-    check-cast v4, Landroid/view/ViewGroup;
-
-    invoke-static {v4}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
-
-    move-result-object v0
-
-    if-eqz v0, :next_child
-
-    return-object v0
-
-    goto :next_child
-.end method
-
-
 .method public static addWifi(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
-    .locals 7
+    .locals 6
 
     .prologue
     :try_start_0
@@ -2903,12 +2776,6 @@ def write_native_ui_classes(work):
     const/16 v3, 0xb
 
     invoke-virtual {v2, v3}, Landroid/widget/RelativeLayout$LayoutParams;->addRule(I)V
-
-    const/16 v3, 0x4
-
-    const/16 v4, 0x4
-
-    invoke-virtual {v2, v3, v4}, Landroid/widget/RelativeLayout$LayoutParams;->setMargins(IIII)V
 
     const/4 v3, 0x0
 
