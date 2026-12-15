@@ -31,9 +31,9 @@ jobs:
           - os: windows-latest
             suffix: windows.exe
             built: SonyLiveMonitor-Installer.exe
-          # macos-latest se queda sin runner por capacidad; macos-15 (el mismo que
-          # usa ios.yml) si se asigna.
-          - os: macos-15
+          # macos-15 se queda en cola sin runner por capacidad; macos-26 (el que
+          # resuelve hoy macos-latest, arm64) es el que se usa aqui.
+          - os: macos-26
             suffix: macos.dmg
             built: SonyLiveMonitor-Installer.dmg
           - os: ubuntu-latest
