@@ -104,9 +104,33 @@ def restore_native_ui_icon(work):
         work / "res/drawable-long-nodpi/p_16_aa_parts_smartremote_wifi_evf.png",
     )
     for target in targets:
-        assert target.is_file(), f"missing original APK resource slot: {target}"
+        target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(wifi_icon)
     print("[+] native UI icon restored from original APK resource")
+
+
+def replace_native_ui_icon_in_apk(apk):
+    """Replace both PNG zip entries after Apktool's raw resources.arsc build."""
+    with zipfile.ZipFile(ORIGINAL_APK) as original:
+        wifi_icon = original.read(WIFI_ICON_RESOURCE)
+    targets = {
+        "res/drawable-notlong-nodpi/p_16_aa_parts_smartremote_wifi_evf.png",
+        "res/drawable-long-nodpi/p_16_aa_parts_smartremote_wifi_evf.png",
+    }
+    rewritten = Path(apk).with_name(Path(apk).stem + "-resources.apk")
+    try:
+        with zipfile.ZipFile(apk, "r") as src, zipfile.ZipFile(rewritten, "w") as dst:
+            found = set()
+            for info in src.infolist():
+                data = wifi_icon if info.filename in targets else src.read(info.filename)
+                if info.filename in targets:
+                    found.add(info.filename)
+                dst.writestr(info, data)
+        assert found == targets, f"missing icon resources in built APK: {targets - found}"
+        rewritten.replace(apk)
+    finally:
+        rewritten.unlink(missing_ok=True)
+    print("[+] native UI icon PNGs replaced in built APK")
 
 
 
@@ -2365,14 +2389,12 @@ def write_native_ui_classes(work):
 
 
 .method public onMenu()V
-    .locals 2
+    .locals 1
 
     .prologue
     const-string v0, "SR: NwModeSelect MENU exit"
 
     invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
-
-    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->removeState()V
 
     invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->getActivity()Landroid/app/Activity;
 
@@ -2382,9 +2404,7 @@ def write_native_ui_classes(work):
 
     check-cast v0, Lcom/sony/imaging/app/base/BaseApp;
 
-    const/4 v1, 0x0
-
-    invoke-virtual {v0, v1}, Lcom/sony/imaging/app/base/BaseApp;->finish(Z)V
+    invoke-virtual {v0}, Lcom/sony/imaging/app/base/BaseApp;->finish()V
 
     :menu_done
     return-void
@@ -2581,6 +2601,90 @@ def write_native_ui_classes(work):
 .end method
 
 
+.method public static findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
+    .locals 6
+
+    invoke-virtual {p0}, Landroid/view/ViewGroup;->getChildCount()I
+
+    move-result v0
+
+    const/4 v1, 0x0
+
+    :find_loop
+    if-ge v1, v0, :find_none
+
+    invoke-virtual {p0, v1}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v2
+
+    instance-of v3, v2, Landroid/widget/TextView;
+
+    if-eqz v3, :find_group
+
+    check-cast v2, Landroid/widget/TextView;
+
+    invoke-virtual {v2}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
+
+    move-result-object v3
+
+    if-eqz v3, :find_next
+
+    invoke-interface {v3}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "选择"
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
+
+    move-result v4
+
+    if-gez v4, :find_typeface
+
+    const-string v4, "選擇"
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
+
+    move-result v4
+
+    if-ltz v4, :find_next
+
+    :find_typeface
+    invoke-virtual {v2}, Landroid/widget/TextView;->getTypeface()Landroid/graphics/Typeface;
+
+    move-result-object v5
+
+    if-eqz v5, :find_next
+
+    return-object v5
+
+    :find_group
+    instance-of v3, v2, Landroid/view/ViewGroup;
+
+    if-eqz v3, :find_next
+
+    check-cast v2, Landroid/view/ViewGroup;
+
+    invoke-static {v2}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
+
+    move-result-object v5
+
+    if-eqz v5, :find_next
+
+    return-object v5
+
+    :find_next
+    add-int/lit8 v1, v1, 0x1
+
+    goto :find_loop
+
+    :find_none
+    const/4 v0, 0x0
+
+    return-object v0
+.end method
+
+
 .method public static addFooter(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
     .locals 10
 
@@ -2630,6 +2734,16 @@ def write_native_ui_classes(work):
     const v8, 0x01030085
 
     invoke-virtual {v7, v0, v8}, Landroid/widget/TextView;->setTextAppearance(Landroid/content/Context;I)V
+
+    invoke-static {p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
+
+    move-result-object v8
+
+    if-eqz v8, :footer_keep_typeface
+
+    invoke-virtual {v7, v8}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
+
+    :footer_keep_typeface
 
     const/16 v8, 0x15
 
@@ -2705,6 +2819,16 @@ def write_native_ui_classes(work):
 
     invoke-virtual {v1, v0, v3}, Landroid/widget/TextView;->setTextAppearance(Landroid/content/Context;I)V
 
+    invoke-static {p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
+
+    move-result-object v3
+
+    if-eqz v3, :fallback_keep_typeface
+
+    invoke-virtual {v1, v3}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
+
+    :fallback_keep_typeface
+
     const/16 v2, 0x15
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setGravity(I)V
@@ -2761,11 +2885,15 @@ def write_native_ui_classes(work):
 
     invoke-virtual {v1, v2}, Landroid/widget/ImageView;->setImageResource(I)V
 
+    sget-object v3, Landroid/widget/ImageView$ScaleType;->FIT_CENTER:Landroid/widget/ImageView$ScaleType;
+
+    invoke-virtual {v1, v3}, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+
     new-instance v2, Landroid/widget/RelativeLayout$LayoutParams;
 
-    const/4 v3, -0x2
+    const/16 v3, 0x3c
 
-    const/4 v4, -0x2
+    const/16 v4, 0x1e
 
     invoke-direct {v2, v3, v4}, Landroid/widget/RelativeLayout$LayoutParams;-><init>(II)V
 
@@ -2779,7 +2907,7 @@ def write_native_ui_classes(work):
 
     const/4 v3, 0x0
 
-    const/16 v4, 0x11
+    const/16 v4, 0x0e
 
     const/16 v5, 0x28
 
@@ -3056,7 +3184,8 @@ def verify(apk):
                           b"NwModeSelectState",
                           b"onMenu", b"ID_MODESELECT",
                           b"mod_srctrl_ui_style", b"NwModeSelectDecorator",
-                          b"p_16_aa_parts_smartremote_wifi_evf"):
+                          b"p_16_aa_parts_smartremote_wifi_evf",
+                          b"findCjkTypeface"):
                 assert token in dex, f"missing native-ui DEX token: {token!r}"
             assert "assets/wifi_header.png" not in set(z.namelist()), \
                 "Wi-Fi icon should come from the original APK resource, not an asset"
@@ -3067,6 +3196,8 @@ def verify(apk):
             icon = z.read("res/drawable-notlong-nodpi/p_16_aa_parts_smartremote_wifi_evf.png")
             assert icon == zipfile.ZipFile(ORIGINAL_APK).read(WIFI_ICON_RESOURCE), \
                 "bundled Wi-Fi icon is not the original APK resource"
+            long_icon = z.read("res/drawable-long-nodpi/p_16_aa_parts_smartremote_wifi_evf.png")
+            assert long_icon == icon, "long drawable Wi-Fi icon was not replaced"
 
     check_field_access(apk)
     print("[+] static verification passed")
@@ -3121,6 +3252,8 @@ def main():
         run(*(base + ["d", "-r", "-f", "-o", str(work / "src"), str(BASE_APK)]))
         patch_tree(work / "src")
         run(*(base + ["b", "-f", "-o", str(UNSIGNED_APK), str(work / "src")]))
+        if args.native_ui:
+            replace_native_ui_icon_in_apk(UNSIGNED_APK)
         run(args.javac, "-d", str(signclasses), str(SIGNER_JAVA))
         run(args.java, "-cp", str(signclasses), "SignV1", str(UNSIGNED_APK), str(SIGNED_TMP),
             str(ks), "apmodes", "apmodes")
