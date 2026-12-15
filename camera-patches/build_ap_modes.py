@@ -16,6 +16,7 @@ input and is preserved byte-for-byte apart from the targeted smali edits.
 
 import argparse
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -3108,6 +3109,13 @@ def patch_native_ui_helper(text):
     return text[:a] + native + text[b:]
 
 
+def _check_guardable(method, name):
+    """The injected guard uses v0/v1 right after .prologue."""
+    assert "    .prologue\n" in method, f"{name}: no .prologue to anchor the guard"
+    m = re.search(r"\.locals (\d+)", method)
+    assert m and int(m.group(1)) >= 2, f"{name}: guard needs at least 2 locals"
+
+
 def patch_abstract_list_menu_layout(work):
     # Block DPAD navigation while the stock exit confirmation is showing.
     # The list base class handles DPAD inside its final onKeyDown/onKeyUp.
@@ -3115,6 +3123,7 @@ def patch_abstract_list_menu_layout(work):
     s = p.read_text(encoding="utf-8")
     assert "navigationBlocked" not in s, "navigationBlocked already patched"
 
+    assert "# instance fields\n" in s, "AbstractListMenuLayout: instance fields marker not found"
     s = s.replace("# instance fields\n",
                   ".field public static navigationBlocked:Z\n\n\n# instance fields\n", 1)
 
@@ -3143,6 +3152,7 @@ def patch_abstract_list_menu_layout(work):
     a = s.index(down)
     b = s.index("\n.end method", a)
     method = s[a:b]
+    _check_guardable(method, "onKeyDown")
     method = method.replace("    .prologue\n", "    .prologue\n" + guard_down, 1)
     s = s[:a] + method + s[b:]
 
@@ -3171,6 +3181,7 @@ def patch_abstract_list_menu_layout(work):
     a = s.index(up)
     b = s.index("\n.end method", a)
     method = s[a:b]
+    _check_guardable(method, "onKeyUp")
     method = method.replace("    .prologue\n", "    .prologue\n" + guard_up, 1)
     s = s[:a] + method + s[b:]
     p.write_text(s, encoding="utf-8")
@@ -3189,6 +3200,7 @@ def patch_exit_screen_state(work):
     assert "    .locals 0" + chr(10) in method, "unexpected ExitScreenState.onClose locals"
     method = method.replace("    .locals 0" + chr(10), "    .locals 1" + chr(10), 1)
     clear = "    const/4 v0, 0x0" + chr(10) + chr(10) + "    sput-boolean v0, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->navigationBlocked:Z" + chr(10) + chr(10)
+    assert "    .prologue" + chr(10) in method, "ExitScreenState.onClose: no .prologue"
     method = method.replace("    .prologue" + chr(10), "    .prologue" + chr(10) + clear, 1)
     s = s[:a] + method + s[b:]
     p.write_text(s, encoding="utf-8")
@@ -3282,7 +3294,7 @@ def verify(apk):
                           b"onMenu", b"ID_MODESELECT",
                           b"mod_srctrl_ui_style", b"NwModeSelectDecorator",
                           b"p_16_aa_parts_smartremote_wifi_evf",
-                          b"findCjkTypeface"):
+                          b"findCjkTypeface", b"navigationBlocked"):
                 assert token in dex, f"missing native-ui DEX token: {token!r}"
             assert "assets/wifi_header.png" not in set(z.namelist()), \
                 "Wi-Fi icon should come from the original APK resource, not an asset"
@@ -3291,8 +3303,9 @@ def verify(apk):
             assert "assets/wifisettings_footer_background.png" not in set(z.namelist()), \
                 "footer PNG should not be bundled"
             icon = z.read("res/drawable-notlong-nodpi/p_16_aa_parts_smartremote_wifi_evf.png")
-            assert icon == zipfile.ZipFile(ORIGINAL_APK).read(WIFI_ICON_RESOURCE), \
-                "bundled Wi-Fi icon is not the original APK resource"
+            with zipfile.ZipFile(ORIGINAL_APK) as orig:
+                orig_icon = orig.read(WIFI_ICON_RESOURCE)
+            assert icon == orig_icon, "bundled Wi-Fi icon is not the original APK resource"
             long_icon = z.read("res/drawable-long-nodpi/p_16_aa_parts_smartremote_wifi_evf.png")
             assert long_icon == icon, "long drawable Wi-Fi icon was not replaced"
 
