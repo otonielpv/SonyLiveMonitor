@@ -27,6 +27,8 @@ import _slog_patch
 
 HERE = Path(__file__).resolve().parent
 BASE_APK = HERE / "SonyLiveMonitor-a6000-avcontent.apk"
+ORIGINAL_APK = HERE / "SmartRemote-a6000-original-v4.30.apk"
+WIFI_ICON_RESOURCE = "res/drawable-notlong-nodpi/p_16_aa_parts_smartremote_wifi_evf.png"
 OUT_APK = HERE / "SonyLiveMonitor-a6000-apmodes-K-memlog.apk"
 UNSIGNED_APK = HERE / "SonyLiveMonitor-a6000-avcontent-apmodes-unsigned.apk"
 SIGNED_TMP = HERE / "SonyLiveMonitor-a6000-avcontent-apmodes-v1.apk"
@@ -83,6 +85,29 @@ P2P_LABEL = "Wi-Fi Direct (P2P)"
 def run(*cmd, **kw):
     print("[+]", " ".join(str(x) for x in cmd))
     subprocess.run([str(x) for x in cmd], check=True, **kw)
+
+
+def restore_native_ui_icon(work):
+    """Restore the visible Wi-Fi icon from the original Smart Remote APK.
+
+    The patched avContent base carries a 1x1 transparent placeholder at this
+    resource, so copy the original bitmap over both drawable variants and
+    reference it by resource ID; no external asset or generated PNG is used.
+    """
+    with zipfile.ZipFile(ORIGINAL_APK) as z:
+        wifi_icon = z.read(WIFI_ICON_RESOURCE)
+    assert wifi_icon[:8] == b"\x89PNG\r\n\x1a\n", "original Wi-Fi icon is not a PNG"
+    assert struct.unpack(">II", wifi_icon[16:24]) == (44, 22), \
+        "unexpected original Wi-Fi icon size"
+    targets = (
+        work / "res/drawable-notlong-nodpi/p_16_aa_parts_smartremote_wifi_evf.png",
+        work / "res/drawable-long-nodpi/p_16_aa_parts_smartremote_wifi_evf.png",
+    )
+    for target in targets:
+        assert target.is_file(), f"missing original APK resource slot: {target}"
+        target.write_bytes(wifi_icon)
+    print("[+] native UI icon restored from original APK resource")
+
 
 
 def method_span(text, signature):
@@ -2349,6 +2374,19 @@ def write_native_ui_classes(work):
 
     invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->removeState()V
 
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :menu_done
+
+    check-cast v0, Lcom/sony/imaging/app/base/BaseApp;
+
+    const/4 v1, 0x0
+
+    invoke-virtual {v0, v1}, Lcom/sony/imaging/app/base/BaseApp;->finish(Z)V
+
+    :menu_done
     return-void
 .end method
 
@@ -2558,31 +2596,14 @@ def write_native_ui_classes(work):
 
     invoke-direct {v1, v0}, Landroid/widget/RelativeLayout;-><init>(Landroid/content/Context;)V
 
-    invoke-virtual {v0}, Landroid/app/Activity;->getAssets()Landroid/content/res/AssetManager;
+    const/high16 v2, -0x1000000
 
-    move-result-object v2
-
-    const-string v3, "wifisettings_footer_background.png"
-
-    invoke-virtual {v2, v3}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
-
-    move-result-object v3
-
-    invoke-static {v3}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
-
-    move-result-object v4
-
-    invoke-virtual {v3}, Ljava/io/InputStream;->close()V
+    invoke-virtual {v1, v2}, Landroid/view/View;->setBackgroundColor(I)V
 
     invoke-virtual {v0}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
 
     move-result-object v5
 
-    new-instance v6, Landroid/graphics/drawable/BitmapDrawable;
-
-    invoke-direct {v6, v5, v4}, Landroid/graphics/drawable/BitmapDrawable;-><init>(Landroid/content/res/Resources;Landroid/graphics/Bitmap;)V
-
-    invoke-virtual {v1, v6}, Landroid/view/View;->setBackgroundDrawable(Landroid/graphics/drawable/Drawable;)V
 
     new-instance v2, Landroid/widget/RelativeLayout$LayoutParams;
 
@@ -2736,23 +2757,9 @@ def write_native_ui_classes(work):
 
     invoke-direct {v1, v0}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
 
-    invoke-virtual {v0}, Landroid/app/Activity;->getAssets()Landroid/content/res/AssetManager;
+    sget v2, Lcom/sony/imaging/app/srctrl/R$drawable;->p_16_aa_parts_smartremote_wifi_evf:I
 
-    move-result-object v2
-
-    const-string v3, "wifi_header.png"
-
-    invoke-virtual {v2, v3}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
-
-    move-result-object v3
-
-    invoke-static {v3}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
-
-    move-result-object v4
-
-    invoke-virtual {v3}, Ljava/io/InputStream;->close()V
-
-    invoke-virtual {v1, v4}, Landroid/widget/ImageView;->setImageBitmap(Landroid/graphics/Bitmap;)V
+    invoke-virtual {v1, v2}, Landroid/widget/ImageView;->setImageResource(I)V
 
     new-instance v2, Landroid/widget/RelativeLayout$LayoutParams;
 
@@ -2971,18 +2978,7 @@ def patch_tree(work):
     write_dialog_classes(work)
     write_sta_connect_poll(work)
     if NATIVE_UI:
-        for asset_name, expected_size in (
-                ("wifi_header.png", (48, 32)),
-                ("wifisettings_footer_background.png", (640, 52))):
-            asset_src = HERE / "assets" / asset_name
-            assert asset_src.is_file(), f"native UI asset missing: {asset_src}"
-            asset_data = asset_src.read_bytes()
-            assert asset_data[:8] == b"\x89PNG\r\n\x1a\n", f"invalid PNG asset: {asset_name}"
-            actual_size = struct.unpack(">II", asset_data[16:24])
-            assert actual_size == expected_size, f"{asset_name}: expected {expected_size}, got {actual_size}"
-            asset_dst = work / "assets" / asset_name
-            asset_dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(asset_src, asset_dst)
+        restore_native_ui_icon(work)
         write_native_ui_classes(work)
     p = work / ROOT_STATE
     s = p.read_text(encoding="utf-8")
@@ -3060,16 +3056,18 @@ def verify(apk):
                           b"NwModeSelectState",
                           b"onMenu", b"ID_MODESELECT",
                           b"mod_srctrl_ui_style", b"NwModeSelectDecorator",
-                          b"wifisettings_footer_background.png"):
+                          b"p_16_aa_parts_smartremote_wifi_evf"):
                 assert token in dex, f"missing native-ui DEX token: {token!r}"
-            wifi_png = z.read("assets/wifi_header.png")
-            assert wifi_png[:8] == b"\x89PNG\r\n\x1a\n", "bundled Wi-Fi asset missing or invalid"
-            width, height = struct.unpack(">II", wifi_png[16:24])
-            assert (width, height) == (48, 32), f"unexpected Wi-Fi PNG size: {width}x{height}"
-            footer_png = z.read("assets/wifisettings_footer_background.png")
-            assert footer_png[:8] == b"\x89PNG\r\n\x1a\n", "WiFi Settings footer background missing or invalid"
-            width, height = struct.unpack(">II", footer_png[16:24])
-            assert (width, height) == (640, 52), f"unexpected footer background size: {width}x{height}"
+            assert "assets/wifi_header.png" not in set(z.namelist()), \
+                "Wi-Fi icon should come from the original APK resource, not an asset"
+            assert b"wifisettings_footer_background.png" not in dex, \
+                "footer should use a solid color background, not a PNG asset"
+            assert "assets/wifisettings_footer_background.png" not in set(z.namelist()), \
+                "footer PNG should not be bundled"
+            icon = z.read("res/drawable-notlong-nodpi/p_16_aa_parts_smartremote_wifi_evf.png")
+            assert icon == zipfile.ZipFile(ORIGINAL_APK).read(WIFI_ICON_RESOURCE), \
+                "bundled Wi-Fi icon is not the original APK resource"
+
     check_field_access(apk)
     print("[+] static verification passed")
 

@@ -59,6 +59,12 @@ the reference if something fails.
 > <https://github.com/xRetia/SonyLiveMonitor>. No Sony binaries are redistributed
 > here.
 
+To build the camera-side network-mode picker with Sony's native ScalarUI, pass
+`--native-ui` to the build script. The script reuses the Wi-Fi icon resource that
+already exists in the original Smart Remote APK
+(`camera-patches/SmartRemote-a6000-original-v4.30.apk`) and draws the footer
+background in code; no image asset or PNG is generated.
+
 ---
 
 ## Features
