@@ -2720,15 +2720,6 @@ def write_native_ui_classes(work):
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setGravity(I)V
 
-    invoke-static {p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
-
-    move-result-object v4
-
-    if-nez v4, :skip_fallback_typeface
-
-    invoke-virtual {v1, v4}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
-
-    :skip_fallback_typeface
     new-instance v2, Landroid/widget/RelativeLayout$LayoutParams;
 
     const/4 v3, -0x1
@@ -2763,7 +2754,7 @@ def write_native_ui_classes(work):
 
 
 .method public static findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
-    .locals 8
+    .locals 5
 
     .prologue
     const/4 v0, 0x0
@@ -2780,50 +2771,66 @@ def write_native_ui_classes(work):
     const/4 v2, 0x0
 
     :child_loop
-    if-lt v2, v1, :child_body
+    if-lt v2, v1, :inspect_child
 
     return-object v0
 
-    :child_body
+    :inspect_child
     invoke-virtual {p0, v2}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
     move-result-object v3
 
-    if-nez v3, :next_child
+    if-nez v3, :check_view
 
+    :next_child
+    add-int/lit8 v2, v2, 0x1
+
+    goto :child_loop
+
+    :check_view
     instance-of v4, v3, Landroid/widget/TextView;
 
-    if-nez v4, :check_group
+    if-nez v4, :check_text
 
+    instance-of v4, v3, Landroid/view/ViewGroup;
+
+    if-nez v4, :recurse_group
+
+    goto :next_child
+
+    :check_text
     move-object v4, v3
 
     check-cast v4, Landroid/widget/TextView;
 
     invoke-virtual {v4}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
 
-    move-result-object v5
+    move-result-object v4
 
-    if-nez v5, :check_group
+    if-nez v4, :compare_text
 
-    invoke-virtual {v5}, Ljava/lang/Object;->toString()Ljava/lang/String;
+    goto :next_child
 
-    move-result-object v5
+    :compare_text
+    invoke-virtual {v4}, Ljava/lang/Object;->toString()Ljava/lang/String;
 
-    const-string v6, "选择"
+    move-result-object v4
 
-    invoke-virtual {v5, v6}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    const-string v5, "选择"
 
-    move-result v6
+    invoke-virtual {v4, v5}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
-    if-eqz v6, :match_text
+    move-result v5
 
-    const-string v6, "選擇"
+    if-nez v5, :match_text
 
-    invoke-virtual {v5, v6}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    const-string v5, "選擇"
 
-    move-result v6
+    invoke-virtual {v4, v5}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
-    if-nez v6, :check_group
+    move-result v5
+
+    if-eqz v5, :try_recurse
 
     :match_text
     move-object v4, v3
@@ -2834,15 +2841,18 @@ def write_native_ui_classes(work):
 
     move-result-object v0
 
-    if-nez v0, :next_child
+    if-eqz v0, :next_child
 
     return-object v0
 
-    :check_group
+    :try_recurse
     instance-of v4, v3, Landroid/view/ViewGroup;
 
-    if-nez v4, :next_child
+    if-nez v4, :recurse_group
 
+    goto :next_child
+
+    :recurse_group
     move-object v4, v3
 
     check-cast v4, Landroid/view/ViewGroup;
@@ -2851,14 +2861,11 @@ def write_native_ui_classes(work):
 
     move-result-object v0
 
-    if-nez v0, :next_child
+    if-eqz v0, :next_child
 
     return-object v0
 
-    :next_child
-    add-int/lit8 v2, v2, 0x1
-
-    goto :child_loop
+    goto :next_child
 .end method
 
 
@@ -2871,7 +2878,7 @@ def write_native_ui_classes(work):
 
     move-result-object v0
 
-    if-nez v0, :done
+    if-eqz v0, :done
 
     new-instance v1, Landroid/widget/ImageView;
 
@@ -2881,15 +2888,11 @@ def write_native_ui_classes(work):
 
     invoke-virtual {v1, v2}, Landroid/widget/ImageView;->setImageResource(I)V
 
-    sget-object v2, Landroid/widget/ImageView$ScaleType;->FIT_XY:Landroid/widget/ImageView$ScaleType;
-
-    invoke-virtual {v1, v2}, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
-
     new-instance v2, Landroid/widget/RelativeLayout$LayoutParams;
 
-    const/16 v3, 0x30
+    const/4 v3, -0x2
 
-    const/16 v4, 0x20
+    const/4 v4, -0x2
 
     invoke-direct {v2, v3, v4}, Landroid/widget/RelativeLayout$LayoutParams;-><init>(II)V
 
@@ -2901,15 +2904,19 @@ def write_native_ui_classes(work):
 
     invoke-virtual {v2, v3}, Landroid/widget/RelativeLayout$LayoutParams;->addRule(I)V
 
+    const/16 v3, 0x4
+
+    const/16 v4, 0x4
+
+    invoke-virtual {v2, v3, v4}, Landroid/widget/RelativeLayout$LayoutParams;->setMargins(IIII)V
+
     const/4 v3, 0x0
 
-    const/16 v4, 0x8
+    const/16 v4, 0x11
 
     const/16 v5, 0x28
 
-    const/4 v6, 0x0
-
-    invoke-virtual {v2, v3, v4, v5, v6}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
+    invoke-virtual {v2, v3, v4, v5, v3}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
 
     invoke-virtual {p1, v1, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
@@ -3182,7 +3189,7 @@ def verify(apk):
                           b"NwModeSelectState",
                           b"onMenu", b"ID_MODESELECT",
                           b"mod_srctrl_ui_style", b"NwModeSelectDecorator",
-                          b"findCjkTypeface", b"p_16_aa_parts_smartremote_wifi_evf"):
+                          b"p_16_aa_parts_smartremote_wifi_evf"):
                 assert token in dex, f"missing native-ui DEX token: {token!r}"
             assert "assets/wifi_header.png" not in set(z.namelist()), \
                 "Wi-Fi icon should come from the original APK resource, not an asset"
