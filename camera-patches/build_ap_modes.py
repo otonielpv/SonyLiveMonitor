@@ -2070,6 +2070,7 @@ def write_native_ui_classes(work):
 
 # instance fields
 .field private callback:Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;
+.field private navigationBlocked:Z
 
 
 # direct methods
@@ -2084,6 +2085,43 @@ def write_native_ui_classes(work):
 
 
 # virtual methods
+.method public dispatchKeyEvent(Landroid/view/KeyEvent;)Z
+    .locals 2
+
+    .prologue
+    iget-boolean v0, p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->navigationBlocked:Z
+
+    if-eqz v0, :pass_key
+
+    invoke-virtual {p1}, Landroid/view/KeyEvent;->getKeyCode()I
+
+    move-result v0
+
+    const/16 v1, 0x13
+
+    if-eq v0, v1, :check_down
+
+    goto :consume_key
+
+    :check_down
+    const/16 v1, 0x14
+
+    if-ne v0, v1, :pass_key
+
+    :consume_key
+    const/4 v0, 0x1
+
+    return v0
+
+    :pass_key
+    invoke-super {p0, p1}, Lcom/sony/imaging/app/base/menu/layout/list/DefaultListMenuLayout;->dispatchKeyEvent(Landroid/view/KeyEvent;)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+
 .method public onCreateView(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Landroid/os/Bundle;)Landroid/view/View;
     .locals 3
 
@@ -2294,6 +2332,40 @@ def write_native_ui_classes(work):
 
     return-void
 .end method
+
+
+.method public setNavigationBlocked(Z)V
+    .locals 0
+
+    .prologue
+    iput-boolean p1, p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->navigationBlocked:Z
+
+    return-void
+.end method
+
+
+.method public blockNavigation()V
+    .locals 1
+
+    .prologue
+    const/4 v0, 0x1
+
+    invoke-virtual {p0, v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->setNavigationBlocked(Z)V
+
+    return-void
+.end method
+
+
+.method public unblockNavigation()V
+    .locals 1
+
+    .prologue
+    const/4 v0, 0x0
+
+    invoke-virtual {p0, v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->setNavigationBlocked(Z)V
+
+    return-void
+.end method
 '''
 
     state = r'''.class public Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;
@@ -2396,6 +2468,21 @@ def write_native_ui_classes(work):
 
     invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
 
+    const-string v0, "NwModeSelect"
+
+    invoke-virtual {p0, v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->getLayout(Ljava/lang/String;)Lcom/sony/imaging/app/fw/Layout;
+
+    move-result-object v0
+
+    check-cast v0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;
+
+    if-eqz v0, :menu_block_done
+
+    const/4 v0, 0x1
+
+    invoke-virtual {v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->blockNavigation()V
+
+    :menu_block_done
     invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->getActivity()Landroid/app/Activity;
 
     move-result-object v0
@@ -2448,6 +2535,8 @@ def write_native_ui_classes(work):
     if-eqz v0, :cond_0
 
     invoke-virtual {v0, p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->setModeSelectCallback(Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;)V
+
+    invoke-virtual {v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->unblockNavigation()V
 
     goto :goto_0
 
@@ -3185,7 +3274,7 @@ def verify(apk):
                           b"onMenu", b"ID_MODESELECT",
                           b"mod_srctrl_ui_style", b"NwModeSelectDecorator",
                           b"p_16_aa_parts_smartremote_wifi_evf",
-                          b"findCjkTypeface"):
+                          b"findCjkTypeface", b"navigationBlocked"):
                 assert token in dex, f"missing native-ui DEX token: {token!r}"
             assert "assets/wifi_header.png" not in set(z.namelist()), \
                 "Wi-Fi icon should come from the original APK resource, not an asset"
