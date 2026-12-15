@@ -140,6 +140,11 @@ STA mode is what makes demanding setups possible:
 > router. First add the access point in the **camera's own Wi-Fi settings**,
 > then launch the patched Smart Remote and choose STA. If you choose STA before
 > the camera has joined the network, it stays stuck on the connecting screen.
+>
+> **Smartphone hotspot:** if the camera joins a phone hotspot, turn the phone's
+> Wi‑Fi off after setup and enter the camera IP manually in the phone app with
+> the **LINK** button. SSDP discovery is not usable in that setup. With a
+> normal router, SSDP discovery works with or without Internet access.
 
 ### HDMI capture setup
 

@@ -2389,12 +2389,16 @@ def write_native_ui_classes(work):
 
 
 .method public onMenu()V
-    .locals 1
+    .locals 2
 
     .prologue
     const-string v0, "SR: NwModeSelect MENU exit"
 
     invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    const/4 v1, 0x1
+
+    sput-boolean v1, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->navigationBlocked:Z
 
     invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->getActivity()Landroid/app/Activity;
 
@@ -2430,6 +2434,10 @@ def write_native_ui_classes(work):
 
     .prologue
     invoke-super {p0}, Lcom/sony/imaging/app/fw/State;->onResume()V
+
+    const/4 v1, 0x0
+
+    sput-boolean v1, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->navigationBlocked:Z
 
     const-string v0, "SR: NwModeSelect onResume"
 
@@ -3100,6 +3108,93 @@ def patch_native_ui_helper(text):
     return text[:a] + native + text[b:]
 
 
+def patch_abstract_list_menu_layout(work):
+    # Block DPAD navigation while the stock exit confirmation is showing.
+    # The list base class handles DPAD inside its final onKeyDown/onKeyUp.
+    p = work / "smali/com/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout.smali"
+    s = p.read_text(encoding="utf-8")
+    assert "navigationBlocked" not in s, "navigationBlocked already patched"
+
+    s = s.replace("# instance fields\n",
+                  ".field public static navigationBlocked:Z\n\n\n# instance fields\n", 1)
+
+    down = ".method public final onKeyDown(ILandroid/view/KeyEvent;)I\n"
+    guard_down = r"""    sget-boolean v0, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->navigationBlocked:Z
+
+    if-eqz v0, :normal_onkeydown
+
+    const/16 v1, 0x13
+
+    if-eq p1, v1, :blocked_onkeydown
+
+    const/16 v1, 0x14
+
+    if-eq p1, v1, :blocked_onkeydown
+
+    goto :normal_onkeydown
+
+    :blocked_onkeydown
+    const/4 v0, 0x1
+
+    return v0
+
+    :normal_onkeydown
+"""
+    a = s.index(down)
+    b = s.index("\n.end method", a)
+    method = s[a:b]
+    method = method.replace("    .prologue\n", "    .prologue\n" + guard_down, 1)
+    s = s[:a] + method + s[b:]
+
+    up = ".method public final onKeyUp(ILandroid/view/KeyEvent;)I\n"
+    guard_up = r"""    sget-boolean v0, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->navigationBlocked:Z
+
+    if-eqz v0, :normal_onkeyup
+
+    const/16 v1, 0x13
+
+    if-eq p1, v1, :blocked_onkeyup
+
+    const/16 v1, 0x14
+
+    if-eq p1, v1, :blocked_onkeyup
+
+    goto :normal_onkeyup
+
+    :blocked_onkeyup
+    const/4 v0, 0x1
+
+    return v0
+
+    :normal_onkeyup
+"""
+    a = s.index(up)
+    b = s.index("\n.end method", a)
+    method = s[a:b]
+    method = method.replace("    .prologue\n", "    .prologue\n" + guard_up, 1)
+    s = s[:a] + method + s[b:]
+    p.write_text(s, encoding="utf-8")
+    print("[+] AbstractListMenuLayout navigation lock patched")
+
+
+def patch_exit_screen_state(work):
+    # EXITSCREEN cancel path is onClose(); the underlying picker's onResume()
+    # is not called when the confirmation is dismissed with CANCEL.
+    p = work / "smali/com/sony/imaging/app/base/common/ExitScreenState.smali"
+    s = p.read_text(encoding="utf-8")
+    sig = ".method public onClose()V" + chr(10)
+    a = s.index(sig)
+    b = s.index(chr(10) + ".end method", a)
+    method = s[a:b]
+    assert "    .locals 0" + chr(10) in method, "unexpected ExitScreenState.onClose locals"
+    method = method.replace("    .locals 0" + chr(10), "    .locals 1" + chr(10), 1)
+    clear = "    const/4 v0, 0x0" + chr(10) + chr(10) + "    sput-boolean v0, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->navigationBlocked:Z" + chr(10) + chr(10)
+    method = method.replace("    .prologue" + chr(10), "    .prologue" + chr(10) + clear, 1)
+    s = s[:a] + method + s[b:]
+    p.write_text(s, encoding="utf-8")
+    print("[+] ExitScreenState clears navigation lock on CANCEL")
+
+
 def patch_tree(work):
     _slog_patch.write_slog_classes(work)
     _slog_patch.patch_uncaught_handler(work)
@@ -3107,6 +3202,8 @@ def patch_tree(work):
     write_sta_connect_poll(work)
     if NATIVE_UI:
         restore_native_ui_icon(work)
+        patch_abstract_list_menu_layout(work)
+        patch_exit_screen_state(work)
         write_native_ui_classes(work)
     p = work / ROOT_STATE
     s = p.read_text(encoding="utf-8")
