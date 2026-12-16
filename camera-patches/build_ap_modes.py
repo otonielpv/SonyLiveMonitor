@@ -16,7 +16,9 @@ input and is preserved byte-for-byte apart from the targeted smali edits.
 
 import argparse
 import os
+import re
 import shutil
+import struct
 import subprocess
 import tempfile
 import zipfile
@@ -26,6 +28,8 @@ import _slog_patch
 
 HERE = Path(__file__).resolve().parent
 BASE_APK = HERE / "SonyLiveMonitor-a6000-avcontent.apk"
+ORIGINAL_APK = HERE / "SmartRemote-a6000-original-v4.30.apk"
+WIFI_ICON_RESOURCE = "res/drawable-notlong-nodpi/p_16_aa_parts_smartremote_wifi_evf.png"
 OUT_APK = HERE / "SonyLiveMonitor-a6000-apmodes-K-memlog.apk"
 UNSIGNED_APK = HERE / "SonyLiveMonitor-a6000-avcontent-apmodes-unsigned.apk"
 SIGNED_TMP = HERE / "SonyLiveMonitor-a6000-avcontent-apmodes-v1.apk"
@@ -33,11 +37,102 @@ SIGNER_JAVA = HERE / "SignV1.java"
 
 ROOT_STATE = Path("smali/com/sony/imaging/app/srctrl/SRCtrlRootState.smali")
 DD_STATE = Path("smali/com/sony/imaging/app/srctrl/network/dd/SRCtrlDeviceDescription.smali")
+ROOT_FACTORY = Path("smali/com/sony/imaging/app/srctrl/Factory$RootStateFactory.smali")
+MODESELECT_DIR = Path("smali/com/sony/imaging/app/srctrl/network/modeselect")
+
+NATIVE_UI = False
+
+# Native (ScalarUI MenuListView) network-mode picker: title + STA label per
+# camera locale; the P2P label is a technical term Sony keeps untranslated.
+NATIVE_STRINGS = {
+    "": ("Network mode", "Keep current Wi-Fi (STA)"),
+    "ar": ("وضع الشبكة", "استخدام Wi-Fi الحالي (STA)"),
+    "bg": ("Мрежов режим", "Текущата Wi-Fi мрежа (STA)"),
+    "cs": ("Režim sítě", "Použít aktuální Wi-Fi (STA)"),
+    "da": ("Netværkstilstand", "Brug nuværende Wi-Fi (STA)"),
+    "de": ("Netzwerkmodus", "Aktuelles WLAN verwenden (STA)"),
+    "el": ("Λειτουργία δικτύου", "Χρήση τρέχοντος Wi-Fi (STA)"),
+    "es": ("Modo de red", "Usar la red Wi-Fi actual (STA)"),
+    "fa": ("حالت شبکه", "استفاده از Wi-Fi فعلی (STA)"),
+    "fi": ("Verkkotila", "Käytä nykyistä Wi-Fi-yhteyttä (STA)"),
+    "fr": ("Mode réseau", "Utiliser le réseau Wi-Fi actuel (STA)"),
+    "fr_CA": ("Mode réseau", "Utiliser le réseau Wi-Fi actuel (STA)"),
+    "hr": ("Mrežni način", "Koristi trenutnu Wi-Fi mrežu (STA)"),
+    "hu": ("Hálózati mód", "Jelenlegi Wi-Fi használata (STA)"),
+    "in": ("Mode jaringan", "Gunakan Wi-Fi saat ini (STA)"),
+    "it": ("Modalità rete", "Usa la rete Wi-Fi attuale (STA)"),
+    "ja": ("ネットワークモード", "現在のWi-Fiを使う（STA）"),
+    "ko": ("네트워크 모드", "현재 Wi-Fi 사용 (STA)"),
+    "ms": ("Mod rangkaian", "Guna Wi-Fi semasa (STA)"),
+    "nl": ("Netwerkmodus", "Huidige wifi gebruiken (STA)"),
+    "no": ("Nettverksmodus", "Bruk gjeldende Wi-Fi (STA)"),
+    "pl": ("Tryb sieci", "Użyj bieżącej sieci Wi-Fi (STA)"),
+    "pt": ("Modo de rede", "Usar a rede Wi-Fi atual (STA)"),
+    "pt_BR": ("Modo de rede", "Usar a rede Wi-Fi atual (STA)"),
+    "ro": ("Mod rețea", "Utilizare rețeaua Wi-Fi actuală (STA)"),
+    "ru": ("Режим сети", "Использовать текущую сеть Wi-Fi (STA)"),
+    "sv": ("Nätverksläge", "Använd aktuellt Wi-Fi (STA)"),
+    "th": ("โหมดเครือข่าย", "ใช้ Wi-Fi ปัจจุบัน (STA)"),
+    "tr": ("Ağ modu", "Geçerli Wi-Fi ağını kullan (STA)"),
+    "uk": ("Режим мережі", "Використовувати поточну мережу Wi-Fi (STA)"),
+    "vi": ("Chế độ mạng", "Dùng Wi-Fi hiện tại (STA)"),
+    "zh_CN": ("网络方式选择", "保持当前 Wi-Fi 连接（STA）"),
+    "zh_TW": ("網路方式選擇", "保持目前 Wi-Fi 連線（STA）"),
+    "zh_HK": ("網路方式選擇", "保持目前 Wi-Fi 連線（STA）"),
+}
+P2P_LABEL = "Wi-Fi Direct (P2P)"
 
 
 def run(*cmd, **kw):
     print("[+]", " ".join(str(x) for x in cmd))
     subprocess.run([str(x) for x in cmd], check=True, **kw)
+
+
+def restore_native_ui_icon(work):
+    """Restore the visible Wi-Fi icon from the original Smart Remote APK.
+
+    The patched avContent base carries a 1x1 transparent placeholder at this
+    resource, so copy the original bitmap over both drawable variants and
+    reference it by resource ID; no external asset or generated PNG is used.
+    """
+    with zipfile.ZipFile(ORIGINAL_APK) as z:
+        wifi_icon = z.read(WIFI_ICON_RESOURCE)
+    assert wifi_icon[:8] == b"\x89PNG\r\n\x1a\n", "original Wi-Fi icon is not a PNG"
+    assert struct.unpack(">II", wifi_icon[16:24]) == (44, 22), \
+        "unexpected original Wi-Fi icon size"
+    targets = (
+        work / "res/drawable-notlong-nodpi/p_16_aa_parts_smartremote_wifi_evf.png",
+        work / "res/drawable-long-nodpi/p_16_aa_parts_smartremote_wifi_evf.png",
+    )
+    for target in targets:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(wifi_icon)
+    print("[+] native UI icon restored from original APK resource")
+
+
+def replace_native_ui_icon_in_apk(apk):
+    """Replace both PNG zip entries after Apktool's raw resources.arsc build."""
+    with zipfile.ZipFile(ORIGINAL_APK) as original:
+        wifi_icon = original.read(WIFI_ICON_RESOURCE)
+    targets = {
+        "res/drawable-notlong-nodpi/p_16_aa_parts_smartremote_wifi_evf.png",
+        "res/drawable-long-nodpi/p_16_aa_parts_smartremote_wifi_evf.png",
+    }
+    rewritten = Path(apk).with_name(Path(apk).stem + "-resources.apk")
+    try:
+        with zipfile.ZipFile(apk, "r") as src, zipfile.ZipFile(rewritten, "w") as dst:
+            found = set()
+            for info in src.infolist():
+                data = wifi_icon if info.filename in targets else src.read(info.filename)
+                if info.filename in targets:
+                    found.add(info.filename)
+                dst.writestr(info, data)
+        assert found == targets, f"missing icon resources in built APK: {targets - found}"
+        rewritten.replace(apk)
+    finally:
+        rewritten.unlink(missing_ok=True)
+    print("[+] native UI icon PNGs replaced in built APK")
+
 
 
 def method_span(text, signature):
@@ -1561,17 +1656,1575 @@ def write_sta_connect_poll(work):
     (d / "StaConnectPoll.smali").write_text(STA_CONNECT_POLL_SMALI, encoding="utf8")
 
 
+def _native_strings_clinit():
+    lines = [
+        ".method static constructor <clinit>()V",
+        "    .locals 5",
+        "",
+        "    new-instance v0, Ljava/util/HashMap;",
+        "    invoke-direct {v0}, Ljava/util/HashMap;-><init>()V",
+        "    sput-object v0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->MAP:Ljava/util/HashMap;",
+        "",
+    ]
+    for key, (title, sta) in NATIVE_STRINGS.items():
+        lines += [
+            "    const/4 v2, 0x2",
+            "    new-array v2, v2, [Ljava/lang/String;",
+            "    const/4 v3, 0x0",
+            f"    const-string v4, \"{title}\"",
+            "    aput-object v4, v2, v3",
+            "    const/4 v3, 0x1",
+            f"    const-string v4, \"{sta}\"",
+            "    aput-object v4, v2, v3",
+            f"    const-string v1, \"{key}\"",
+            "    invoke-virtual {v0, v1, v2}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+            "",
+        ]
+    lines += ["    return-void", ".end method", ""]
+    return "\n".join(lines)
+
+
+def _write(work, name, body):
+    d = work / MODESELECT_DIR
+    d.mkdir(parents=True, exist_ok=True)
+    (d / name).write_text(body, encoding="utf8")
+
+
+def write_native_ui_classes(work):
+    """ScalarUI (fw/Layout + MenuListView) network-mode picker, cloned from
+    ExitScreenLayout/ExitScreenState + DefaultListMenuLayout/DefaultListMenuAdapter."""
+    strings = r'''.class public Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;
+.super Ljava/lang/Object;
+.source "NwModeSelectStrings.java"
+
+
+# static fields
+.field private static final MAP:Ljava/util/HashMap;
+
+
+# direct methods
+''' + _native_strings_clinit() + r'''.method private static lookup(Landroid/content/res/Resources;I)Ljava/lang/String;
+    .locals 5
+
+    .prologue
+    invoke-virtual {p0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+
+    move-result-object v0
+
+    iget-object v0, v0, Landroid/content/res/Configuration;->locale:Ljava/util/Locale;
+
+    invoke-virtual {v0}, Ljava/util/Locale;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    sget-object v0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->MAP:Ljava/util/HashMap;
+
+    invoke-virtual {v0, v1}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, [Ljava/lang/String;
+
+    if-eqz v0, :cond_0
+
+    move-object v2, v0
+
+    goto :goto_0
+
+    :cond_0
+    const/4 v2, 0x0
+
+    const/16 v3, 0x5f
+
+    invoke-virtual {v1, v3}, Ljava/lang/String;->indexOf(I)I
+
+    move-result v3
+
+    if-lez v3, :cond_1
+
+    const/4 v4, 0x0
+
+    invoke-virtual {v1, v4, v3}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v1
+
+    sget-object v0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->MAP:Ljava/util/HashMap;
+
+    invoke-virtual {v0, v1}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, [Ljava/lang/String;
+
+    move-object v2, v0
+
+    :cond_1
+    if-eqz v2, :cond_2
+
+    goto :goto_0
+
+    :cond_2
+    sget-object v0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->MAP:Ljava/util/HashMap;
+
+    const-string v1, ""
+
+    invoke-virtual {v0, v1}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, [Ljava/lang/String;
+
+    move-object v2, v0
+
+    :goto_0
+    aget-object v0, v2, p1
+
+    return-object v0
+.end method
+
+
+.method public static getItem(Landroid/content/res/Resources;I)Ljava/lang/String;
+    .locals 1
+
+    .prologue
+    if-eqz p1, :cond_0
+
+    const/4 v0, 0x1
+
+    if-eq p1, v0, :cond_1
+
+    :cond_0
+    const/4 v0, 0x1
+
+    invoke-static {p0, v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->lookup(Landroid/content/res/Resources;I)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_1
+    const-string v0, "P2P_LABEL"
+
+    return-object v0
+.end method
+
+
+.method public static getTitle(Landroid/content/res/Resources;)Ljava/lang/String;
+    .locals 1
+
+    .prologue
+    const/4 v0, 0x0
+
+    invoke-static {p0, v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->lookup(Landroid/content/res/Resources;I)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+
+.method public static getFooter(Landroid/content/res/Resources;)Ljava/lang/String;
+    .locals 3
+
+    .prologue
+    invoke-virtual {p0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+
+    move-result-object v0
+
+    iget-object v0, v0, Landroid/content/res/Configuration;->locale:Ljava/util/Locale;
+
+    invoke-virtual {v0}, Ljava/util/Locale;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "zh_TW"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :check_zh_hk
+
+    const-string v0, "選擇  進入  "
+
+    return-object v0
+
+    :check_zh_hk
+    const-string v1, "zh_HK"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :check_zh_cn
+
+    const-string v0, "選擇  進入  "
+
+    return-object v0
+
+    :check_zh_cn
+    const-string v1, "zh"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :not_zh
+
+    const-string v0, "选择  确定  "
+
+    return-object v0
+
+    :not_zh
+    const-string v1, "es"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :not_es
+
+    const-string v0, "Seleccionar  Introducir  "
+
+    return-object v0
+
+    :not_es
+    const-string v1, "ja"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :not_ja
+
+    const-string v0, "選択  決定  "
+
+    return-object v0
+
+    :not_ja
+    const-string v0, "Select  Enter  "
+
+    return-object v0
+.end method
+'''
+    strings = strings.replace('const-string v0, "P2P_LABEL"', f'const-string v0, "{P2P_LABEL}"')
+
+    adapter = r'''.class public Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter;
+.super Lcom/sony/imaging/app/base/menu/layout/list/DefaultListMenuAdapter;
+.source "NwModeSelectAdapter.java"
+
+
+# direct methods
+.method public constructor <init>(Landroid/content/Context;Ljava/util/ArrayList;Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuAdapter$ListMenuSelectedListener;)V
+    .locals 0
+
+    .prologue
+    invoke-direct {p0, p1, p2, p3}, Lcom/sony/imaging/app/base/menu/layout/list/DefaultListMenuAdapter;-><init>(Landroid/content/Context;Ljava/util/ArrayList;Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuAdapter$ListMenuSelectedListener;)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method protected getYourView(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;
+    .locals 5
+
+    .prologue
+    sget v0, Lcom/sony/imaging/app/base/R$id;->list_menu_item_title:I
+
+    invoke-virtual {p2, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    check-cast v0, Landroid/widget/TextView;
+
+    sget v1, Lcom/sony/imaging/app/base/R$id;->list_menu_item_value:I
+
+    invoke-virtual {p2, v1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v1
+
+    check-cast v1, Landroid/widget/TextView;
+
+    sget v2, Lcom/sony/imaging/app/base/R$id;->list_menu_item_image:I
+
+    invoke-virtual {p2, v2}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v2
+
+    check-cast v2, Landroid/widget/ImageView;
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuAdapter;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v3
+
+    invoke-static {v3, p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->getItem(Landroid/content/res/Resources;I)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v0, v4}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    sget v4, Lcom/sony/imaging/app/base/R$color;->RESID_FONTSTYLE_CMN_WHITE_NO_SKIN:I
+
+    invoke-virtual {v3, v4}, Landroid/content/res/Resources;->getColor(I)I
+
+    move-result v4
+
+    invoke-virtual {v0, v4}, Landroid/widget/TextView;->setTextColor(I)V
+
+    const/16 v4, 0x8
+
+    invoke-virtual {v1, v4}, Landroid/widget/TextView;->setVisibility(I)V
+
+    invoke-virtual {v2, v4}, Landroid/widget/ImageView;->setVisibility(I)V
+
+    new-instance v1, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter$1;
+
+    invoke-direct {v1, p0, p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter$1;-><init>(Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter;I)V
+
+    invoke-virtual {p2, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    return-object p2
+.end method
+
+
+.method notifySelection(I)V
+    .locals 2
+
+    .prologue
+    invoke-virtual {p0}, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuAdapter;->getListMenuSelectedListener()Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuAdapter$ListMenuSelectedListener;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_0
+
+    const/4 v1, 0x1
+
+    invoke-interface {v0, p1, v1}, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuAdapter$ListMenuSelectedListener;->onItemSelected(IZ)V
+
+    :cond_0
+    return-void
+.end method
+'''
+
+    adapter_click = r'''.class Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter$1;
+.super Ljava/lang/Object;
+.source "NwModeSelectAdapter.java"
+
+# interfaces
+.implements Landroid/view/View$OnClickListener;
+
+
+# instance fields
+.field final synthetic this$0:Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter;
+
+.field final synthetic val$position:I
+
+
+# direct methods
+.method constructor <init>(Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter;I)V
+    .locals 0
+
+    .prologue
+    iput-object p1, p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter$1;->this$0:Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter;
+
+    iput p2, p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter$1;->val$position:I
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/view/View;)V
+    .locals 2
+
+    .prologue
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter$1;->this$0:Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter;
+
+    iget v1, p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter$1;->val$position:I
+
+    invoke-virtual {v0, v1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter;->notifySelection(I)V
+
+    return-void
+.end method
+'''
+
+    callback = r'''.class public interface abstract Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;
+.super Ljava/lang/Object;
+.source "NwModeSelectLayout.java"
+
+
+# virtual methods
+.method public abstract onSelect(I)V
+.end method
+
+.method public abstract onMenu()V
+.end method
+'''
+
+    layout = r'''.class public Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;
+.super Lcom/sony/imaging/app/base/menu/layout/list/DefaultListMenuLayout;
+.source "NwModeSelectLayout.java"
+
+
+# instance fields
+.field private callback:Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    .prologue
+    invoke-direct {p0}, Lcom/sony/imaging/app/base/menu/layout/list/DefaultListMenuLayout;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onCreateView(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Landroid/os/Bundle;)Landroid/view/View;
+    .locals 3
+
+    .prologue
+    invoke-super {p0, p1, p2, p3}, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->onCreateView(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Landroid/os/Bundle;)Landroid/view/View;
+
+    move-result-object v0
+
+    sget v1, Lcom/sony/imaging/app/base/R$id;->headerTitle:I
+
+    invoke-virtual {v0, v1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v1
+
+    check-cast v1, Landroid/widget/TextView;
+
+    if-eqz v1, :cond_0
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->getActivity()Landroid/app/Activity;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v2
+
+    invoke-static {v2}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->getTitle(Landroid/content/res/Resources;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    :cond_0
+    :try_start_deco
+    invoke-static {p0, v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->decorate(Lcom/sony/imaging/app/fw/Layout;Landroid/view/View;)V
+    :try_end_deco
+    .catch Ljava/lang/Throwable; {:try_start_deco .. :try_end_deco} :catch_deco
+
+    return-object v0
+
+    :catch_deco
+    const-string v1, "SR: deco outer err"
+
+    invoke-static {v1}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    return-object v0
+.end method
+
+
+.method public onItemSelected(IZ)V
+    .locals 1
+
+    .prologue
+    invoke-super {p0, p1, p2}, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->onItemSelected(IZ)V
+
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->callback:Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;
+
+    if-eqz v0, :cond_0
+
+    invoke-interface {v0, p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;->onSelect(I)V
+
+    :cond_0
+    return-void
+.end method
+
+
+.method protected getInitialSelectedPosition()I
+    .locals 1
+
+    .prologue
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+
+.method protected getMenuItems()Ljava/util/ArrayList;
+    .locals 3
+
+    .prologue
+    new-instance v0, Ljava/util/ArrayList;
+
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+
+    new-instance v1, Lcom/sony/imaging/app/base/menu/layout/list/DefaultListMenuItem;
+
+    const/4 v2, 0x0
+
+    invoke-direct {v1, v2}, Lcom/sony/imaging/app/base/menu/layout/list/DefaultListMenuItem;-><init>(I)V
+
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    new-instance v1, Lcom/sony/imaging/app/base/menu/layout/list/DefaultListMenuItem;
+
+    invoke-direct {v1, v2}, Lcom/sony/imaging/app/base/menu/layout/list/DefaultListMenuItem;-><init>(I)V
+
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    return-object v0
+.end method
+
+
+.method protected getTitleBarStringId()I
+    .locals 1
+
+    .prologue
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+
+.method protected isInfiniteScrollByTouchEnabled()Z
+    .locals 1
+
+    .prologue
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+
+.method protected isInfiniteScrollEnabled()Z
+    .locals 1
+
+    .prologue
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+
+.method protected onKeyDownEx(IILandroid/view/KeyEvent;)I
+    .locals 1
+
+    .prologue
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+
+.method protected onKeyUpEx(IILandroid/view/KeyEvent;)I
+    .locals 1
+
+    .prologue
+    const/16 v0, 0x212
+
+    if-ne p2, v0, :check_menu_keycode
+
+    goto :handle_menu
+
+    :check_menu_keycode
+    const/16 v0, 0x52
+
+    if-ne p1, v0, :pass_key
+
+    :handle_menu
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->callback:Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;
+
+    if-eqz v0, :consume_menu
+
+    invoke-interface {v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;->onMenu()V
+
+    :consume_menu
+    const/4 v0, 0x1
+
+    return v0
+
+    :pass_key
+    const/4 v0, -0x1
+
+    return v0
+.end method
+
+
+.method protected setAdapterOnListview()V
+    .locals 3
+
+    .prologue
+    new-instance v0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter;
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->getActivity()Landroid/app/Activity;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Landroid/app/Activity;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v1
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->getMenuItems()Ljava/util/ArrayList;
+
+    move-result-object v2
+
+    invoke-direct {v0, v1, v2, p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectAdapter;-><init>(Landroid/content/Context;Ljava/util/ArrayList;Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuAdapter$ListMenuSelectedListener;)V
+
+    invoke-virtual {p0, v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->setAdapter(Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuAdapter;)V
+
+    return-void
+.end method
+
+
+.method public setModeSelectCallback(Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;)V
+    .locals 0
+
+    .prologue
+    iput-object p1, p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->callback:Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;
+
+    return-void
+.end method
+'''
+
+    state = r'''.class public Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;
+.super Lcom/sony/imaging/app/fw/State;
+.source "NwModeSelectState.java"
+
+# interfaces
+.implements Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;
+
+
+# static fields
+.field public static owner:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    .prologue
+    invoke-direct {p0}, Lcom/sony/imaging/app/fw/State;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onSelect(I)V
+    .locals 6
+
+    .prologue
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "SR: NwModeSelect item "
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v1, " selected"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    sget-object v0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->owner:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    const/4 v1, 0x0
+
+    sput-object v1, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->owner:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    if-eqz v0, :cond_0
+
+    const/4 v1, 0x1
+
+    add-int/2addr v1, p1
+
+    invoke-virtual {v0, v1}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->setNetworkMode(I)V
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->removeState()V
+
+    new-instance v2, Landroid/os/Handler;
+
+    invoke-direct {v2}, Landroid/os/Handler;-><init>()V
+
+    new-instance v3, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState$1;
+
+    invoke-direct {v3, v0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState$1;-><init>(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    const-wide/16 v4, 0x1f4
+
+    invoke-virtual {v2, v3, v4, v5}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    goto :goto_0
+
+    :cond_0
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->removeState()V
+
+    :goto_0
+    return-void
+.end method
+
+
+.method public onMenu()V
+    .locals 2
+
+    .prologue
+    const-string v0, "SR: NwModeSelect MENU exit"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    const/4 v1, 0x1
+
+    sput-boolean v1, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->navigationBlocked:Z
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :menu_done
+
+    check-cast v0, Lcom/sony/imaging/app/base/BaseApp;
+
+    invoke-virtual {v0}, Lcom/sony/imaging/app/base/BaseApp;->finish()V
+
+    :menu_done
+    return-void
+.end method
+
+
+.method public onPause()V
+    .locals 1
+
+    .prologue
+    const-string v0, "NwModeSelect"
+
+    invoke-virtual {p0, v0}, Lcom/sony/imaging/app/fw/State;->closeLayout(Ljava/lang/String;)V
+
+    invoke-super {p0}, Lcom/sony/imaging/app/fw/State;->onPause()V
+
+    return-void
+.end method
+
+
+.method public onResume()V
+    .locals 3
+
+    .prologue
+    invoke-super {p0}, Lcom/sony/imaging/app/fw/State;->onResume()V
+
+    const/4 v1, 0x0
+
+    sput-boolean v1, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->navigationBlocked:Z
+
+    const-string v0, "SR: NwModeSelect onResume"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    const-string v0, "NwModeSelect"
+
+    invoke-virtual {p0, v0}, Lcom/sony/imaging/app/fw/State;->openLayout(Ljava/lang/String;)V
+
+    invoke-virtual {p0, v0}, Lcom/sony/imaging/app/fw/State;->getLayout(Ljava/lang/String;)Lcom/sony/imaging/app/fw/Layout;
+
+    move-result-object v0
+
+    check-cast v0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0, p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;->setModeSelectCallback(Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout$Callback;)V
+
+    goto :goto_0
+
+    :cond_0
+    const-string v0, "SR: native layout missing - legacy dialog fallback"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    sget-object v0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->owner:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    if-eqz v0, :cond_1
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog;->show(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    :cond_1
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->removeState()V
+
+    :goto_0
+    return-void
+.end method
+'''
+
+    state_runnable = r'''.class Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState$1;
+.super Ljava/lang/Object;
+.source "NwModeSelectState.java"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# instance fields
+.field private final val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+
+# direct methods
+.method constructor <init>(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+    .locals 0
+
+    .prologue
+    iput-object p1, p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState$1;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
+    .locals 2
+
+    .prologue
+    const-string v0, "SR: NwModeSelect re-entry firing"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState$1;->val$state:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-virtual {v0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->onResume()V
+
+    return-void
+.end method
+'''
+
+    layout_factory = r'''.class public Lcom/sony/imaging/app/srctrl/Factory$NwModeSelectLayoutFactory;
+.super Lcom/sony/imaging/app/fw/LayoutFactory;
+.source "Factory.java"
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    .prologue
+    invoke-direct {p0}, Lcom/sony/imaging/app/fw/LayoutFactory;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public init()V
+    .locals 2
+
+    .prologue
+    const-string v0, "NwModeSelect"
+
+    const-class v1, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectLayout;
+
+    invoke-virtual {p0, v0, v1}, Lcom/sony/imaging/app/srctrl/Factory$NwModeSelectLayoutFactory;->add(Ljava/lang/String;Ljava/lang/Class;)V
+
+    return-void
+.end method
+'''
+
+    decorator = r'''.class public Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;
+.super Ljava/lang/Object;
+.source "NwModeSelectDecorator.java"
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    .prologue
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+.method public static decorate(Lcom/sony/imaging/app/fw/Layout;Landroid/view/View;)V
+    .locals 3
+
+    .prologue
+    :try_start_0
+    const-string v0, "SR: deco start"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/fw/Layout;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :done
+
+    if-eqz p1, :done
+
+    check-cast p1, Landroid/view/ViewGroup;
+
+    invoke-static {p0, p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->addFooter(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
+
+    invoke-static {p0, p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->addWifi(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
+
+    :done
+    const-string v0, "SR: deco end"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    const-string v0, "SR: deco err"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+
+.method public static findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
+    .locals 6
+
+    invoke-virtual {p0}, Landroid/view/ViewGroup;->getChildCount()I
+
+    move-result v0
+
+    const/4 v1, 0x0
+
+    :find_loop
+    if-ge v1, v0, :find_none
+
+    invoke-virtual {p0, v1}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v2
+
+    instance-of v3, v2, Landroid/widget/TextView;
+
+    if-eqz v3, :find_group
+
+    check-cast v2, Landroid/widget/TextView;
+
+    invoke-virtual {v2}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
+
+    move-result-object v3
+
+    if-eqz v3, :find_next
+
+    invoke-interface {v3}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "选择"
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
+
+    move-result v4
+
+    if-gez v4, :find_typeface
+
+    const-string v4, "選擇"
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
+
+    move-result v4
+
+    if-ltz v4, :find_next
+
+    :find_typeface
+    invoke-virtual {v2}, Landroid/widget/TextView;->getTypeface()Landroid/graphics/Typeface;
+
+    move-result-object v5
+
+    if-eqz v5, :find_next
+
+    return-object v5
+
+    :find_group
+    instance-of v3, v2, Landroid/view/ViewGroup;
+
+    if-eqz v3, :find_next
+
+    check-cast v2, Landroid/view/ViewGroup;
+
+    invoke-static {v2}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
+
+    move-result-object v5
+
+    if-eqz v5, :find_next
+
+    return-object v5
+
+    :find_next
+    add-int/lit8 v1, v1, 0x1
+
+    goto :find_loop
+
+    :find_none
+    const/4 v0, 0x0
+
+    return-object v0
+.end method
+
+
+.method public static addFooter(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
+    .locals 10
+
+    .prologue
+    :try_start_footer
+    invoke-virtual {p0}, Lcom/sony/imaging/app/fw/Layout;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :footer_done
+
+    new-instance v1, Landroid/widget/RelativeLayout;
+
+    invoke-direct {v1, v0}, Landroid/widget/RelativeLayout;-><init>(Landroid/content/Context;)V
+
+    const/high16 v2, -0x1000000
+
+    invoke-virtual {v1, v2}, Landroid/view/View;->setBackgroundColor(I)V
+
+    invoke-virtual {v0}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v5
+
+
+    new-instance v2, Landroid/widget/RelativeLayout$LayoutParams;
+
+    const/4 v3, -0x1
+
+    const/16 v4, 0x34
+
+    invoke-direct {v2, v3, v4}, Landroid/widget/RelativeLayout$LayoutParams;-><init>(II)V
+
+    const/16 v3, 0xc
+
+    invoke-virtual {v2, v3}, Landroid/widget/RelativeLayout$LayoutParams;->addRule(I)V
+
+    new-instance v7, Landroid/widget/TextView;
+
+    invoke-direct {v7, v0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+
+    invoke-static {v5}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->getFooter(Landroid/content/res/Resources;)Ljava/lang/String;
+
+    move-result-object v8
+
+    invoke-virtual {v7, v8}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    const v8, 0x01030085
+
+    invoke-virtual {v7, v0, v8}, Landroid/widget/TextView;->setTextAppearance(Landroid/content/Context;I)V
+
+    invoke-static {p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
+
+    move-result-object v8
+
+    if-eqz v8, :footer_keep_typeface
+
+    invoke-virtual {v7, v8}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
+
+    :footer_keep_typeface
+
+    const/16 v8, 0x15
+
+    invoke-virtual {v7, v8}, Landroid/widget/TextView;->setGravity(I)V
+
+    new-instance v8, Landroid/widget/RelativeLayout$LayoutParams;
+
+    const/16 v3, 0x262
+
+    const/16 v4, 0x28
+
+    invoke-direct {v8, v3, v4}, Landroid/widget/RelativeLayout$LayoutParams;-><init>(II)V
+
+    const/16 v3, 0xf
+
+    const/4 v4, 0x6
+
+    const/4 v9, 0x0
+
+    invoke-virtual {v8, v3, v4, v9, v9}, Landroid/widget/RelativeLayout$LayoutParams;->setMargins(IIII)V
+
+    invoke-virtual {v1, v7, v8}, Landroid/widget/RelativeLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    invoke-virtual {p1, v1, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    const-string v3, "SR: deco WiFi Settings footer ok"
+
+    invoke-static {v3}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    :footer_done
+    :try_end_footer
+    .catch Ljava/lang/Throwable; {:try_start_footer .. :try_end_footer} :footer_fallback
+
+    return-void
+
+    :footer_fallback
+    const-string v0, "SR: WiFi Settings footer background failed; using glyph text fallback"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-static {p0, p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->addFooterFallback(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
+
+    return-void
+.end method
+
+
+.method public static addFooterFallback(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
+    .locals 5
+
+    .prologue
+    :try_start_0
+    invoke-virtual {p0}, Lcom/sony/imaging/app/fw/Layout;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :done
+
+    new-instance v1, Landroid/widget/TextView;
+
+    invoke-direct {v1, v0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v0}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v2
+
+    invoke-static {v2}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectStrings;->getFooter(Landroid/content/res/Resources;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    const v3, 0x01030085
+
+    invoke-virtual {v1, v0, v3}, Landroid/widget/TextView;->setTextAppearance(Landroid/content/Context;I)V
+
+    invoke-static {p1}, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectDecorator;->findCjkTypeface(Landroid/view/ViewGroup;)Landroid/graphics/Typeface;
+
+    move-result-object v3
+
+    if-eqz v3, :fallback_keep_typeface
+
+    invoke-virtual {v1, v3}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
+
+    :fallback_keep_typeface
+
+    const/16 v2, 0x15
+
+    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setGravity(I)V
+
+    new-instance v2, Landroid/widget/RelativeLayout$LayoutParams;
+
+    const/4 v3, -0x1
+
+    const/16 v4, 0x34
+
+    invoke-direct {v2, v3, v4}, Landroid/widget/RelativeLayout$LayoutParams;-><init>(II)V
+
+    const/16 v3, 0xc
+
+    invoke-virtual {v2, v3}, Landroid/widget/RelativeLayout$LayoutParams;->addRule(I)V
+
+    invoke-virtual {p1, v1, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    const-string v3, "SR: deco footer ok"
+
+    invoke-static {v3}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    :done
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    const-string v0, "SR: deco footer err"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+
+.method public static addWifi(Lcom/sony/imaging/app/fw/Layout;Landroid/view/ViewGroup;)V
+    .locals 6
+
+    .prologue
+    :try_start_0
+    invoke-virtual {p0}, Lcom/sony/imaging/app/fw/Layout;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :done
+
+    new-instance v1, Landroid/widget/ImageView;
+
+    invoke-direct {v1, v0}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+
+    sget v2, Lcom/sony/imaging/app/srctrl/R$drawable;->p_16_aa_parts_smartremote_wifi_evf:I
+
+    invoke-virtual {v1, v2}, Landroid/widget/ImageView;->setImageResource(I)V
+
+    sget-object v3, Landroid/widget/ImageView$ScaleType;->FIT_CENTER:Landroid/widget/ImageView$ScaleType;
+
+    invoke-virtual {v1, v3}, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+
+    new-instance v2, Landroid/widget/RelativeLayout$LayoutParams;
+
+    const/16 v3, 0x3c
+
+    const/16 v4, 0x1e
+
+    invoke-direct {v2, v3, v4}, Landroid/widget/RelativeLayout$LayoutParams;-><init>(II)V
+
+    const/16 v3, 0xa
+
+    invoke-virtual {v2, v3}, Landroid/widget/RelativeLayout$LayoutParams;->addRule(I)V
+
+    const/16 v3, 0xb
+
+    invoke-virtual {v2, v3}, Landroid/widget/RelativeLayout$LayoutParams;->addRule(I)V
+
+    const/4 v3, 0x0
+
+    const/16 v4, 0x0e
+
+    const/16 v5, 0x28
+
+    invoke-virtual {v2, v3, v4, v5, v3}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
+
+    invoke-virtual {p1, v1, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    const-string v3, "SR: deco wifi ok"
+
+    invoke-static {v3}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    :done
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    const-string v0, "SR: deco wifi err"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    return-void
+.end method
+'''
+
+    _write(work, "NwModeSelectStrings.smali", strings)
+    _write(work, "NwModeSelectAdapter.smali", adapter)
+    _write(work, "NwModeSelectAdapter$1.smali", adapter_click)
+    _write(work, "NwModeSelectLayout$Callback.smali", callback)
+    _write(work, "NwModeSelectLayout.smali", layout)
+    _write(work, "NwModeSelectState.smali", state)
+    _write(work, "NwModeSelectState$1.smali", state_runnable)
+    _write(work, "NwModeSelectDecorator.smali", decorator)
+
+    fac_path = work / "smali" / "com" / "sony" / "imaging" / "app" / "srctrl" / "Factory$NwModeSelectLayoutFactory.smali"
+    fac_path.write_text(layout_factory, encoding="utf8")
+    print("[+] native ui classes written")
+
+
+def patch_root_state_factory(work):
+    """Register ID_MODESELECT in Factory$RootStateFactory — mirrors the
+    EXITSCREEN reference: BaseApp.finish() opens the exit screen via
+    root(RootContainer).addChildState("EXITSCREEN", null), and RootContainer's
+    StateFactory is RootStateFactory (fw/Factory ctor registers RootContainer
+    with getTop()=RootStateFactory)."""
+    p = work / ROOT_FACTORY
+    s = p.read_text(encoding="utf-8")
+    anchor = "Factory;->access$300(Ljava/lang/Class;Ljava/lang/Class;Ljava/lang/Class;Ljava/lang/Class;)V"
+    assert s.count(anchor) == 1, "RootStateFactory FORCE_EXITSCREEN anchor not unique"
+    a = s.index(anchor)
+    b = s.index("return-void", a)
+    assert s[b:b + len("return-void\n.end method")] == "return-void\n.end method", \
+        "unexpected RootStateFactory tail"
+    add = """    const-string v0, "ID_MODESELECT"
+
+    const-class v1, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;
+
+    invoke-virtual {p0, v0, v1}, Lcom/sony/imaging/app/srctrl/Factory$RootStateFactory;->add(Ljava/lang/String;Ljava/lang/Class;)V
+
+    const-class v0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;
+
+    const-class v1, Lcom/sony/imaging/app/srctrl/Factory$NwModeSelectLayoutFactory;
+
+    const/4 v2, 0x0
+
+    invoke-static {v0, v2, v1, v2}, Lcom/sony/imaging/app/srctrl/Factory;->access$200(Ljava/lang/Class;Ljava/lang/Class;Ljava/lang/Class;Ljava/lang/Class;)V
+
+"""
+    s = s[:b] + add + s[b:]
+    p.write_text(s, encoding="utf-8")
+    print("[+] RootStateFactory: ID_MODESELECT registered")
+
+
+def patch_native_ui_helper(text):
+    a, b = method_span(text, ".method private maybeShowNetworkModeDialog()Z")
+    native = """.method private maybeShowNetworkModeDialog()Z
+    .locals 4
+
+    .prologue
+    iget v0, p0, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->networkMode:I
+
+    if-nez v0, :cond_0
+
+    invoke-direct {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->isNativeUiStyle()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_legacy
+
+    const-string v0, "SR: native menu ui - opening ID_MODESELECT"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    :try_start_0
+    sput-object p0, Lcom/sony/imaging/app/srctrl/network/modeselect/NwModeSelectState;->owner:Lcom/sony/imaging/app/srctrl/SRCtrlRootState;
+
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->getActivity()Landroid/app/Activity;
+
+    move-result-object v0
+
+    check-cast v0, Lcom/sony/imaging/app/base/BaseApp;
+
+    iget-object v0, v0, Lcom/sony/imaging/app/base/BaseApp;->root:Lcom/sony/imaging/app/fw/RootContainer;
+
+    const-string v1, "ID_MODESELECT"
+
+    invoke-virtual {v0, v1}, Lcom/sony/imaging/app/fw/RootContainer;->getState(Ljava/lang/String;)Lcom/sony/imaging/app/fw/State;
+
+    move-result-object v3
+
+    if-eqz v3, :catch_0
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Lcom/sony/imaging/app/fw/RootContainer;->addChildState(Ljava/lang/String;Landroid/os/Bundle;)Lcom/sony/imaging/app/fw/StateHandle;
+
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :catch_0
+    const-string v0, "SR: native ui open failed - legacy dialog fallback"
+
+    invoke-static {v0}, Lcom/sony/imaging/app/srctrl/SLog;->w(Ljava/lang/String;)V
+
+    invoke-static {p0}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog;->show(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_legacy
+    invoke-static {p0}, Lcom/sony/imaging/app/srctrl/NetworkModeDialog;->show(Lcom/sony/imaging/app/srctrl/SRCtrlRootState;)V
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method private isNativeUiStyle()Z
+    .locals 4
+
+    .prologue
+    const/4 v0, 0x1
+
+    :try_start_0
+    invoke-virtual {p0}, Lcom/sony/imaging/app/srctrl/SRCtrlRootState;->getActivity()Landroid/app/Activity;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Landroid/app/Activity;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v1
+
+    const-string v2, "mod_srctrl_ui_style"
+
+    const/4 v3, 0x0
+
+    invoke-static {v1, v2, v3}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+
+    move-result v1
+
+    const/4 v3, 0x1
+
+    if-eq v1, v3, :cond_0
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    return v0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    return v0
+
+    :catch_0
+    return v0
+.end method
+
+"""
+    return text[:a] + native + text[b:]
+
+
+def _check_guardable(method, name):
+    """The injected guard uses v0/v1 right after .prologue."""
+    assert "    .prologue\n" in method, f"{name}: no .prologue to anchor the guard"
+    m = re.search(r"\.locals (\d+)", method)
+    assert m and int(m.group(1)) >= 2, f"{name}: guard needs at least 2 locals"
+
+
+def patch_abstract_list_menu_layout(work):
+    # Block DPAD navigation while the stock exit confirmation is showing.
+    # The list base class handles DPAD inside its final onKeyDown/onKeyUp.
+    p = work / "smali/com/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout.smali"
+    s = p.read_text(encoding="utf-8")
+    assert "navigationBlocked" not in s, "navigationBlocked already patched"
+
+    assert "# instance fields\n" in s, "AbstractListMenuLayout: instance fields marker not found"
+    s = s.replace("# instance fields\n",
+                  ".field public static navigationBlocked:Z\n\n\n# instance fields\n", 1)
+
+    down = ".method public final onKeyDown(ILandroid/view/KeyEvent;)I\n"
+    guard_down = r"""    sget-boolean v0, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->navigationBlocked:Z
+
+    if-eqz v0, :normal_onkeydown
+
+    const/16 v1, 0x13
+
+    if-eq p1, v1, :blocked_onkeydown
+
+    const/16 v1, 0x14
+
+    if-eq p1, v1, :blocked_onkeydown
+
+    goto :normal_onkeydown
+
+    :blocked_onkeydown
+    const/4 v0, 0x1
+
+    return v0
+
+    :normal_onkeydown
+"""
+    a = s.index(down)
+    b = s.index("\n.end method", a)
+    method = s[a:b]
+    _check_guardable(method, "onKeyDown")
+    method = method.replace("    .prologue\n", "    .prologue\n" + guard_down, 1)
+    s = s[:a] + method + s[b:]
+
+    up = ".method public final onKeyUp(ILandroid/view/KeyEvent;)I\n"
+    guard_up = r"""    sget-boolean v0, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->navigationBlocked:Z
+
+    if-eqz v0, :normal_onkeyup
+
+    const/16 v1, 0x13
+
+    if-eq p1, v1, :blocked_onkeyup
+
+    const/16 v1, 0x14
+
+    if-eq p1, v1, :blocked_onkeyup
+
+    goto :normal_onkeyup
+
+    :blocked_onkeyup
+    const/4 v0, 0x1
+
+    return v0
+
+    :normal_onkeyup
+"""
+    a = s.index(up)
+    b = s.index("\n.end method", a)
+    method = s[a:b]
+    _check_guardable(method, "onKeyUp")
+    method = method.replace("    .prologue\n", "    .prologue\n" + guard_up, 1)
+    s = s[:a] + method + s[b:]
+    p.write_text(s, encoding="utf-8")
+    print("[+] AbstractListMenuLayout navigation lock patched")
+
+
+def patch_exit_screen_state(work):
+    # EXITSCREEN cancel path is onClose(); the underlying picker's onResume()
+    # is not called when the confirmation is dismissed with CANCEL.
+    p = work / "smali/com/sony/imaging/app/base/common/ExitScreenState.smali"
+    s = p.read_text(encoding="utf-8")
+    sig = ".method public onClose()V" + chr(10)
+    a = s.index(sig)
+    b = s.index(chr(10) + ".end method", a)
+    method = s[a:b]
+    assert "    .locals 0" + chr(10) in method, "unexpected ExitScreenState.onClose locals"
+    method = method.replace("    .locals 0" + chr(10), "    .locals 1" + chr(10), 1)
+    clear = "    const/4 v0, 0x0" + chr(10) + chr(10) + "    sput-boolean v0, Lcom/sony/imaging/app/base/menu/layout/list/AbstractListMenuLayout;->navigationBlocked:Z" + chr(10) + chr(10)
+    assert "    .prologue" + chr(10) in method, "ExitScreenState.onClose: no .prologue"
+    method = method.replace("    .prologue" + chr(10), "    .prologue" + chr(10) + clear, 1)
+    s = s[:a] + method + s[b:]
+    p.write_text(s, encoding="utf-8")
+    print("[+] ExitScreenState clears navigation lock on CANCEL")
+
+
 def patch_tree(work):
     _slog_patch.write_slog_classes(work)
     _slog_patch.patch_uncaught_handler(work)
     write_dialog_classes(work)
     write_sta_connect_poll(work)
+    if NATIVE_UI:
+        restore_native_ui_icon(work)
+        patch_abstract_list_menu_layout(work)
+        patch_exit_screen_state(work)
+        write_native_ui_classes(work)
     p = work / ROOT_STATE
     s = p.read_text(encoding="utf-8")
     original = s
     s = patch_state_field(s)
     s = patch_state_methods(s)
     s = insert_helpers(s)
+    if NATIVE_UI:
+        s = patch_native_ui_helper(s)
     s = patch_on_resume_head(s)
     s = _slog_patch.patch_slog_entries(s)
     s = patch_on_resume(s)
@@ -1586,7 +3239,40 @@ def patch_tree(work):
     s = p.read_text(encoding="utf-8")
     s = patch_dd_fallback(s)
     p.write_text(s, encoding="utf-8")
+
+    if NATIVE_UI:
+        patch_root_state_factory(work)
     print("[+] smali patched")
+
+
+def check_field_access(apk, field="staPhaseB"):
+    """Instance fields must not be touched via sget/sput: the old dalvik
+    verifier cannot resolve such a reference and throws NoSuchFieldError."""
+    dexdump = os.environ.get("DEXDUMP_EXE") or shutil.which("dexdump")
+    if not dexdump:
+        print("[!] dexdump not found (set DEXDUMP_EXE); field access check skipped")
+        return
+    with zipfile.ZipFile(apk) as z:
+        dex = z.read("classes.dex")
+    fd, tmp = tempfile.mkstemp(suffix=".dex")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(dex)
+        out = subprocess.run([dexdump, "-d", tmp], capture_output=True,
+                             text=True, errors="replace").stdout
+    finally:
+        os.remove(tmp)
+    lines = out.splitlines()
+    for i, line in enumerate(lines):
+        if f"name          : '{field}'" in line:
+            access = ""
+            for nxt in lines[i + 1:i + 6]:
+                if "access" in nxt:
+                    access = nxt.strip()
+                    break
+            assert "STATIC" not in access, f"{field} must be an instance field: {access}"
+    bad = [l.strip() for l in lines if f"->{field}" in l and ("sget" in l or "sput" in l)]
+    assert not bad, f"static access to instance field {field}: {bad[:3]}"
 
 
 def verify(apk):
@@ -1602,6 +3288,28 @@ def verify(apk):
                       b"/sony/avContent", b"startGroupOwner", b"setDirectEnabled",
                       b"enqueueStartServer", b"encodeAtPlay"):
             assert token in dex, f"missing DEX token: {token!r}"
+        if NATIVE_UI:
+            for token in (b"NwModeSelectLayout", b"NwModeSelectStrings",
+                          b"NwModeSelectState",
+                          b"onMenu", b"ID_MODESELECT",
+                          b"mod_srctrl_ui_style", b"NwModeSelectDecorator",
+                          b"p_16_aa_parts_smartremote_wifi_evf",
+                          b"findCjkTypeface", b"navigationBlocked"):
+                assert token in dex, f"missing native-ui DEX token: {token!r}"
+            assert "assets/wifi_header.png" not in set(z.namelist()), \
+                "Wi-Fi icon should come from the original APK resource, not an asset"
+            assert b"wifisettings_footer_background.png" not in dex, \
+                "footer should use a solid color background, not a PNG asset"
+            assert "assets/wifisettings_footer_background.png" not in set(z.namelist()), \
+                "footer PNG should not be bundled"
+            icon = z.read("res/drawable-notlong-nodpi/p_16_aa_parts_smartremote_wifi_evf.png")
+            with zipfile.ZipFile(ORIGINAL_APK) as orig:
+                orig_icon = orig.read(WIFI_ICON_RESOURCE)
+            assert icon == orig_icon, "bundled Wi-Fi icon is not the original APK resource"
+            long_icon = z.read("res/drawable-long-nodpi/p_16_aa_parts_smartremote_wifi_evf.png")
+            assert long_icon == icon, "long drawable Wi-Fi icon was not replaced"
+
+    check_field_access(apk)
     print("[+] static verification passed")
 
 
@@ -1614,10 +3322,16 @@ def main():
     ap.add_argument("--zipalign", default=os.environ.get("ZIPALIGN_EXE") or shutil.which("zipalign"))
     ap.add_argument("--keystore", default=str(HERE / "apmodes.keystore"))
     ap.add_argument("--keep-unsigned", action="store_true")
+    ap.add_argument("--native-ui", action="store_true",
+                    help="use the ScalarUI MenuListView picker instead of the plain dialog "
+                         "(system setting mod_srctrl_ui_style=1 falls back to the dialog)")
     ap.add_argument("--out", default=None, help="override output apk path")
     args = ap.parse_args()
 
-    global OUT_APK, UNSIGNED_APK, SIGNED_TMP
+    global OUT_APK, UNSIGNED_APK, SIGNED_TMP, NATIVE_UI
+    NATIVE_UI = args.native_ui
+    if args.native_ui and not args.out:
+        args.out = str(HERE / "SonyLiveMonitor-a6000-apmodes-L8-nativeui.apk")
     if args.out:
         out = Path(args.out)
         OUT_APK = out
@@ -1648,6 +3362,8 @@ def main():
         run(*(base + ["d", "-r", "-f", "-o", str(work / "src"), str(BASE_APK)]))
         patch_tree(work / "src")
         run(*(base + ["b", "-f", "-o", str(UNSIGNED_APK), str(work / "src")]))
+        if args.native_ui:
+            replace_native_ui_icon_in_apk(UNSIGNED_APK)
         run(args.javac, "-d", str(signclasses), str(SIGNER_JAVA))
         run(args.java, "-cp", str(signclasses), "SignV1", str(UNSIGNED_APK), str(SIGNED_TMP),
             str(ks), "apmodes", "apmodes")

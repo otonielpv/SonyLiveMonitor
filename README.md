@@ -53,11 +53,17 @@ the reference if something fails.
 
 > **Camera patch sources.** This repository ships only the patch **build
 > scripts** (`camera-patches/build_ap_modes.py`, `_slog_patch.py`,
-> `verify_ap_modes.py`, `SignV1.java`), which you run against your own copy of
-> Sony's Smart Remote Control. The device-verified patched build and the full
-> reverse-engineering notes are maintained in the contributor's repository:
+> `SignV1.java`), which you run against your own copy of Sony's Smart Remote
+> Control. The device-verified patched build and the full reverse-engineering
+> notes are maintained in the contributor's repository:
 > <https://github.com/xRetia/SonyLiveMonitor>. No Sony binaries are redistributed
 > here.
+
+To build the camera-side network-mode picker with Sony's native ScalarUI, pass
+`--native-ui` to the build script. The script reuses the Wi-Fi icon resource that
+already exists in the original Smart Remote APK
+(`camera-patches/SmartRemote-a6000-original-v4.30.apk`) and draws the footer
+background in code; no image asset or PNG is generated.
 
 ---
 
@@ -134,6 +140,11 @@ STA mode is what makes demanding setups possible:
 > router. First add the access point in the **camera's own Wi-Fi settings**,
 > then launch the patched Smart Remote and choose STA. If you choose STA before
 > the camera has joined the network, it stays stuck on the connecting screen.
+>
+> **Smartphone hotspot:** if the camera joins a phone hotspot, turn the phone's
+> Wi‑Fi off after setup and enter the camera IP manually in the phone app with
+> the **LINK** button. SSDP discovery is not usable in that setup. With a
+> normal router, SSDP discovery works with or without Internet access.
 
 ### HDMI capture setup
 
